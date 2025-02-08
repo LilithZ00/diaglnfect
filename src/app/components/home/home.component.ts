@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-home',
@@ -12,6 +13,8 @@ import { CommonModule } from '@angular/common';
   imports: [NgxFileDropModule, CommonModule]
 })
 export class HomeComponent {
+
+  
   fileData: any[] = [];
   headers: string[] = [];
   currentPage = 1;
@@ -91,5 +94,11 @@ export class HomeComponent {
   // ฟังก์ชันหาจำนวนหน้าทั้งหมด
   get totalPages() {
     return Math.ceil(this.fileData.length / this.pageSize);
+  }
+
+  constructor(private router: Router) {}
+  // ฟังก์ชันส่งข้อมูลไปที่หน้า Classified
+  goToClassified() {
+    this.router.navigateByUrl('/classified', { state: { data: this.fileData, headers: this.headers } });
   }
 }

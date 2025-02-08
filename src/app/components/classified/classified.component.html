@@ -1,0 +1,14 @@
+<p>classified works!</p>
+
+<!-- แสดงข้อมูลตาราง -->
+<div *ngIf="fileData.length">
+  <h3>ข้อมูลที่ได้รับจาก HomeComponent:</h3>
+  <table border="1">
+    <tr>
+      <th *ngFor="let header of headers">{{ header }}</th>
+    </tr>
+    <tr *ngFor="let row of fileData">
+      <td *ngFor="let header of headers">{{ row[header] }}</td>
+    </tr>
+  </table>
+</div>
