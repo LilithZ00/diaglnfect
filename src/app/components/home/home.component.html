@@ -1,0 +1,41 @@
+<div class="file-drop">
+  <ngx-file-drop (onFileDrop)="dropped($event)">
+    <ng-template ngx-file-drop-content-tmp>
+      <p>ลากไฟล์ CSV หรือ Excel มาวางที่นี่</p>
+      <p>หรือเลือกไฟล์:</p>
+      <input type="file" (change)="fileSelect($event)" accept=".csv,.xls,.xlsx" />
+    </ng-template>
+  </ngx-file-drop>
+</div>
+
+<!-- ปุ่มหัวตาราง -->
+<div *ngIf="headers.length">
+  <h3>หัวข้อที่อัปโหลด:</h3>
+  <div>
+    <button *ngFor="let header of headers" class="header-btn">{{ header }}</button>
+  </div>
+</div>
+
+<!-- แสดงข้อมูล -->
+<div *ngIf="paginatedData.length">
+  <h3>ข้อมูลที่อัปโหลด:</h3>
+  <table border="1">
+    <tr>
+      <th *ngFor="let header of headers">{{ header }}</th>
+    </tr>
+    <tr *ngFor="let row of paginatedData">
+      <td *ngFor="let header of headers">{{ row[header] }}</td>
+    </tr>
+  </table>
+
+  <!-- ปุ่มเปลี่ยนหน้า -->
+  <div class="pagination">
+    <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">«</button>
+    <button *ngFor="let page of [].constructor(totalPages); let i = index" 
+            (click)="changePage(i + 1)" 
+            [class.active]="currentPage === i + 1">
+      {{ i + 1 }}
+    </button>
+    <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">»</button>
+  </div>
+</div>
