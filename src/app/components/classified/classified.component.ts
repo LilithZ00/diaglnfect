@@ -10,16 +10,44 @@ import { Router } from '@angular/router';
   styleUrls: ['./classified.component.scss']
 })
 export class ClassifiedComponent {
-  fileData: any[] = [];
+  data: any[] = [];
   headers: string[] = [];
+  resultColumn: string[] = [];
 
   constructor(private router: Router) {
 
     // รับข้อมูลจาก Router State
     const navigation = this.router.getCurrentNavigation();
     if (navigation?.extras.state) {
-      this.fileData = navigation.extras.state['data'] || [];
+      this.data = navigation.extras.state['data'] || [];
       this.headers = navigation.extras.state['headers'] || [];
+      this.resultColumn = navigation.extras.state['resultColumn'] || [];
+
+      this.removeEmptyColumns();
+
+      // log ข้อมูลหลังจากลบคอลัมน์ที่ไม่มีข้อมูล
+      console.log('Data after removal:', this.data.length);
+      console.log('Headers after removal:', this.headers.length);
+      console.log('resultColumn after removal:', this.resultColumn.length);
     }
+  }
+
+  // ฟังก์ชันลบคอลัมน์ที่ไม่มีข้อมูล
+  removeEmptyColumns() {
+    // เก็บคอลัมน์ที่ไม่มีข้อมูล
+    const columnsToRemove = this.headers.filter((header, index) => {
+      // ตรวจสอบว่าในคอลัมน์นั้นๆ ทุกแถวไม่มีข้อมูลหรือไม่
+      return this.data.every(row => !row[header]);
+    });
+    // ลบคอลัมน์ที่ไม่มีข้อมูลออกจาก headers และ data
+    columnsToRemove.forEach(column => {
+      const indexToRemove = this.headers.indexOf(column);
+      if (indexToRemove !== -1) {
+        this.headers.splice(indexToRemove, 1); // ลบคอลัมน์จาก headers
+        this.data.forEach(row => {
+          delete row[column]; // ลบคอลัมน์จากแต่ละแถวใน data
+        });
+      }
+    });
   }
 }

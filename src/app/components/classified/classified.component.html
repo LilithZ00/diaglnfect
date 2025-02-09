@@ -1,14 +1,18 @@
 <p>classified works!</p>
 
-<!-- แสดงข้อมูลตาราง -->
-<div *ngIf="fileData.length">
-  <h3>ข้อมูลที่ได้รับจาก HomeComponent:</h3>
-  <table border="1">
+<!-- แสดงตารางข้อมูลที่ได้รับจาก state -->
+<table border="1">
+  <thead>
     <tr>
       <th *ngFor="let header of headers">{{ header }}</th>
     </tr>
-    <tr *ngFor="let row of fileData">
+  </thead>
+  <tbody>
+    <tr *ngFor="let row of data">
       <td *ngFor="let header of headers">{{ row[header] }}</td>
     </tr>
-  </table>
-</div>
+  </tbody>
+</table>
+
+<!-- แสดงคอลัมน์ผลลัพธ์ที่เลือก -->
+<h3>คอลัมน์ผลลัพธ์ที่เลือก: {{ resultColumn }}</h3>

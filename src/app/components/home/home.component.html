@@ -10,12 +10,38 @@
 
 <button (click)="goToClassified()">ไปที่หน้า Classified</button>
 
-<!-- ปุ่มหัวตาราง -->
+<!-- ส่วนแก้ไขตาราง -->
 <div *ngIf="headers.length">
-  <h3>หัวข้อที่อัปโหลด:</h3>
-  <div>
-    <button *ngFor="let header of headers" class="header-btn">{{ header }}</button>
-  </div>
+  <h3>จัดการคอลัมน์</h3>
+  <table border="1">
+    <tr>
+      <th>เลือก</th>
+      <th>ชื่อคอลัมน์</th>
+      <th>แก้ไขชื่อ</th>
+    </tr>
+    <tr *ngFor="let header of headers; let i = index; trackBy: trackByIndex">
+      <td>
+        <!-- เงื่อนไขคอลัมน์ หากถูกติ้กออก -->
+        <input
+          type="checkbox"
+          [(ngModel)]="selectedColumns[i]"
+          (ngModelChange)="ColumnSe()"
+        />
+      </td>
+      <td>{{ header }}</td>
+      <td>
+        <!-- แก้ไขชื่อคอลัมน์ -->
+        <input type="text" [(ngModel)]="headers[i]" (ngModelChange)="onHeaderChange(i)" (focus)="focusedIndex = i"
+          [autofocus]="focusedIndex === i" [ngModelOptions]="{ updateOn: 'blur' }" [placeholder]="originalHeaders[i]" />
+      </td>
+
+    </tr>
+  </table>
+  <h3>เลือกคอลัมน์ผลลัพธ์:</h3>
+  <select [(ngModel)]="selectedResultColumn" (ngModelChange)="ColumnSe()">
+    <option *ngFor="let header of headers" [value]="header">{{ header }}</option>
+  </select>
+  
 </div>
 
 <!-- แสดงข้อมูล -->
@@ -33,11 +59,12 @@
   <!-- ปุ่มเปลี่ยนหน้า -->
   <div class="pagination">
     <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">«</button>
-    <button *ngFor="let page of [].constructor(totalPages); let i = index" 
-            (click)="changePage(i + 1)" 
-            [class.active]="currentPage === i + 1">
-      {{ i + 1 }}
+
+    <!-- แสดงเฉพาะหน้าที่อยู่ใน range ที่คำนวณ -->
+    <button *ngFor="let page of pageRange" (click)="changePage(page)" [class.active]="currentPage === page">
+      {{ page }}
     </button>
+
     <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">»</button>
   </div>
 </div>
