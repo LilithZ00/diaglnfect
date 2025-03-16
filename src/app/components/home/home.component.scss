@@ -1,0 +1,191 @@
+.file-drop {
+  width: 97.5%;
+  height: 300px;
+  padding: 20px;
+}
+
+.file-drop {
+  width: 97.5%;
+  height: 350px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: background-color 0.3s ease;
+  position: relative;
+}
+
+.file-content {
+  text-align: center;
+}
+
+.upload-icon {
+  width: 50px;
+  margin-top: 60px;
+  opacity: 0.3;
+}
+
+.upload-text {
+  font-size: 20px;
+  font-weight: bold;
+  color: #80808097;
+}
+
+.upload-btn {
+  display: inline-block;
+  padding: 12px 45px;
+  background-color: rgba(122, 178, 211, 1);
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 22px;
+  margin-top: 15px;
+}
+
+.cardTop {
+  display: flex; //อยู่แถวเดียวกัน
+  width: 100%;
+  height: 300px;
+  background-color: rgba(185, 229, 232, 0.95);
+  border-radius: 20px;
+  align-content: center;
+  justify-content: space-evenly;
+  align-items: center;
+}
+
+.logo {
+  max-width: 70%;
+  max-height: 70%;
+}
+
+.NameLogo {
+  font-size: 60px;
+  padding: 20px;
+  padding-left: 10px;
+  font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+}
+
+.linelogo {
+  background-color: black;
+  margin: 20px 0;
+  border: 1px solid black;
+  height: 80%;
+}
+
+.lineBottom{
+  background-color: black;
+  margin: 10px auto;
+  border: 1px solid black;
+  height: 80%;
+  width: 95%;
+  display: block;
+}
+  
+.cardBottom {
+  width: 100%;
+  height: 480px;
+  background-color: rgba(185, 229, 232, 0.95);
+  border-radius: 20px;
+}
+
+.icon-button-back {
+  background: none;
+  border: none;
+  padding: 20px;
+  cursor: pointer;
+  display: inline-block;
+  margin-bottom: 50px;
+}
+
+.back-icon {
+  width: 32px;
+  height: auto;
+  filter: grayscale(100%) brightness(70%); //ทำให้เป็นสีเทา 
+  opacity: 0.4; //ปรับความจาง 
+
+}
+
+.excel {
+  width: 75px;
+  padding: 20px;
+}
+
+.layout3 {
+  font-size: 20px;
+  text-align: center;
+  margin-right: 130px;
+}
+
+.layout4 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.layout5 {
+  font-size: 20px;
+  text-align: start;
+  margin-right: 130px;
+}
+
+.layout6 {
+  display: flex; 
+  justify-content: space-between;
+  margin: 0px 20px;
+}
+
+.lineexcel {
+  background-color: rgb(100, 100, 100);
+  margin: 20px -10px;
+  border: 1px solid rgb(99, 99, 99);
+  height: 80px;
+}
+
+.textfileinfo {
+  font-size: 20px;
+  padding: 10px;
+  margin-left: 10px;
+}
+
+.slider {
+  -webkit-appearance: none;
+  width: 500px;
+  height: 20px;
+  border-radius: 20px;
+  background: linear-gradient(to right, rgba(90, 203, 255, 1) 0%, rgba(90, 203, 255, 1) 80%, rgba(255, 107, 107, 1) 20%, rgba(255, 107, 107, 1) 100%);
+  outline: none;
+  transition: background 0.15s;
+  margin-top: 20px;
+  box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3);
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 40px;
+  background: rgb(69, 69, 69);
+  border: 5px solid rgb(149, 149, 149);
+  cursor: pointer;
+  box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3);
+}
+
+.selec {
+  width: 150px; 
+  padding: 5px;
+  font-size: 20px;
+  border: none;
+  border-radius: 5px; 
+  cursor: pointer;
+  box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  background: rgba(255, 255, 255, 0.9); /* พื้นหลังขาวโปร่ง */
+  border-radius: 10px;
+  overflow: hidden;
+}
