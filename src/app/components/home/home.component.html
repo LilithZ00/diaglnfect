@@ -1,70 +1,113 @@
-<div class="file-drop">
-  <ngx-file-drop (onFileDrop)="dropped($event)">
-    <ng-template ngx-file-drop-content-tmp>
-      <p>ลากไฟล์ CSV หรือ Excel มาวางที่นี่</p>
-      <p>หรือเลือกไฟล์:</p>
-      <input type="file" (change)="fileSelect($event)" accept=".csv,.xls,.xlsx" />
-    </ng-template>
-  </ngx-file-drop>
-</div>
-
-<button (click)="goToClassified()">ไปที่หน้า Classified</button>
-
-<!-- ส่วนแก้ไขตาราง -->
-<div *ngIf="headers.length">
-  <h3>จัดการคอลัมน์</h3>
-  <table border="1">
-    <tr>
-      <th>เลือก</th>
-      <th>ชื่อคอลัมน์</th>
-      <th>แก้ไขชื่อ</th>
-    </tr>
-    <tr *ngFor="let header of headers; let i = index; trackBy: trackByIndex">
-      <td>
-        <!-- เงื่อนไขคอลัมน์ หากถูกติ้กออก -->
-        <input
-          type="checkbox"
-          [(ngModel)]="selectedColumns[i]"
-          (ngModelChange)="ColumnSe()"
-        />
-      </td>
-      <td>{{ header }}</td>
-      <td>
-        <!-- แก้ไขชื่อคอลัมน์ -->
-        <input type="text" [(ngModel)]="headers[i]" (ngModelChange)="onHeaderChange(i)" (focus)="focusedIndex = i"
-          [autofocus]="focusedIndex === i" [ngModelOptions]="{ updateOn: 'blur' }" [placeholder]="originalHeaders[i]" />
-      </td>
-
-    </tr>
-  </table>
-  <h3>เลือกคอลัมน์ผลลัพธ์:</h3>
-  <select [(ngModel)]="selectedResultColumn" (ngModelChange)="ColumnSe()">
-    <option *ngFor="let header of headers" [value]="header">{{ header }}</option>
-  </select>
-  
-</div>
-
-<!-- แสดงข้อมูล -->
-<div *ngIf="paginatedData.length">
-  <h3>ข้อมูลที่อัปโหลด:</h3>
-  <table border="1">
-    <tr>
-      <th *ngFor="let header of headers">{{ header }}</th>
-    </tr>
-    <tr *ngFor="let row of paginatedData">
-      <td *ngFor="let header of headers">{{ row[header] }}</td>
-    </tr>
-  </table>
-
-  <!-- ปุ่มเปลี่ยนหน้า -->
-  <div class="pagination">
-    <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">«</button>
-
-    <!-- แสดงเฉพาะหน้าที่อยู่ใน range ที่คำนวณ -->
-    <button *ngFor="let page of pageRange" (click)="changePage(page)" [class.active]="currentPage === page">
-      {{ page }}
-    </button>
-
-    <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">»</button>
+<div style="padding: 50px;">
+  <div class="cardTop">
+    <img src="assets/image/Logo.png" alt="Logo" class="logo" draggable="false" />
+    <hr class="linelogo">
+    <h1 class="NameLogo">วินิจฉัยโรคด้วย<br>Machine Learning </h1>
   </div>
 </div>
+
+<div style="padding: 50px; padding-top: 0px;">
+  <div class="cardBottom">
+    <div *ngIf="!fileUploaded">
+      <div class="file-drop" id="drop-area" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)">
+        <div class="file-content">
+          <img src="assets/image/upload.png" alt="Upload Icon" class="upload-icon" draggable="false" /><br>
+          <label for="fileElem" class="upload-btn">เพิ่มไฟล์</label>
+          <p class="upload-text">วางไฟล์ที่นี่(.csv/.xls/.xlsx)</p>
+          <input type="file" id="fileElem" (change)="fileSelect($event)" accept=".csv,.xls,.xlsx" hidden />
+        </div>
+      </div>
+    </div>
+    <div *ngIf="fileUploaded">
+      <!-- ปุ่มย้อนกลับ (แสดงเมื่ออัปโหลดไฟล์แล้ว) -->
+      <div>
+        <div class="layout4">
+          <div style="display: flex;">
+            <button (click)="resetUpload()" class="icon-button-back">
+              <img src="assets/image/back.png" alt="ย้อนกลับ" class="back-icon" draggable="false" />
+            </button>
+            <img src="assets/image/excel.png" alt="excel" class="excel" draggable="false" /><br>
+            <hr class="lineexcel">
+            <div *ngIf="fileInfo" class="textfileinfo">
+              <p>{{ fileInfo.name }}</p>
+              <p>{{ fileInfo.size }}</p>
+            </div>
+          </div>
+          <!-- สไลเดอร์สำหรับกำหนดสัดส่วน Train/Test -->
+          <div class="layout3">
+            <div style="padding: 10px;">
+              <span style="margin-right: 100px;">Train: {{ trainTestSplit * 100 | number:'1.0-0' }}% </span>
+              <span>Test: {{ (1 - trainTestSplit) * 100 | number:'1.0-0' }}%</span><br>
+            </div>
+            <input type="range" min="0" max="1" step="0.01" [(ngModel)]="trainTestSplit" (input)="onSliderChange()"
+              class="slider" />
+          </div>
+          <div class="layout5">
+            <div style="padding: 20px 0px;">
+              <span>เลือกคอลัมน์ผลลัพธ์</span><br>
+            </div>
+            <select class="selec" [(ngModel)]="selectedResultColumn" (ngModelChange)="ColumnSe()">
+              <option *ngFor="let header of headers" [value]="header">{{ header }}</option>
+            </select>
+          </div>
+
+        </div>
+        <hr class="lineBottom">
+      </div>
+
+      <div class="layout6">
+      <div>
+        <!-- ส่วนแก้ไขตาราง -->
+        <div *ngIf="headers.length">
+          <h3>แก้ไข Feature</h3>
+          <table border="1">
+            <tr>
+              <th>เลือก</th>
+              <th>ชื่อคอลัมน์</th>
+              <th>แก้ไขชื่อ</th>
+            </tr>
+            <tr *ngFor="let header of headers; let i = index; trackBy: trackByIndex">
+              <td>
+                <!-- เงื่อนไขคอลัมน์ หากถูกติ้กออก -->
+                <input type="checkbox" [(ngModel)]="selectedColumns[i]" (ngModelChange)="ColumnSe()" />
+              </td>
+              <td>{{ header }}</td>
+              <td>
+                <!-- แก้ไขชื่อคอลัมน์ -->
+                <input type="text" [(ngModel)]="headers[i]" (ngModelChange)="onHeaderChange(i)"
+                  (focus)="focusedIndex = i" [autofocus]="focusedIndex === i" [ngModelOptions]="{ updateOn: 'blur' }"
+                  [placeholder]="originalHeaders[i]" />
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+        <div>
+          <!-- แสดงข้อมูล -->
+          <div *ngIf="paginatedData.length">
+            <h3>ข้อมูลที่อัปโหลด</h3>
+            <table border="1">
+              <tr>
+                <th *ngFor="let header of headers">{{ header }}</th>
+              </tr>
+              <tr *ngFor="let row of paginatedData">
+                <td *ngFor="let header of headers">{{ row[header] }}</td>
+              </tr>
+            </table>
+            <!-- ปุ่มเปลี่ยนหน้า -->
+            <div class="pagination">
+              <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">«</button>
+              <!-- แสดงเฉพาะหน้าที่อยู่ใน range ที่คำนวณ -->
+              <button *ngFor="let page of pageRange" (click)="changePage(page)" [class.active]="currentPage === page">
+                {{ page }}
+              </button>
+              <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">»</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<button (click)="goToClassified()">ไปที่หน้า Classified</button>

@@ -17,7 +17,7 @@ export class HomeComponent {
   fileData: any[] = [];
   headers: string[] = [];
   currentPage = 1;
-  pageSize = 100; // แสดง 100 แถวต่อหน้า
+  pageSize = 10; // แสดง 100 แถวต่อหน้า
   max = 10; // จำนวนหน้าที่แสดงพร้อมกัน
   selectedColumns: boolean[] = [];
   selectedResultColumn: string = '';
@@ -25,10 +25,26 @@ export class HomeComponent {
   originalHeaders: string[] = [];
   headerMap: { [key: string]: string } = {}; // เก็บการ mapping คอลัมน์ใหม่ -> คอลัมน์เดิม
   data: any[] = []; // เก็บข้อมูลตาราง
-
-
+  fileUploaded = false; // ไฟล์เข้าไม่เข้า
+  trainTestSplit: number = 0.8;
+  fileInfo: { name: string, extension: string, size: string } | null = null;
 
   constructor(private router: Router) { }
+
+  // ฟังก์ชันเลื่อนสไล
+  onSliderChange() {
+    console.log('Train/Test Split: ', this.trainTestSplit);
+      const slider = document.querySelector('.slider') as HTMLInputElement;
+      const value = parseFloat(slider.value) * 100; 
+      slider.style.background = `linear-gradient(to right, rgba(90, 203, 255, 1) 0%, rgba(90, 203, 255, 1) ${value}%, rgba(255, 107, 107, 1) ${value}%, rgba(255, 107, 107, 1) 100%)`;
+  }
+
+  // ฟังก์ชันรีเซ็ตการอัปโหลดไฟล์
+  public resetUpload() {
+    this.fileUploaded = false; // แสดง UI อัปโหลดอีกครั้ง
+    this.fileData = []; // ล้างข้อมูลไฟล์เก่า
+    this.headers = [];
+  }
 
   ColumnSe() {
     let index = this.headers.indexOf(this.selectedResultColumn);
@@ -41,7 +57,7 @@ export class HomeComponent {
           return;
         }
       }
-  
+
       // เพิ่ม
       for (let i = index + 1; i < this.headers.length; i++) {
         if (this.selectedColumns[i]) {
@@ -49,12 +65,12 @@ export class HomeComponent {
           return;
         }
       }
-  
+
       // หากไม่มีคอลัมน์ใดถูกเลือกเลย ให้รีเซ็ตเป็นค่าแรกสุด
       this.selectedResultColumn = this.headers[0] || '';
     }
   }
-  
+
   // ฟังก์ชันที่ใช้เพื่ออัปเดตข้อมูลเมื่อแก้ไขชื่อคอลัมน์ //เพราะแก้แล้วข้อมูลหาย
   updateFileData() {
     this.fileData = this.fileData.map(row => {
@@ -67,18 +83,18 @@ export class HomeComponent {
       return newRow;
     });
   }
-  
+
   // เมื่อมีการแก้ไขชื่อคอลัมน์ ให้เรียกฟังก์ชันนี้เพื่ออัปเดตข้อมูล
   onHeaderChange(index: number) {
     const oldName = this.originalHeaders[index]; // ชื่อเดิมของคอลัมน์
     let newName = this.headers[index].trim(); // ชื่อใหม่ที่ผู้ใช้ป้อน
-  
+
     if (!newName) {
       // ถ้าผู้ใช้ลบชื่อออกจนว่าง ให้ใช้ชื่อเดิม
       this.headers[index] = oldName;
       return;
     }
-  
+
     // ตรวจสอบว่าชื่อใหม่ซ้ำกับคอลัมน์อื่นหรือไม่
     const isDuplicate = this.headers.some((h, i) => h === newName && i !== index);
     if (isDuplicate) {
@@ -88,7 +104,7 @@ export class HomeComponent {
       });
       return;
     }
-  
+
     // เก็บข้อมูลเดิมของคอลัมน์ ก่อนเปลี่ยนชื่อ
     if (oldName !== newName) {
       // ย้ายข้อมูลจากชื่อเก่าไปยังชื่อใหม่ //เพราะข้อมูลจำเฉพาะชื่อเก่า
@@ -96,24 +112,24 @@ export class HomeComponent {
         row[newName] = row[oldName]; // คัดลอกข้อมูลจากชื่อเดิม
         delete row[oldName]; // ลบชื่อเดิม
       });
-  
+
       // อัปเดต headerMap เพื่อให้ชื่อใหม่แมพกับข้อมูลเก่า
       delete this.headerMap[oldName]; // ลบ mapping เดิม
       this.headerMap[newName] = oldName; // เพิ่ม mapping ใหม่
     }
-  
+
     // อัปเดต selectedResultColumn หากชื่อที่แก้ไขตรงกับคอลัมน์ผลลัพธ์ปัจจุบัน
     if (this.selectedResultColumn === oldName) {
       this.selectedResultColumn = newName;
     }
-  
+
     // อัปเดตชื่อคอลัมน์ใน originalHeaders
     this.originalHeaders[index] = newName;
-  
+
     // อัปเดตข้อมูลในตาราง
     this.updateFileData();
   }
-  
+
   // ใช้ trackBy เพื่อลดการรีเรนเดอร์ที่ไม่จำเป็น
   trackByIndex(index: number, _: any) {
     return index;
@@ -136,7 +152,33 @@ export class HomeComponent {
     const file = event.target.files[0];
     if (file) {
       this.readFile(file);
+      this.fileUploaded = true; // เมื่ออัปโหลดไฟล์แล้วให้ซ่อน UI อัปโหลด
+      const fileName = file.name; // ชื่อไฟล์
+      const fileExtension = fileName.split('.').pop(); // นามสกุลไฟล์
+      const fileSize = file.size; // ขนาดไฟล์ในไบต์
+      const readableSize = this.formatFileSize(fileSize); // แปลงขนาดไฟล์ให้ดูง่าย
+      this.displayFileInfo(fileName, fileExtension, readableSize); // เรียกฟังก์ชันเพื่อแสดงชื่อไฟล์และนามสกุล
     }
+  }
+
+  private formatFileSize(sizeInBytes: number): string {
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let index = 0;
+    let size = sizeInBytes;
+
+    while (size >= 1024 && index < units.length - 1) {
+      size /= 1024;
+      index++;
+    }
+
+    return `${size.toFixed(2)} ${units[index]}`; // แสดงขนาดในหน่วยที่เหมาะสม
+  }
+
+  private displayFileInfo(fileName: string, fileExtension: string, fileSize: string): void {
+    console.log('ชื่อไฟล์:', fileName);
+    console.log('นามสกุลไฟล์:', fileExtension);
+    console.log('ขนาดไฟล์:', fileSize);
+    this.fileInfo = { name: fileName, extension: fileExtension, size: fileSize }; // เก็บข้อมูลไว้ในตัวแปร
   }
 
   // ฟังก์ชันสำหรับอ่านไฟล์ Excel/CSV
@@ -223,27 +265,54 @@ export class HomeComponent {
   goToClassified() {
     // ตรวจสอบว่ามีคอลัมน์ที่เลือกมากกว่า 2 คอลัมน์หรือไม่
     const selectedHeaders = this.displayedHeaders;
-    
+
     if (selectedHeaders.length < 3) {
       alert('กรุณาเลือกคอลัมน์อย่างน้อย 3 คอลัมน์ก่อนที่จะไปยังหน้าถัดไป');
       return; // หยุดการทำงานของฟังก์ชันถ้าคอลัมน์ที่เลือกไม่ถึง 3
     }
-  
+
     // คัดลอกข้อมูลจาก fileData และเลือกเฉพาะคอลัมน์ที่ถูกเลือก
     const filteredData = this.fileData.map(row => {
       const newRow: any = {};
       selectedHeaders.forEach(header => newRow[header] = row[header]);
       return newRow;
     });
-  
+
     // ส่งข้อมูลที่มีการแก้ไขและคอลัมน์ผลลัพธ์ที่เลือกไปยังหน้า /classified
     this.router.navigateByUrl('/classified', {
       state: {
         data: filteredData, // ข้อมูลที่มีการเลือกคอลัมน์
         headers: this.originalHeaders, // ชื่อคอลัมน์ที่แก้ไขแล้ว
-        resultColumn: this.selectedResultColumn // คอลัมน์ผลลัพธ์ที่เลือก
+        resultColumn: this.selectedResultColumn, // คอลัมน์ผลลัพธ์ที่เลือก
+        trainTestSplit: this.trainTestSplit // ค่า test train
       }
     });
   }
+
+  onDragOver(event: DragEvent) {
+    event.preventDefault();
+    const dropArea = document.getElementById('drop-area');
+    if (dropArea) dropArea.classList.add('drag-over');
+  }
+
+  onDragLeave(event: DragEvent) {
+    event.preventDefault();
+    const dropArea = document.getElementById('drop-area');
+    if (dropArea) dropArea.classList.remove('drag-over');
+  }
+
+  onDrop(event: DragEvent) {
+    event.preventDefault();
+    const dropArea = document.getElementById('drop-area');
+    if (dropArea) dropArea.classList.remove('drag-over');
+
+    if (event.dataTransfer?.files.length) {
+      const files = event.dataTransfer.files;
+      this.fileSelect({ target: { files } });
+      this.readFile(event.dataTransfer.files[0]);
+      this.fileUploaded = true; // เมื่ออัปโหลดไฟล์แล้วให้ซ่อน UI อัปโหลด
+    }
+  }
+
 }
 

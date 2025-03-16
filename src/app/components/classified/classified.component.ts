@@ -13,6 +13,7 @@ export class ClassifiedComponent {
   data: any[] = [];
   headers: string[] = [];
   resultColumn: string[] = [];
+  trainTestSplit;
 
   constructor(private router: Router) {
 
@@ -22,13 +23,20 @@ export class ClassifiedComponent {
       this.data = navigation.extras.state['data'] || [];
       this.headers = navigation.extras.state['headers'] || [];
       this.resultColumn = navigation.extras.state['resultColumn'] || [];
+      this.trainTestSplit = navigation.extras.state['trainTestSplit'] || [];
 
       this.removeEmptyColumns();
+
+      const train = this.trainTestSplit;
+      const test = Math.round((1 - this.trainTestSplit) * 100) / 100;
 
       // log ข้อมูลหลังจากลบคอลัมน์ที่ไม่มีข้อมูล
       console.log('Data after removal:', this.data.length);
       console.log('Headers after removal:', this.headers.length);
       console.log('resultColumn after removal:', this.resultColumn.length);
+      console.log('Train:', train);
+      console.log('Test:', test);
+
     }
   }
 
