@@ -14,6 +14,13 @@ export class ClassifiedComponent {
   headers: string[] = [];
   resultColumn: string[] = [];
   trainTestSplit;
+  summary: any = {
+    min: {},
+    max: {},
+    avg: {},
+    sd: {}
+  };
+  numericHeaders: string[] = [];
 
   constructor(private router: Router) {
 
@@ -25,7 +32,10 @@ export class ClassifiedComponent {
       this.resultColumn = navigation.extras.state['resultColumn'] || [];
       this.trainTestSplit = navigation.extras.state['trainTestSplit'] || [];
 
+
       this.removeEmptyColumns();
+      this.identifyNumericHeaders();
+      this.calculateSummary();
 
       const train = this.trainTestSplit;
       const test = Math.round((1 - this.trainTestSplit) * 100) / 100;
@@ -39,6 +49,30 @@ export class ClassifiedComponent {
 
     }
   }
+  //คำนวณเฉพาะตัวเลข
+  identifyNumericHeaders() {
+  if (!this.data.length) return;
+
+  this.numericHeaders = this.headers.filter(header =>
+    typeof this.data[0][header] === 'number'
+  );
+}
+
+calculateSummary() {
+  this.numericHeaders.forEach(header => {
+    const values = this.data.map(row => row[header]);
+    const sum = values.reduce((a, b) => a + b, 0);
+    const avg = sum / values.length;
+    const sd = Math.sqrt(values.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / values.length);
+
+    this.summary.min[header] = Math.min(...values);
+    this.summary.max[header] = Math.max(...values);
+    this.summary.avg[header] = avg;
+    this.summary.sd[header] = sd;
+  });
+}
+
+
 
   // ฟังก์ชันลบคอลัมน์ที่ไม่มีข้อมูล
   removeEmptyColumns() {
