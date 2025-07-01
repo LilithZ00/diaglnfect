@@ -28,16 +28,22 @@ export class HomeComponent {
   fileUploaded = false; // ไฟล์เข้าไม่เข้า
   trainTestSplit: number = 0.8;
   fileInfo: { name: string, extension: string, size: string } | null = null;
-
+  isPopupOpen = false;
   constructor(private router: Router) { }
 
   // ฟังก์ชันเลื่อนสไล
   onSliderChange() {
     console.log('Train/Test Split: ', this.trainTestSplit);
-      const slider = document.querySelector('.slider') as HTMLInputElement;
-      const value = parseFloat(slider.value) * 100; 
-      slider.style.background = `linear-gradient(to right, rgba(90, 203, 255, 1) 0%, rgba(90, 203, 255, 1) ${value}%, rgba(255, 107, 107, 1) ${value}%, rgba(255, 107, 107, 1) 100%)`;
+    const slider = document.querySelector('.slider') as HTMLInputElement;
+    const value = parseFloat(slider.value) * 100;
+    slider.style.background = `linear-gradient(to right, rgba(90, 203, 255, 1) 0%, rgba(90, 203, 255, 1) ${value}%, rgba(255, 107, 107, 1) ${value}%, rgba(255, 107, 107, 1) 100%)`;
   }
+
+  // Missing Values 
+  MissingValue(header: string): number {
+    return this.fileData.filter(row => row[header] === null || row[header] === undefined || row[header] === "").length;
+  }
+
 
   // ฟังก์ชันรีเซ็ตการอัปโหลดไฟล์
   public resetUpload() {
@@ -263,12 +269,12 @@ export class HomeComponent {
 
   // ฟังก์ชันส่งข้อมูลไปที่หน้า Classified
   goToClassified() {
-    // ตรวจสอบว่ามีคอลัมน์ที่เลือกมากกว่า 2 คอลัมน์หรือไม่
+    // ตรวจสอบว่ามีคอลัมน์ที่เลือกมากกว่า 1 คอลัมน์หรือไม่
     const selectedHeaders = this.displayedHeaders;
 
-    if (selectedHeaders.length < 3) {
-      alert('กรุณาเลือกคอลัมน์อย่างน้อย 3 คอลัมน์ก่อนที่จะไปยังหน้าถัดไป');
-      return; // หยุดการทำงานของฟังก์ชันถ้าคอลัมน์ที่เลือกไม่ถึง 3
+    if (selectedHeaders.length < 2) {
+      alert('กรุณาเลือกคอลัมน์อย่างน้อย 2 คอลัมน์ก่อนที่จะไปยังหน้าถัดไป');
+      return; // หยุดการทำงานของฟังก์ชันถ้าคอลัมน์ที่เลือกไม่ถึง 2
     }
 
     // คัดลอกข้อมูลจาก fileData และเลือกเฉพาะคอลัมน์ที่ถูกเลือก
