@@ -34,7 +34,7 @@
               <p>{{ fileInfo.size }}</p>
             </div>
           </div>
-          <!-- สไลเดอร์สำหรับกำหนดสัดส่วน Train/Test -->
+          <!-- Train/Test -->
           <div class="layout3">
             <div style="padding: 10px;">
               <span style="margin-right: 100px;">Train: {{ trainTestSplit * 100 | number:'1.0-0' }}% </span>
@@ -57,57 +57,66 @@
       </div>
 
       <div class="layout6">
-      <div>
-        <!-- ส่วนแก้ไขตาราง -->
-        <div *ngIf="headers.length">
-          <h3>แก้ไข Feature</h3>
-          <table border="1">
-            <tr>
-              <th>เลือก</th>
-              <th>ชื่อคอลัมน์</th>
-              <th>แก้ไขชื่อ</th>
-            </tr>
-            <tr *ngFor="let header of headers; let i = index; trackBy: trackByIndex">
-              <td>
-                <!-- เงื่อนไขคอลัมน์ หากถูกติ้กออก -->
-                <input type="checkbox" [(ngModel)]="selectedColumns[i]" (ngModelChange)="ColumnSe()" />
-              </td>
-              <td>{{ header }}</td>
-              <td>
-                <!-- แก้ไขชื่อคอลัมน์ -->
-                <input type="text" [(ngModel)]="headers[i]" (ngModelChange)="onHeaderChange(i)"
-                  (focus)="focusedIndex = i" [autofocus]="focusedIndex === i" [ngModelOptions]="{ updateOn: 'blur' }"
-                  [placeholder]="originalHeaders[i]" />
-              </td>
-            </tr>
-          </table>
-        </div>
-      </div>
         <div>
-          <!-- แสดงข้อมูล -->
-          <div *ngIf="paginatedData.length">
-            <h3>ข้อมูลที่อัปโหลด</h3>
-            <table border="1">
-              <tr>
-                <th *ngFor="let header of headers">{{ header }}</th>
-              </tr>
-              <tr *ngFor="let row of paginatedData">
-                <td *ngFor="let header of headers">{{ row[header] }}</td>
-              </tr>
-            </table>
-            <!-- ปุ่มเปลี่ยนหน้า -->
-            <div class="pagination">
-              <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">«</button>
-              <!-- แสดงเฉพาะหน้าที่อยู่ใน range ที่คำนวณ -->
-              <button *ngFor="let page of pageRange" (click)="changePage(page)" [class.active]="currentPage === page">
-                {{ page }}
-              </button>
-              <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">»</button>
+          <!-- ส่วนแก้ไขตาราง -->
+          <div *ngIf="headers.length">
+            <div class="horizontal-table">
+              <div class="row">
+                <h3 class="cell">เลือกฟีเจอร์</h3><br>
+                <div class="cell" *ngFor="let header of headers; let i = index">
+                  <input type="checkbox" [(ngModel)]="selectedColumns[i]" (ngModelChange)="ColumnSe()" />
+                </div>
+              </div>
+              <div class="row">
+                <h3 class="cell">ชื่อคอลัมน์</h3>
+                <div class="cell" *ngFor="let header of headers">
+                  {{ header }}
+                </div>
+              </div>
+              <div class="row">
+                <h3 class="cell">แก้ไขชื่อ</h3>
+                <div class="cell" *ngFor="let header of headers; let i = index">
+                  <input type="text" [(ngModel)]="headers[i]" (ngModelChange)="onHeaderChange(i)"
+                    (focus)="focusedIndex = i" [autofocus]="focusedIndex === i" [ngModelOptions]="{ updateOn: 'blur' }"
+                    [placeholder]="originalHeaders[i]" />
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-<button (click)="goToClassified()">ไปที่หน้า Classified</button>
+          <!-- Missing Values -->
+          <div class="row">
+            <h3 class="cell">Missing Values</h3>
+            <div class="cell" *ngFor="let header of headers">
+              {{ MissingValue(header) }}
+            </div>
+          </div>
+          <div class="popup-container">
+            <!-- ปุ่มเปิด popup -->
+            <button class="open-popup-btn" (click)="isPopupOpen = true">ดูข้อมูลที่อัปโหลด</button>
+            <!-- Popup -->
+            <div class="popup" *ngIf="isPopupOpen">
+              <div class="popup-content">
+                <h3>ข้อมูลที่อัปโหลด</h3>
+                <table border="1">
+                  <tr>
+                    <th *ngFor="let header of headers">{{ header }}</th>
+                  </tr>
+                  <tr *ngFor="let row of paginatedData">
+                    <td *ngFor="let header of headers">{{ row[header] }}</td>
+                  </tr>
+                </table>
+                <div class="pagination">
+                  <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">«</button>
+                  <button *ngFor="let page of pageRange" (click)="changePage(page)"
+                    [class.active]="currentPage === page">
+                    {{ page }}
+                  </button>
+                  <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">»</button>
+                </div>
+                <!-- ปุ่มปิด popup -->
+                <button class="close-popup-btn" (click)="isPopupOpen = false">ปิด</button>
+              </div>
+            </div>
+          </div>
+
+          <button (click)="goToClassified()">ไปที่หน้า Classified</button>
