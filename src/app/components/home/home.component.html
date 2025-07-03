@@ -174,14 +174,14 @@
           </div>
           <!-- Missing Values -->
           <div style="display: flex; align-items: center; gap: 10px">
-            <h3 style="min-width: 120px;">ข้อมูลที่ขาดหาย</h3>
+            <h3 style="min-width: 120px; font-size: 15px">Missing Values</h3>
             <div class="column-container">
               <div *ngFor="let header of headers" class="feature-item">
                 {{ MissingValue(header) }}
               </div>
             </div>
           </div>
-          <div class="popup-container">
+          <!-- <div class="popup-container"> -->
             <!-- ปุ่มเปิด popup -->
             <!-- <button class="open-popup-btn" (click)="isPopupOpen = true">
               <svg
@@ -256,10 +256,10 @@
                   ปิด
                 </button>
               </div>
-            </div> -->
-          </div>
+            </div>
+          </div> -->
         </div>
-      </div>
+      </div> 
       <div class="button-container">
         <button class="btn_csf" (click)="goToClassified()">
           เติมค่าข้อมูล
