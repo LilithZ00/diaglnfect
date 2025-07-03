@@ -7,5 +7,5 @@ import { PredictModelComponent } from './components/predict-model/predict-model.
 export const routes: Routes = [
     {path: '', component: HomeComponent},
     {path: 'classified', component: ClassifiedComponent},
-    {path: 'dredictmodel', component: PredictModelComponent}
+    {path: 'predict', component: PredictModelComponent}
 ];
