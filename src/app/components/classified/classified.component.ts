@@ -21,6 +21,8 @@ export class ClassifiedComponent {
     sd: {}
   };
   numericHeaders: string[] = [];
+  showCard2 = false;
+
 
   constructor(private router: Router) {
 
@@ -92,4 +94,12 @@ calculateSummary() {
       }
     });
   }
+
+  imputation(value: any): string {
+  if (value === null || value === undefined || value === '') {
+    return `<span style="color: green; font-weight: bold;">1</span>`;
+  }
+  return value;
+}
+
 }
