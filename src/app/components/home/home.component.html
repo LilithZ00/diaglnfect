@@ -1,11 +1,6 @@
 <div style="padding: 50px">
   <div class="cardTop">
-    <img
-      src="assets/image/Logo.png"
-      alt="Logo"
-      class="logo"
-      draggable="false"
-    />
+    <img src="assets/image/Logo.png" alt="Logo" class="logo" draggable="false" />
     <hr class="linelogo" />
     <h1 class="NameLogo">วินิจฉัยโรคด้วย<br />Machine Learning</h1>
   </div>
@@ -14,31 +9,16 @@
 <div class="card_container">
   <div class="cardBottom">
     <div *ngIf="!fileUploaded">
-      <div
-        class="file-drop"
-        id="drop-area"
-        (dragover)="onDragOver($event)"
-        (dragleave)="onDragLeave($event)"
-        (drop)="onDrop($event)"
-      >
+      <div class="file-drop" id="drop-area" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)">
         <div class="file-content">
-          <img
-            src="assets/image/upload.png"
-            alt="Upload Icon"
-            style="width: 50px; margin-top: 150px; opacity: 0.3"
-            draggable="false"
-          /><br />
+          <img src="assets/image/upload.png" alt="Upload Icon" style="width: 50px; margin-top: 150px; opacity: 0.3"
+            draggable="false" /><br />
           <label for="fileElem" class="upload-btn">เพิ่มไฟล์</label>
           <p style="font-size: 20px; font-weight: bold; color: #80808097">
             วางไฟล์ที่นี่(.csv/.xls/.xlsx)
           </p>
-          <input
-            type="file"
-            id="fileElem"
-            (change)="fileSelect($event)"
-            accept=".csv,.xls,.xlsx"
-            hidden
-          />
+          <input type="file" id="fileElem" (change)="fileSelect($event)" accept=".csv,.xls,.xlsx" hidden />
         </div>
       </div>
     </div>
@@ -48,36 +28,21 @@
         <div class="layout4">
           <div style="display: flex">
             <button (click)="resetUpload()" class="icon-button-back">
-              <img
-                src="assets/image/back.png"
-                alt="ย้อนกลับ"
-                style="
+              <img src="assets/image/back.png" alt="ย้อนกลับ" style="
                   width: 32px;
                   height: auto;
                   filter: grayscale(100%) brightness(70%);
                   opacity: 0.4;
-                "
-                draggable="false"
-              />
+                " draggable="false" />
             </button>
-            <img
-              src="assets/image/excel.png"
-              alt="excel"
-              style="width: 75px; padding: 20px"
-              draggable="false"
-            /><br />
-            <hr
-              style="
+            <img src="assets/image/excel.png" alt="excel" style="width: 75px; padding: 20px" draggable="false" /><br />
+            <hr style="
                 background-color: rgb(100, 100, 100);
                 margin: 20px -10px;
                 border: 1px solid rgb(99, 99, 99);
                 height: 80px;
-              "
-            />
-            <div
-              *ngIf="fileInfo"
-              style="font-size: 20px; padding: 10px; margin-left: 10px"
-            >
+              " />
+            <div *ngIf="fileInfo" style="font-size: 20px; padding: 10px; margin-left: 10px">
               <p>{{ fileInfo.name }}</p>
               <p>{{ fileInfo.size }}</p>
             </div>
@@ -85,34 +50,20 @@
           <!-- Train/Test -->
           <div style="font-size: 20px; text-align: center; margin-right: 130px">
             <div style="padding: 10px">
-              <span style="margin-right: 100px"
-                >Train: {{ trainTestSplit * 100 | number : "1.0-0" }}%
+              <span style="margin-right: 100px">Train: {{ trainTestSplit * 100 | number : "1.0-0" }}%
               </span>
-              <span
-                >Test:
-                {{ (1 - trainTestSplit) * 100 | number : "1.0-0" }}%</span
-              ><br />
+              <span>Test:
+                {{ (1 - trainTestSplit) * 100 | number : "1.0-0" }}%</span><br />
             </div>
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.01"
-              [(ngModel)]="trainTestSplit"
-              (input)="onSliderChange()"
-              class="slider"
-            />
+            <input type="range" min="0" max="1" step="0.01" [(ngModel)]="trainTestSplit" (input)="onSliderChange()"
+              class="slider" />
           </div>
           <div style="font-size: 20px; text-align: start; margin-right: 100px">
             <div style="padding: 20px 0px">
               <span>เลือกคอลัมน์ผลลัพธ์</span><br />
             </div>
-            <select
-              class="selec"
-              [(ngModel)]="selectedResultColumn"
-              (ngModelChange)="ColumnSe()"
-            >
-              <option *ngFor="let header of headers" [value]="header">
+            <select class="selec" [(ngModel)]="selectedResultColumn" (ngModelChange)="ColumnSe()">
+              <option *ngFor="let header of getHeaders" [value]="header">
                 {{ header }}
               </option>
             </select>
@@ -129,8 +80,7 @@
               <div style="display: flex; align-items: center; gap: 10px">
                 <h3 style="min-width: 120px">เลือกฟีเจอร์</h3>
                 <div class="column-container">
-                  <div
-                    style="
+                  <div style="
                       display: flex;
                       justify-content: center;
                       gap: 10px;
@@ -139,23 +89,15 @@
                       border: 1px solid #ccc;
                       background-color: #f3f6fa;
                       border-radius: 8px;
-                    "
-                    *ngFor="let header of headers; let i = index"
-                    class="feature-item"
-                  >
-                    <input
-                      type="checkbox"
-                      [(ngModel)]="selectedColumns[i]"
-                      (ngModelChange)="ColumnSe()"
-                    />
+                    " *ngFor="let header of headers; let i = index" class="feature-item">
+                    <input type="checkbox" [(ngModel)]="selectedColumns[i]" (ngModelChange)="ColumnSe()" />
                   </div>
                 </div>
               </div>
               <div style="display: flex; align-items: center; gap: 10px">
                 <h3 style="min-width: 120px">ชื่อคอลัมน์</h3>
                 <div class="column-container">
-                  <div
-                    style="
+                  <div style="
                       display: flex;
                       justify-content: center;
                       gap: 10px;
@@ -164,10 +106,7 @@
                       border: 1px solid #ccc;
                       background-color: #f3f6fa;
                       border-radius: 8px;
-                    "
-                    *ngFor="let header of headers"
-                    class="feature-item"
-                  >
+                    " *ngFor="let header of headers" class="feature-item">
                     {{ header }}
                   </div>
                 </div>
@@ -175,8 +114,7 @@
               <div style="display: flex; align-items: center; gap: 10px">
                 <h3 style="min-width: 120px">แก้ไขชื่อ</h3>
                 <div class="column-container">
-                  <div
-                    style="
+                  <div style="
                       display: flex;
                       justify-content: center;
                       gap: 10px;
@@ -185,20 +123,12 @@
                       border: 1px solid #ccc;
                       background-color: #f3f6fa;
                       border-radius: 8px;
-                    "
-                    *ngFor="let header of headers; let i = index"
-                    class="feature-item"
-                  >
-                    <input
-                      type="text"
+                    " *ngFor="let header of headers; let i = index" class="feature-item">
+                    <input type="text"
                       style="width: 50px; border: none; outline: none; text-align: center; background-color: #f3f6fa;"
-                      [(ngModel)]="headers[i]"
-                      (ngModelChange)="onHeaderChange(i)"
-                      (focus)="focusedIndex = i"
-                      [autofocus]="focusedIndex === i"
-                      [ngModelOptions]="{ updateOn: 'blur' }"
-                      [placeholder]="originalHeaders[i]"
-                    />
+                      [(ngModel)]="headers[i]" (ngModelChange)="onHeaderChange(i)" (focus)="focusedIndex = i"
+                      [autofocus]="focusedIndex === i" [ngModelOptions]="{ updateOn: 'blur' }"
+                      [placeholder]="originalHeaders[i]" />
                   </div>
                 </div>
               </div>
@@ -208,8 +138,7 @@
           <div style="display: flex; align-items: center; gap: 10px">
             <h3 style="min-width: 120px; font-size: 15px">Missing Values</h3>
             <div class="column-container">
-              <div
-                style="
+              <div style="
                   display: flex;
                   justify-content: center;
                   gap: 10px;
@@ -218,10 +147,7 @@
                   border: 1px solid #ccc;
                   background-color: #f3f6fa;
                   border-radius: 8px;
-                "
-                *ngFor="let header of headers"
-                class="feature-item"
-              >
+                " *ngFor="let header of headers" class="feature-item">
                 {{ MissingValue(header) }}
               </div>
             </div>
