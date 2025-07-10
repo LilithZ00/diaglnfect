@@ -47,13 +47,11 @@ $breakpoint: 768px;
   width: 500px;
   height: 20px;
   border-radius: 20px;
-  background: linear-gradient(
-    to right,
-    rgba(90, 203, 255, 1) 0%,
-    rgba(90, 203, 255, 1) 80%,
-    rgba(255, 107, 107, 1) 20%,
-    rgba(255, 107, 107, 1) 100%
-  );
+  background: linear-gradient(to right,
+      rgba(90, 203, 255, 1) 0%,
+      rgba(90, 203, 255, 1) 80%,
+      rgba(255, 107, 107, 1) 20%,
+      rgba(255, 107, 107, 1) 100%);
   outline: none;
   transition: background 0.15s;
   margin-top: 20px;
@@ -75,7 +73,8 @@ table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 10px;
-  background: rgba(255, 255, 255, 0.9); /* พื้นหลังขาวโปร่ง */
+  background: rgba(255, 255, 255, 0.9);
+  /* พื้นหลังขาวโปร่ง */
   border-radius: 10px;
   overflow: hidden;
 }
@@ -87,10 +86,10 @@ table {
 }
 
 .open-popup-btn {
-  width: 70px; 
+  width: 70px;
   height: 70px;
   border-radius: 50%;
-  
+
   display: flex;
   justify-content: center;
   align-items: center;
@@ -103,7 +102,7 @@ table {
 
 .open-popup-btn:hover {
   background-color: #3be9e3;
-  
+
 }
 
 .popup {
@@ -112,7 +111,8 @@ table {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5); /* สีพื้นหลังมืด */
+  background-color: rgba(0, 0, 0, 0.5);
+  /* สีพื้นหลังมืด */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -241,6 +241,7 @@ table {
   display: flex;
   justify-content: center;
   margin-top: 40px;
+
   .btn_csf {
     background-color: #4870a0;
     color: white;

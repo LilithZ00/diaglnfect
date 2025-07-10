@@ -99,6 +99,11 @@ export class ClassifiedComponent {
   }
 
   goToPredict() {
-    this.router.navigate(['/predict']);
+    this.router.navigate(['/predict'], {
+      state: {
+        resultColumn: this.resultColumn,
+        headers: this.headers
+      }
+    });
   }
 }
