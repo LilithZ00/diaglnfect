@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
   imports: [CommonModule],
   standalone: true,
   templateUrl: './classified.component.html',
-  styleUrls: ['./classified.component.scss']
+  styleUrls: ['./classified.component.scss'],
 })
 export class ClassifiedComponent {
   data: any[] = [];
@@ -18,14 +18,12 @@ export class ClassifiedComponent {
     min: {},
     max: {},
     avg: {},
-    sd: {}
+    sd: {},
   };
   numericHeaders: string[] = [];
   showCard2 = false;
 
-
   constructor(private router: Router) {
-
     // รับข้อมูลจาก Router State
     const navigation = this.router.getCurrentNavigation();
     if (navigation?.extras.state) {
@@ -33,7 +31,6 @@ export class ClassifiedComponent {
       this.headers = navigation.extras.state['headers'] || [];
       this.resultColumn = navigation.extras.state['resultColumn'] || [];
       this.trainTestSplit = navigation.extras.state['trainTestSplit'] || [];
-
 
       this.removeEmptyColumns();
       this.identifyNumericHeaders();
@@ -48,47 +45,46 @@ export class ClassifiedComponent {
       console.log('resultColumn after removal:', this.resultColumn.length);
       console.log('Train:', train);
       console.log('Test:', test);
-
     }
   }
   //คำนวณเฉพาะตัวเลข
   identifyNumericHeaders() {
-  if (!this.data.length) return;
+    if (!this.data.length) return;
 
-  this.numericHeaders = this.headers.filter(header =>
-    typeof this.data[0][header] === 'number'
-  );
-}
+    this.numericHeaders = this.headers.filter(
+      (header) => typeof this.data[0][header] === 'number'
+    );
+  }
 
-calculateSummary() {
-  this.numericHeaders.forEach(header => {
-    const values = this.data.map(row => row[header]);
-    const sum = values.reduce((a, b) => a + b, 0);
-    const avg = sum / values.length;
-    const sd = Math.sqrt(values.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / values.length);
+  calculateSummary() {
+    this.numericHeaders.forEach((header) => {
+      const values = this.data.map((row) => row[header]);
+      const sum = values.reduce((a, b) => a + b, 0);
+      const avg = sum / values.length;
+      const sd = Math.sqrt(
+        values.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / values.length
+      );
 
-    this.summary.min[header] = Math.min(...values);
-    this.summary.max[header] = Math.max(...values);
-    this.summary.avg[header] = avg;
-    this.summary.sd[header] = sd;
-  });
-}
-
-
+      this.summary.min[header] = Math.min(...values);
+      this.summary.max[header] = Math.max(...values);
+      this.summary.avg[header] = avg;
+      this.summary.sd[header] = sd;
+    });
+  }
 
   // ฟังก์ชันลบคอลัมน์ที่ไม่มีข้อมูล
   removeEmptyColumns() {
     // เก็บคอลัมน์ที่ไม่มีข้อมูล
     const columnsToRemove = this.headers.filter((header, index) => {
       // ตรวจสอบว่าในคอลัมน์นั้นๆ ทุกแถวไม่มีข้อมูลหรือไม่
-      return this.data.every(row => !row[header]);
+      return this.data.every((row) => !row[header]);
     });
     // ลบคอลัมน์ที่ไม่มีข้อมูลออกจาก headers และ data
-    columnsToRemove.forEach(column => {
+    columnsToRemove.forEach((column) => {
       const indexToRemove = this.headers.indexOf(column);
       if (indexToRemove !== -1) {
         this.headers.splice(indexToRemove, 1); // ลบคอลัมน์จาก headers
-        this.data.forEach(row => {
+        this.data.forEach((row) => {
           delete row[column]; // ลบคอลัมน์จากแต่ละแถวใน data
         });
       }
@@ -96,10 +92,18 @@ calculateSummary() {
   }
 
   imputation(value: any): string {
-  if (value === null || value === undefined || value === '') {
-    return `<span style="color: green; font-weight: bold;">1</span>`;
+    if (value === null || value === undefined || value === '') {
+      return `<span style="color: green; font-weight: bold;">1</span>`;
+    }
+    return value;
   }
-  return value;
-}
 
+  goToPredict() {
+    this.router.navigate(['/predict'], {
+      state: {
+        resultColumn: this.resultColumn,
+        headers: this.headers
+      }
+    });
+  }
 }
