@@ -63,7 +63,7 @@
               <span>เลือกคอลัมน์ผลลัพธ์</span><br />
             </div>
             <select class="selec" [(ngModel)]="selectedResultColumn" (ngModelChange)="ColumnSe()">
-              <option *ngFor="let header of headers" [value]="header">
+              <option *ngFor="let header of getHeaders" [value]="header">
                 {{ header }}
               </option>
             </select>
@@ -81,15 +81,15 @@
                 <h3 style="min-width: 120px">เลือกฟีเจอร์</h3>
                 <div class="column-container">
                   <div style="
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px;
-    margin-top: 10px;
-    border: 1px solid #ccc;
-    background-color: #f3f6fa;
-    border-radius: 8px;
-  " *ngFor="let header of headers; let i = index" class="feature-item">
+                      display: flex;
+                      justify-content: center;
+                      gap: 10px;
+                      padding: 10px;
+                      margin-top: 10px;
+                      border: 1px solid #ccc;
+                      background-color: #f3f6fa;
+                      border-radius: 8px;
+                    " *ngFor="let header of headers; let i = index" class="feature-item">
                     <input type="checkbox" [(ngModel)]="selectedColumns[i]" (ngModelChange)="ColumnSe()" />
                   </div>
                 </div>
@@ -98,15 +98,15 @@
                 <h3 style="min-width: 120px">ชื่อคอลัมน์</h3>
                 <div class="column-container">
                   <div style="
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px;
-    margin-top: 10px;
-    border: 1px solid #ccc;
-    background-color: #f3f6fa;
-    border-radius: 8px;
-  " *ngFor="let header of headers" class="feature-item">
+                      display: flex;
+                      justify-content: center;
+                      gap: 10px;
+                      padding: 10px;
+                      margin-top: 10px;
+                      border: 1px solid #ccc;
+                      background-color: #f3f6fa;
+                      border-radius: 8px;
+                    " *ngFor="let header of headers" class="feature-item">
                     {{ header }}
                   </div>
                 </div>
@@ -115,18 +115,20 @@
                 <h3 style="min-width: 120px">แก้ไขชื่อ</h3>
                 <div class="column-container">
                   <div style="
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px;
-    margin-top: 10px;
-    border: 1px solid #ccc;
-    background-color: #f3f6fa;
-    border-radius: 8px;
-  " *ngFor="let header of headers; let i = index" class="feature-item">
-                    <input type="text" style="width: 50px" [(ngModel)]="headers[i]" (ngModelChange)="onHeaderChange(i)"
-                      (focus)="focusedIndex = i" [autofocus]="focusedIndex === i"
-                      [ngModelOptions]="{ updateOn: 'blur' }" [placeholder]="originalHeaders[i]" />
+                      display: flex;
+                      justify-content: center;
+                      gap: 10px;
+                      padding: 10px;
+                      margin-top: 10px;
+                      border: 1px solid #ccc;
+                      background-color: #f3f6fa;
+                      border-radius: 8px;
+                    " *ngFor="let header of headers; let i = index" class="feature-item">
+                    <input type="text"
+                      style="width: 50px; border: none; outline: none; text-align: center; background-color: #f3f6fa;"
+                      [(ngModel)]="headers[i]" (ngModelChange)="onHeaderChange(i)" (focus)="focusedIndex = i"
+                      [autofocus]="focusedIndex === i" [ngModelOptions]="{ updateOn: 'blur' }"
+                      [placeholder]="originalHeaders[i]" />
                   </div>
                 </div>
               </div>
@@ -137,14 +139,15 @@
             <h3 style="min-width: 120px; font-size: 15px">Missing Values</h3>
             <div class="column-container">
               <div style="
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px;
-    margin-top: 10px;
-    border: 1px solid #ccc;
-    background-color: #f3f6fa;
-    border-radius: 8px;" *ngFor="let header of headers" class="feature-item">
+                  display: flex;
+                  justify-content: center;
+                  gap: 10px;
+                  padding: 10px;
+                  margin-top: 10px;
+                  border: 1px solid #ccc;
+                  background-color: #f3f6fa;
+                  border-radius: 8px;
+                " *ngFor="let header of headers" class="feature-item">
                 {{ MissingValue(header) }}
               </div>
             </div>

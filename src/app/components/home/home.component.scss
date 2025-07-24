@@ -47,11 +47,13 @@ $breakpoint: 768px;
   width: 500px;
   height: 20px;
   border-radius: 20px;
-  background: linear-gradient(to right,
-      rgba(90, 203, 255, 1) 0%,
-      rgba(90, 203, 255, 1) 80%,
-      rgba(255, 107, 107, 1) 20%,
-      rgba(255, 107, 107, 1) 100%);
+  background: linear-gradient(
+    to right,
+    rgba(90, 203, 255, 1) 0%,
+    rgba(90, 203, 255, 1) 80%,
+    rgba(255, 107, 107, 1) 20%,
+    rgba(255, 107, 107, 1) 100%
+  );
   outline: none;
   transition: background 0.15s;
   margin-top: 20px;
@@ -102,7 +104,6 @@ table {
 
 .open-popup-btn:hover {
   background-color: #3be9e3;
-
 }
 
 .popup {
