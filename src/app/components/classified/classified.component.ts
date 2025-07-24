@@ -23,6 +23,30 @@ export class ClassifiedComponent {
   };
   numericHeaders: string[] = [];
   showCard2 = false;
+  imputedData: any;
+  imputedColumns: any;
+  imputedFlags: boolean[][] = [];
+
+  async onImpute() {
+    const columns = this.headers;
+    const formattedData = this.data.map((row) =>
+      columns.map((col) => row[col])
+    );
+
+    // ตำแหน่งของ cell ที่ว่างเดิม
+    this.imputedFlags = formattedData.map((row) =>
+      row.map((cell) =>
+        cell === null || cell === undefined || cell === '' ? true : false
+      )
+    );
+
+    const result = await this.imputationWithJson(formattedData);
+
+    if (result) {
+      this.imputedData = result.filled_data;
+      this.imputedColumns = result.columns;
+    }
+  }
 
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
@@ -96,30 +120,25 @@ export class ClassifiedComponent {
     this.router.navigate(['/predict']);
   }
 
-  async imputation(file: File): Promise<string> {
-    const formData = new FormData();
-    formData.append('file', file);
-
+  async imputationWithJson(data: any[][]): Promise<any> {
     try {
-      const response = await fetch('http://localhost:8000/impute-mean', {
+      const response = await fetch('http://localhost:8000/impute-mean-json', {
         method: 'POST',
-        body: formData,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          columns: this.headers, // <-- เพิ่มส่ง columns ด้วย
+          data: data,
+        }),
       });
 
       if (!response.ok) {
         throw new Error('Upload failed');
       }
 
-      const result = await response.json();
-      const columns = result.columns;
-      const data = result.filled_data;
-
-      const header = columns.join(',');
-      const rows = data.map((row: any[]) => row.join(',')).join('\n');
-      return `${header}\n${rows}`;
+      return await response.json();
     } catch (error) {
       console.error('Error during imputation:', error);
-      return 'Error occurred';
+      return null;
     }
   }
 }
