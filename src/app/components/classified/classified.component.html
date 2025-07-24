@@ -69,47 +69,71 @@
       </div>
     </div>
 
-    <div style="display: flex; flex-direction: column; align-items: center; gap: 20px;">
-  <button
-    class="btn btn-primary"
-    style="padding: 10px; background-color: #28a745; font-size: 20px"
-    (click)="showCard2 = !showCard2"
-  >
-    เติมข้อมูล
-  </button>
-
-  <div *ngIf="showCard2">
-    <button
-      class="btn btn-primary"
-      style="padding: 10px; background-color: #28a745; font-size: 20px"
-      (click)="goToPredict()"
+    <div
+      style="
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+      "
     >
-      ไปหน้าอื่น
-    </button>
-  </div>
-</div>
+      <button
+        class="btn btn-primary"
+        style="padding: 10px; background-color: #28a745; font-size: 20px"
+        (click)="showCard2 = !showCard2"
+      >
+        เติมข้อมูล
+      </button>
 
+      <div *ngIf="showCard2">
+        <button
+          class="btn btn-primary"
+          style="padding: 10px; background-color: #28a745; font-size: 20px"
+          (click)="goToPredict()"
+        >
+          ไปหน้าอื่น
+        </button>
+      </div>
+    </div>
 
     <div class="card2" *ngIf="showCard2">
+      <button
+        class="btn btn-warning"
+        style="padding: 10px; font-size: 18px"
+        (click)="onImpute()"
+      >
+        เริ่มเติมข้อมูล
+      </button>
       <div class="table-responsive">
         <div style="max-height: 500px; overflow: auto">
-          <table
-            class="table table-bordered table-striped text-center align-middle"
-          >
-            <thead class="table-dark">
-              <tr>
-                <th *ngFor="let header of headers">{{ header }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let row of data">
-                <td
-                  *ngFor="let header of headers"
-                  [innerHTML]="imputation(row[header])"
-                ></td>
-              </tr>
-            </tbody>
-          </table>
+          <div *ngIf="imputedData && imputedData.length > 0">
+            <table
+              class="table table-bordered table-striped text-center align-middle"
+            >
+              <thead class="table-dark">
+                <tr>
+                  <th *ngFor="let col of imputedColumns">{{ col }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of imputedData; let rowIndex = index">
+                  <td
+                    *ngFor="let cell of row; let colIndex = index"
+                    [ngClass]="
+                      imputedFlags[rowIndex][colIndex]
+                        ? 'text-success'
+                        : 'text-dark'
+                    "
+                  >
+                    <!-- เป็น Boolean (true หรือ false) 
+                    ถ้าเป็น true → หมายถึงค่านี้ถูกเติมเข้ามาใหม่ → ใช้คลาส text-success (สีเขียว) 
+                    ถ้าเป็นfalse → หมายถึงค่านี้ มีอยู่แล้ว → ใช้คลาส text-dark (สีดำ) -->
+                    {{ cell }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 

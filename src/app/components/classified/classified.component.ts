@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
   styleUrls: ['./classified.component.scss'],
 })
 export class ClassifiedComponent {
+  selectedFile?: File;
   data: any[] = [];
   headers: string[] = [];
   resultColumn: string[] = [];
@@ -22,6 +23,30 @@ export class ClassifiedComponent {
   };
   numericHeaders: string[] = [];
   showCard2 = false;
+  imputedData: any;
+  imputedColumns: any;
+  imputedFlags: boolean[][] = [];
+
+  async onImpute() {
+    const columns = this.headers;
+    const formattedData = this.data.map((row) =>
+      columns.map((col) => row[col])
+    );
+
+    // ตำแหน่งของ cell ที่ว่างเดิม
+    this.imputedFlags = formattedData.map((row) =>
+      row.map((cell) =>
+        cell === null || cell === undefined || cell === '' ? true : false
+      )
+    );
+
+    const result = await this.imputationWithJson(formattedData);
+
+    if (result) {
+      this.imputedData = result.filled_data;
+      this.imputedColumns = result.columns;
+    }
+  }
 
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
@@ -91,13 +116,6 @@ export class ClassifiedComponent {
     });
   }
 
-  imputation(value: any): string {
-    if (value === null || value === undefined || value === '') {
-      return `<span style="color: green; font-weight: bold;">1</span>`;
-    }
-    return value;
-  }
-
   goToPredict() {
     this.router.navigate(['/predict'], {
       state: {
@@ -105,5 +123,27 @@ export class ClassifiedComponent {
         headers: this.headers
       }
     });
+  }
+
+  async imputationWithJson(data: any[][]): Promise<any> {
+    try {
+      const response = await fetch('http://localhost:8000/impute-mean-json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          columns: this.headers, // <-- เพิ่มส่ง columns ด้วย
+          data: data,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error during imputation:', error);
+      return null;
+    }
   }
 }
