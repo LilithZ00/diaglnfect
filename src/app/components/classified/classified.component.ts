@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
   styleUrls: ['./classified.component.scss'],
 })
 export class ClassifiedComponent {
+  selectedFile?: File;
   data: any[] = [];
   headers: string[] = [];
   resultColumn: string[] = [];
@@ -91,14 +92,34 @@ export class ClassifiedComponent {
     });
   }
 
-  imputation(value: any): string {
-    if (value === null || value === undefined || value === '') {
-      return `<span style="color: green; font-weight: bold;">1</span>`;
-    }
-    return value;
-  }
-
   goToPredict() {
     this.router.navigate(['/predict']);
+  }
+
+  async imputation(file: File): Promise<string> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await fetch('http://localhost:8000/impute-mean', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+
+      const result = await response.json();
+      const columns = result.columns;
+      const data = result.filled_data;
+
+      const header = columns.join(',');
+      const rows = data.map((row: any[]) => row.join(',')).join('\n');
+      return `${header}\n${rows}`;
+    } catch (error) {
+      console.error('Error during imputation:', error);
+      return 'Error occurred';
+    }
   }
 }
