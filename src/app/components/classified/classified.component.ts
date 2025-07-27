@@ -22,12 +22,16 @@ export class ClassifiedComponent {
     sd: {},
   };
   numericHeaders: string[] = [];
-  showCard2 = false;
   imputedData: any;
   imputedColumns: any;
   imputedFlags: boolean[][] = [];
 
-  async onImpute() {
+  activeIndex: number | null = null;
+  buttons = ['K-mean', 'Mean shift', 'HDBSCAN'];
+
+  async onImpute(index: number) {
+    this.activeIndex = index;  // เก็บ index ของปุ่มที่กด
+
     const columns = this.headers;
     const formattedData = this.data.map((row) =>
       columns.map((col) => row[col])
@@ -47,6 +51,7 @@ export class ClassifiedComponent {
       this.imputedColumns = result.columns;
     }
   }
+
 
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
