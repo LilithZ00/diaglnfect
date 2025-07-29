@@ -132,7 +132,7 @@ export class ClassifiedComponent {
 
   async imputationWithJson(data: any[][]): Promise<any> {
     try {
-      const response = await fetch('http://localhost:8000/impute-mean-json', {
+      const response = await fetch('http://localhost:8000/K-means', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
