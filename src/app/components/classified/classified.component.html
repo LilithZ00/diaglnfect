@@ -71,7 +71,7 @@
       ">
     </div>
 
-    <div class="card2" >
+    <div class="card2">
       <div style="
         display: flex;
         justify-content: space-between;
@@ -86,16 +86,21 @@
             {{ btn }}
           </button>
         </div>
-        <div >
-          <button class="btn btn-primary"
-            style="color: #ffffff; width: 110px; background-color: rgb(0, 139, 149); font-size: 20px; border: none"
-            (click)="goToPredict()">
+        <div>
+          <button class="btn btn-primary" [disabled]="activeIndex === null || activeIndex === -1" [ngStyle]="{
+    color: '#ffffff',
+    width: '110px',
+    backgroundColor: (activeIndex === null || activeIndex === -1) ? 'gray' : 'rgb(0, 139, 149)',
+    fontSize: '20px',
+    border: 'none'
+  }" (click)="goToPredict()">
             ใช้โมเดล
           </button>
         </div>
       </div>
       <div class="table-responsive">
         <div style="max-height: 717px; overflow: auto">
+          
           <div *ngIf="imputedData && imputedData.length > 0">
             <table class="table table-bordered table-striped text-center align-middle">
               <thead class="table-dark">
