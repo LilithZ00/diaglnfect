@@ -53,6 +53,7 @@ export class ClassifiedComponent {
   // }
 
   activeIndex: number | null = null;
+  isLoading = false;
 
   buttons = [
     { label: 'K-mean', handler: (i: number) => this.onKMean(i) },
@@ -60,77 +61,103 @@ export class ClassifiedComponent {
     { label: 'HDBSCAN', handler: (i: number) => this.onHDBSCAN(i) },
   ];
 
+  onImpute(i: number) {
+    this.activeIndex = i;
+  }
   onClick(index: number, handler: (i: number) => void) {
-    this.activeIndex = index;
-    handler(index);
+    if (this.activeIndex === index && !this.isLoading) {
+      // กดปุ่มเดิมซ้ำ ให้ยังเรียก handler
+      handler(index);
+    } else if (this.activeIndex !== index) {
+      this.activeIndex = index;
+      handler(index);
+    }
   }
 
   async onKMean(index: number) {
-    this.activeIndex = index; // เก็บ index ของปุ่มที่กด
+    this.activeIndex = index;
+    this.isLoading = true;
 
     const columns = this.headers;
     const formattedData = this.data.map((row) =>
       columns.map((col) => row[col])
     );
 
-    // ตำแหน่งของ cell ที่ว่างเดิม
     this.imputedFlags = formattedData.map((row) =>
       row.map((cell) =>
         cell === null || cell === undefined || cell === '' ? true : false
       )
     );
 
-    const result = await this.imputationWithJson(formattedData);
+    try {
+      const result = await this.imputationWithJson(formattedData);
 
-    if (result) {
-      this.imputedData = result.filled_data;
-      this.imputedColumns = result.columns;
+      if (result) {
+        this.imputedData = result.filled_data;
+        this.imputedColumns = result.columns;
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      this.isLoading = false;
     }
   }
 
   async onMeanShift(index: number) {
-    this.activeIndex = index; // เก็บ index ของปุ่มที่กด
+    this.activeIndex = index;
+    this.isLoading = true;
 
     const columns = this.headers;
     const formattedData = this.data.map((row) =>
       columns.map((col) => row[col])
     );
 
-    // ตำแหน่งของ cell ที่ว่างเดิม
     this.imputedFlags = formattedData.map((row) =>
       row.map((cell) =>
         cell === null || cell === undefined || cell === '' ? true : false
       )
     );
 
-    const result = await this.imputationWithMeanShift(formattedData);
+    try {
+      const result = await this.imputationWithMeanShift(formattedData);
 
-    if (result) {
-      this.imputedData = result.filled_data;
-      this.imputedColumns = result.columns;
+      if (result) {
+        this.imputedData = result.filled_data;
+        this.imputedColumns = result.columns;
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      this.isLoading = false;
     }
   }
 
   async onHDBSCAN(index: number) {
-    this.activeIndex = index; // เก็บ index ของปุ่มที่กด
+    this.activeIndex = index;
+    this.isLoading = true;
 
     const columns = this.headers;
     const formattedData = this.data.map((row) =>
       columns.map((col) => row[col])
     );
 
-    // ตำแหน่งของ cell ที่ว่างเดิม
     this.imputedFlags = formattedData.map((row) =>
       row.map((cell) =>
         cell === null || cell === undefined || cell === '' ? true : false
       )
     );
 
-    const result = await this.imputationWithHDBSCAN(formattedData);
+    try {
+      const result = await this.imputationWithHDBSCAN(formattedData);
 
-    if (result) {
-      this.imputedData = result.filled_data;
-      this.imputedColumns = result.columns;
+      if (result) {
+        this.imputedData = result.filled_data;
+        this.imputedColumns = result.columns;
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      this.isLoading = false;
     }
   }
 
@@ -207,6 +234,7 @@ export class ClassifiedComponent {
       state: {
         resultColumn: this.resultColumn,
         headers: this.headers,
+        trainTestSplit: this.trainTestSplit,
       },
     });
   }
@@ -232,7 +260,6 @@ export class ClassifiedComponent {
       return null;
     }
   }
-
 
   async imputationWithHDBSCAN(data: any[][]): Promise<any> {
     try {
