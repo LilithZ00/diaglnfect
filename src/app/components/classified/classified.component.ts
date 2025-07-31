@@ -63,19 +63,16 @@ export class ClassifiedComponent {
 
   onImpute(i: number) {
     this.activeIndex = i;
-
   }
   onClick(index: number, handler: (i: number) => void) {
-  if (this.activeIndex === index && !this.isLoading) {
-    // กดปุ่มเดิมซ้ำ ให้ยังเรียก handler
-    handler(index);
-  } else if (this.activeIndex !== index) {
-    this.activeIndex = index;
-    handler(index);
+    if (this.activeIndex === index && !this.isLoading) {
+      // กดปุ่มเดิมซ้ำ ให้ยังเรียก handler
+      handler(index);
+    } else if (this.activeIndex !== index) {
+      this.activeIndex = index;
+      handler(index);
+    }
   }
-}
-
-
 
   async onKMean(index: number) {
     this.activeIndex = index;
@@ -87,7 +84,9 @@ export class ClassifiedComponent {
     );
 
     this.imputedFlags = formattedData.map((row) =>
-      row.map((cell) => cell === null || cell === undefined || cell === '' ? true : false)
+      row.map((cell) =>
+        cell === null || cell === undefined || cell === '' ? true : false
+      )
     );
 
     try {
@@ -104,61 +103,63 @@ export class ClassifiedComponent {
     }
   }
 
-
   async onMeanShift(index: number) {
-  this.activeIndex = index;
-  this.isLoading = true;
+    this.activeIndex = index;
+    this.isLoading = true;
 
-  const columns = this.headers;
-  const formattedData = this.data.map((row) =>
-    columns.map((col) => row[col])
-  );
+    const columns = this.headers;
+    const formattedData = this.data.map((row) =>
+      columns.map((col) => row[col])
+    );
 
-  this.imputedFlags = formattedData.map((row) =>
-    row.map((cell) => cell === null || cell === undefined || cell === '' ? true : false)
-  );
+    this.imputedFlags = formattedData.map((row) =>
+      row.map((cell) =>
+        cell === null || cell === undefined || cell === '' ? true : false
+      )
+    );
 
-  try {
-    const result = await this.imputationWithMeanShift(formattedData);
+    try {
+      const result = await this.imputationWithMeanShift(formattedData);
 
-    if (result) {
-      this.imputedData = result.filled_data;
-      this.imputedColumns = result.columns;
+      if (result) {
+        this.imputedData = result.filled_data;
+        this.imputedColumns = result.columns;
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      this.isLoading = false;
     }
-  } catch (err) {
-    console.error(err);
-  } finally {
-    this.isLoading = false;
   }
-}
 
-async onHDBSCAN(index: number) {
-  this.activeIndex = index;
-  this.isLoading = true;
+  async onHDBSCAN(index: number) {
+    this.activeIndex = index;
+    this.isLoading = true;
 
-  const columns = this.headers;
-  const formattedData = this.data.map((row) =>
-    columns.map((col) => row[col])
-  );
+    const columns = this.headers;
+    const formattedData = this.data.map((row) =>
+      columns.map((col) => row[col])
+    );
 
-  this.imputedFlags = formattedData.map((row) =>
-    row.map((cell) => cell === null || cell === undefined || cell === '' ? true : false)
-  );
+    this.imputedFlags = formattedData.map((row) =>
+      row.map((cell) =>
+        cell === null || cell === undefined || cell === '' ? true : false
+      )
+    );
 
-  try {
-    const result = await this.imputationWithHDBSCAN(formattedData);
+    try {
+      const result = await this.imputationWithHDBSCAN(formattedData);
 
-    if (result) {
-      this.imputedData = result.filled_data;
-      this.imputedColumns = result.columns;
+      if (result) {
+        this.imputedData = result.filled_data;
+        this.imputedColumns = result.columns;
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      this.isLoading = false;
     }
-  } catch (err) {
-    console.error(err);
-  } finally {
-    this.isLoading = false;
   }
-}
-
 
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
@@ -233,6 +234,7 @@ async onHDBSCAN(index: number) {
       state: {
         resultColumn: this.resultColumn,
         headers: this.headers,
+        trainTestSplit: this.trainTestSplit,
       },
     });
   }
@@ -258,7 +260,6 @@ async onHDBSCAN(index: number) {
       return null;
     }
   }
-
 
   async imputationWithHDBSCAN(data: any[][]): Promise<any> {
     try {
