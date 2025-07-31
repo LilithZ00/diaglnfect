@@ -320,5 +320,9 @@ export class HomeComponent {
     }
   }
 
+  get getHeaders(): string[] {
+    return this.headers.filter((_, index) => this.selectedColumns[index]);
+  }
+
 }
 

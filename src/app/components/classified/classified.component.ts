@@ -22,12 +22,52 @@ export class ClassifiedComponent {
     sd: {},
   };
   numericHeaders: string[] = [];
-  showCard2 = false;
   imputedData: any;
   imputedColumns: any;
   imputedFlags: boolean[][] = [];
 
-  async onImpute() {
+  // activeIndex: number | null = null;
+  // buttons = ['K-mean', 'Mean shift', 'HDBSCAN'];
+
+  // async onImpute(index: number) {
+  //   this.activeIndex = index;  // เก็บ index ของปุ่มที่กด
+
+  //   const columns = this.headers;
+  //   const formattedData = this.data.map((row) =>
+  //     columns.map((col) => row[col])
+  //   );
+
+  //   // ตำแหน่งของ cell ที่ว่างเดิม
+  //   this.imputedFlags = formattedData.map((row) =>
+  //     row.map((cell) =>
+  //       cell === null || cell === undefined || cell === '' ? true : false
+  //     )
+  //   );
+
+  //   const result = await this.imputationWithJson(formattedData);
+
+  //   if (result) {
+  //     this.imputedData = result.filled_data;
+  //     this.imputedColumns = result.columns;
+  //   }
+  // }
+
+  activeIndex: number | null = null;
+
+  buttons = [
+    { label: 'K-mean', handler: (i: number) => this.onKMean(i) },
+    { label: 'Mean shift', handler: (i: number) => this.onMeanShift(i) },
+    { label: 'HDBSCAN', handler: (i: number) => this.onHDBSCAN(i) },
+  ];
+
+  onClick(index: number, handler: (i: number) => void) {
+    this.activeIndex = index;
+    handler(index);
+  }
+
+  async onKMean(index: number) {
+    this.activeIndex = index; // เก็บ index ของปุ่มที่กด
+
     const columns = this.headers;
     const formattedData = this.data.map((row) =>
       columns.map((col) => row[col])
@@ -41,6 +81,52 @@ export class ClassifiedComponent {
     );
 
     const result = await this.imputationWithJson(formattedData);
+
+    if (result) {
+      this.imputedData = result.filled_data;
+      this.imputedColumns = result.columns;
+    }
+  }
+
+  async onMeanShift(index: number) {
+    this.activeIndex = index; // เก็บ index ของปุ่มที่กด
+
+    const columns = this.headers;
+    const formattedData = this.data.map((row) =>
+      columns.map((col) => row[col])
+    );
+
+    // ตำแหน่งของ cell ที่ว่างเดิม
+    this.imputedFlags = formattedData.map((row) =>
+      row.map((cell) =>
+        cell === null || cell === undefined || cell === '' ? true : false
+      )
+    );
+
+    const result = await this.imputationWithMeanShift(formattedData);
+
+    if (result) {
+      this.imputedData = result.filled_data;
+      this.imputedColumns = result.columns;
+    }
+  }
+
+  async onHDBSCAN(index: number) {
+    this.activeIndex = index; // เก็บ index ของปุ่มที่กด
+
+    const columns = this.headers;
+    const formattedData = this.data.map((row) =>
+      columns.map((col) => row[col])
+    );
+
+    // ตำแหน่งของ cell ที่ว่างเดิม
+    this.imputedFlags = formattedData.map((row) =>
+      row.map((cell) =>
+        cell === null || cell === undefined || cell === '' ? true : false
+      )
+    );
+
+    const result = await this.imputationWithHDBSCAN(formattedData);
 
     if (result) {
       this.imputedData = result.filled_data;
@@ -117,12 +203,62 @@ export class ClassifiedComponent {
   }
 
   goToPredict() {
-    this.router.navigate(['/predict']);
+    this.router.navigate(['/predict'], {
+      state: {
+        resultColumn: this.resultColumn,
+        headers: this.headers,
+      },
+    });
   }
 
   async imputationWithJson(data: any[][]): Promise<any> {
     try {
-      const response = await fetch('http://localhost:8000/impute-mean-json', {
+      const response = await fetch('http://localhost:8000/K-mean', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          columns: this.headers, // <-- เพิ่มส่ง columns ด้วย
+          data: data,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error during imputation:', error);
+      return null;
+    }
+  }
+
+
+  async imputationWithHDBSCAN(data: any[][]): Promise<any> {
+    try {
+      const response = await fetch('http://localhost:8000/HDBSCAN', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          columns: this.headers, // <-- เพิ่มส่ง columns ด้วย
+          data: data,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error during imputation:', error);
+      return null;
+    }
+  }
+
+  async imputationWithMeanShift(data: any[][]): Promise<any> {
+    try {
+      const response = await fetch('http://localhost:8000/MeanShift', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
