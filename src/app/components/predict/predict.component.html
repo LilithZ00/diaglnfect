@@ -15,7 +15,7 @@
                 width: '150px',
                 height: '42px'
               }"
-              (click)="onImpute(i)"
+              (click)="onClick1(i)"
             >
               {{ btn }}
             </button>
@@ -23,18 +23,16 @@
           <div>
             <button
               class="tab-button"
-              *ngFor="let btn2 of buttons2; let i = index"
+              *ngFor="let btn of buttons2; let i = index"
               [ngStyle]="{
-                backgroundColor: activeIndex2 === i ? 'white' : 'transparent',
-                border: activeIndex2 === i ? 'none' : '1px solid gray',
+                backgroundColor: activeIndex === i ? 'white' : 'transparent',
+                border: activeIndex === i ? 'none' : '1px solid gray',
                 padding: '10px',
-                fontSize: '18px',
-                width: '150px',
-                height: '42px'
+                fontSize: '18px'
               }"
-              (click)="onImpute2(i)"
+              (click)="onClick2(i, btn.handler)"
             >
-              {{ btn2 }}
+              {{ btn.label }}
             </button>
           </div>
         </div>
@@ -80,7 +78,7 @@
                   <td
                     style="text-align: center; font-size: 16px; padding: 10px"
                   >
-                    {{ getResultText() }}
+                    <!-- {{ getResultText() }} -->
                   </td>
                 </tr>
               </tbody>
