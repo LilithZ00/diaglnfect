@@ -4,21 +4,23 @@
       <div>
         <div style="display: flex; justify-content: space-between">
           <div>
-            <button
-              class="tab-button"
-              *ngFor="let btn of buttons; let i = index"
-              [ngStyle]="{
-                backgroundColor: activeIndex === i ? 'white' : 'transparent',
-                border: activeIndex === i ? 'none' : '1px solid gray',
-                padding: '10px',
-                fontSize: '18px',
-                width: '150px',
-                height: '42px'
-              }"
-              (click)="onImpute(i)"
-            >
-              {{ btn }}
-            </button>
+            <!-- ปุ่มเลือกแท็บ -->
+<button
+  class="tab-button"
+  *ngFor="let btn of buttons; let io = index"
+  [ngStyle]="{
+    backgroundColor: activeIndex === io ? 'white' : 'transparent',
+    border: activeIndex === io ? 'none' : '1px solid gray',
+    padding: '10px',
+    fontSize: '18px',
+    width: '150px',
+    height: '42px'
+  }"
+  (click)="onImpute(io)"
+>
+  {{ btn }}
+</button>
+
           </div>
           <div>
             <button
@@ -85,7 +87,6 @@
                 </tr>
               </tbody>
             </table>
-
             <!-- ปุ่มเพิ่มแถว -->
             <div style="margin-top: 10px">
               <button
