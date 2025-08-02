@@ -103,9 +103,9 @@ export class PredictComponent {
       this.result = await response.json();
 
       if (this.result.status === 'success') {
-        // ✅ แสดงใน console
+        // แสดงใน console
         console.log(this.result.report);
-        // ✅ ถ้าคุณมี HTML element เช่น <pre id="output"></pre>
+        // ถ้าคุณมี HTML element เช่น <pre id="output"></pre>
         const pre = document.getElementById('output');
         if (pre) {
           pre.textContent = JSON.stringify(this.result.report, null, 2); // จัดฟอร์แมต JSON สวยงาม
