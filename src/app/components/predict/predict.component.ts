@@ -30,6 +30,8 @@ export class PredictComponent {
   train: number = 0;
   test: number = 0;
 
+  result: any;
+
   ngOnInit() {
     if (this.headers && this.headers.length > 0) {
       this.addRow(); // เพิ่มแถวเริ่มต้นเมื่อ headers พร้อม
@@ -98,6 +100,21 @@ export class PredictComponent {
           resultColumn: this.resultColumn,
         }),
       });
+      this.result = await response.json();
+
+      if (this.result.status === 'success') {
+        // ✅ แสดงใน console
+        console.log(this.result.report);
+        // ✅ ถ้าคุณมี HTML element เช่น <pre id="output"></pre>
+        const pre = document.getElementById('output');
+        if (pre) {
+          pre.textContent = JSON.stringify(this.result.report, null, 2); // จัดฟอร์แมต JSON สวยงาม
+        }
+      } else {
+        console.error('API error:', this.result);
+      }
+
+      return this.result;
     } catch (error) {
       console.error('Error during imputation:', error);
     }
