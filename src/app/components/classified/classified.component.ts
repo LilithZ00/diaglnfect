@@ -180,7 +180,7 @@ export class ClassifiedComponent {
       // log ข้อมูลหลังจากลบคอลัมน์ที่ไม่มีข้อมูล
       console.log('Data after removal:', this.data.length);
       console.log('Headers after removal:', this.headers.length);
-      console.log('resultColumn after removal:', this.resultColumn.length);
+      console.log('resultColumn after removal:', this.resultColumn);
       console.log('Train:', train);
       console.log('Test:', test);
     }
@@ -232,6 +232,7 @@ export class ClassifiedComponent {
   goToPredict() {
     this.router.navigate(['/predict'], {
       state: {
+        data: this.imputedData,
         resultColumn: this.resultColumn,
         headers: this.headers,
         trainTestSplit: this.trainTestSplit,

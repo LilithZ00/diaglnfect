@@ -8,7 +8,7 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './predict.component.html',
-  styleUrl: './predict.component.scss'
+  styleUrl: './predict.component.scss',
 })
 export class PredictComponent {
   resultColumn: string[] = [];
@@ -17,8 +17,18 @@ export class PredictComponent {
   activeIndex: number = 0;
   activeIndex2: number = -1;
   buttons = ['เติม', 'อัพโหลด'];
-  buttons2 = ['ExtraTree', 'SVM', 'XGBoots', 'AdaBoots'];
+  buttons2 = [
+    { label: 'ExtraTree', handler: this.handleExtraTree.bind(this) },
+    { label: 'SVM', handler: this.handleSVM.bind(this) },
+    { label: 'XGBoots', handler: this.handleXGBoost.bind(this) },
+    { label: 'AdaBoots', handler: this.handleAdaBoost.bind(this) },
+  ];
   rows: any[] = [];
+  trainTestSplit: any;
+  data: any[] = [];
+  isLoading2 = false;
+  train: number = 0;
+  test: number = 0;
 
   ngOnInit() {
     if (this.headers && this.headers.length > 0) {
@@ -26,38 +36,124 @@ export class PredictComponent {
     }
   }
 
-  getResultText(): string {
-  return this.buttons2[this.activeIndex2];
-}
+  // getResultText(): string {
+  //   return this.buttons2[this.activeIndex2];
+  // }
 
   addRow() {
     const newRow: any = {};
-    this.headers.forEach(header => {
+    this.headers.forEach((header) => {
       newRow[header] = '';
     });
     this.rows.push(newRow);
   }
 
-
-
-  onImpute(index: number): void {
+  onClick1(index: number): void {
     this.activeIndex = index;
   }
 
-  onImpute2(index: number) {
-    this.activeIndex2 = index;
-  }
-
   constructor(private router: Router) {
-    // รับข้อมูลจาก Router State
     const navigation = this.router.getCurrentNavigation();
     if (navigation?.extras.state) {
+      this.data = navigation.extras.state['data'] || [];
       this.headers = navigation.extras.state['headers'] || [];
       this.resultColumn = navigation.extras.state['resultColumn'] || [];
+      this.trainTestSplit = navigation.extras.state['trainTestSplit'] || []; // สมมติ default เป็น 0.7
 
+      this.train = this.trainTestSplit;
+      this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
 
-      console.log('Headers after removal:', this.headers.length);
-      console.log('resultColumn after removal:', this.resultColumn.length);
+      console.log('Data received:', this.data);
+      console.log('Headers received:', this.headers);
+      console.log('resultColumn received:', this.resultColumn);
+      console.log('Train:', this.train);
+      console.log('Test:', this.test);
+    }
+  }
+
+  onClick2(index: number, handler: (data: any[][]) => Promise<any>) {
+    this.activeIndex = index;
+    this.isLoading2 = true;
+    handler(this.data as any[][]).then(() => {
+      this.isLoading2 = false;
+    });
+  }
+
+  async handleExtraTree(data: any[][]): Promise<any> {
+    try {
+      // console.log('Sending Data:', data);
+      // console.log('Sending Columns:', this.headers);
+      // console.log('Sending Train:', this.train);
+      // console.log('Sending Test:', this.test);
+      // console.log('Sending resultColumn:', this.resultColumn);
+
+      const response = await fetch('http://localhost:8000/ExtraTree', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          columns: this.headers,
+          data: data,
+          train: this.train,
+          test: this.test,
+          resultColumn: this.resultColumn,
+        }),
+      });
+    } catch (error) {
+      console.error('Error during imputation:', error);
+    }
+  }
+
+  async handleSVM(data: any[][]): Promise<any> {
+    try {
+      const response = await fetch('http://localhost:8000/SVM', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          columns: this.headers,
+          data: data,
+          train: this.train,
+          test: this.test,
+          resultColumn: this.resultColumn,
+        }),
+      });
+    } catch (error) {
+      console.error('Error during imputation:', error);
+    }
+  }
+
+  async handleXGBoost(data: any[][]): Promise<any> {
+    try {
+      const response = await fetch('http://localhost:8000/XGBoots', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          columns: this.headers,
+          data: data,
+          train: this.train,
+          test: this.test,
+          resultColumn: this.resultColumn,
+        }),
+      });
+    } catch (error) {
+      console.error('Error during imputation:', error);
+    }
+  }
+
+  async handleAdaBoost(data: any[][]): Promise<any> {
+    try {
+      const response = await fetch('http://localhost:8000/AdaBoots', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          columns: this.headers,
+          data: data,
+          train: this.train,
+          test: this.test,
+          resultColumn: this.resultColumn,
+        }),
+      });
+    } catch (error) {
+      console.error('Error during imputation:', error);
     }
   }
 }
