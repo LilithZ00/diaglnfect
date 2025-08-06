@@ -41,10 +41,62 @@ $breakpoint: 768px;
 
         .card2 {
             margin-top: 10px;
-            height: 185px;
+            height: auto;
             background-color: white;
             border-radius: 15px;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+
+            .table-container {
+                display: flex;
+                justify-content: flex-start;
+                margin-top: 12px;
+            }
+
+            .report-table {
+                width: 100%;
+                font-size: 18px;
+                border-collapse: collapse;
+                border-spacing: 0;   
+            }
+
+            .report-table th {
+                border: none;
+                padding: 10px;
+                color: #f1f1f1;
+            }
+
+            .report-table td {
+                border: 1px dashed #000000;
+                padding: 10px;
+                text-align: center;
+            }
+
+            /* ลบเส้นรอบนอกตาราง */
+            .report-table tr:first-child th {
+                border-top: none;
+            }
+
+            .report-table tr:last-child td {
+                border-bottom: none;
+            }
+
+            .report-table tr td:first-child,
+            .report-table tr th:first-child {
+                border-left: none;
+            }
+
+            .report-table tr td:last-child,
+            .report-table tr th:last-child {
+                border-right: none;
+            }
+
+            .report-table th {
+                background-color: #7e7e7e;
+            }
+
+            .report-table th:first-child {
+                background-color: white;
+            }
         }
 
         // .card3 {
@@ -55,4 +107,6 @@ $breakpoint: 768px;
         //     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
         // }
     }
+
+
 }

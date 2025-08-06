@@ -4,39 +4,30 @@
       <div>
         <div style="display: flex; justify-content: space-between">
           <div>
-            <!-- ปุ่มเลือกแท็บ -->
-<button
-  class="tab-button"
-  *ngFor="let btn of buttons; let io = index"
-  [ngStyle]="{
-    backgroundColor: activeIndex === io ? 'white' : 'transparent',
-    border: activeIndex === io ? 'none' : '1px solid gray',
-    padding: '10px',
-    fontSize: '18px',
-    width: '150px',
-    height: '42px'
-  }"
-  (click)="onImpute(io)"
->
-  {{ btn }}
-</button>
-
-          </div>
-          <div>
             <button
               class="tab-button"
-              *ngFor="let btn2 of buttons2; let i = index"
+              *ngFor="let btn of buttons; let i = index"
               [ngStyle]="{
-                backgroundColor: activeIndex2 === i ? 'white' : 'transparent',
-                border: activeIndex2 === i ? 'none' : '1px solid gray',
+                backgroundColor: activeIndex === i ? 'white' : 'transparent',
+                border: activeIndex === i ? 'none' : '1px solid gray',
                 padding: '10px',
                 fontSize: '18px',
                 width: '150px',
                 height: '42px'
               }"
-              (click)="onImpute2(i)"
+              (click)="onImpute(i)"
             >
-              {{ btn2 }}
+              {{ btn }}
+            </button>
+          </div>
+          <div>
+            <button class="tab-button" *ngFor="let btn of buttons2; let i = index" [ngStyle]="{
+                backgroundColor: activeIndex2 === i ? 'white' : 'transparent',
+                border: activeIndex2 === i ? 'none' : '1px solid gray',
+                padding: '10px',
+                fontSize: '18px'
+              }" (click)="onClick2(i, btn.handler)">
+              {{ btn.label }}
             </button>
           </div>
         </div>
@@ -46,20 +37,15 @@
               <thead>
                 <tr>
                   <!-- กำหนด header ของฝั่งซ้าย จาก headers -->
-                  <th
-                    *ngFor="let header of headers"
-                    style="padding-right: 20px; width: 100px"
-                  >
+                  <th *ngFor="let header of headers" style="padding-right: 20px; width: 100px">
                     {{ header }}
                   </th>
                   <!-- คอลัมน์ผลลัพธ์ -->
-                  <th
-                    style="
+                  <th style="
                       width: 150px;
                       text-align: center;
                       padding: 0px 200px 0px 200px;
-                    "
-                  >
+                    ">
                     ผลลัพธ์
                   </th>
                 </tr>
@@ -67,40 +53,50 @@
               <tbody>
                 <tr *ngFor="let row of rows">
                   <!-- ช่องกรอก input ซ้าย -->
-                  <td
-                    *ngFor="let header of headers"
-                    style="padding-right: 20px"
-                  >
-                    <input
-                      type="text"
-                      [(ngModel)]="row[header]"
-                      placeholder="{{ header }}"
-                      style="width: 100px; padding: 10px; font-size: 16px"
-                    />
+                  <td *ngFor="let header of headers" style="padding-right: 20px">
+                    <input type="text" [(ngModel)]="row[header]" placeholder="{{ header }}"
+                      style="width: 100px; padding: 10px; font-size: 16px" />
                   </td>
                   <!-- ช่องขวา ผลลัพธ์ -->
-                  <td
-                    style="text-align: center; font-size: 16px; padding: 10px"
-                  >
-                    {{ getResultText() }}
+                  <td style="text-align: center; font-size: 16px; padding: 10px">
+                    <!-- {{ getResultText() }} -->
                   </td>
                 </tr>
               </tbody>
             </table>
             <!-- ปุ่มเพิ่มแถว -->
             <div style="margin-top: 10px">
-              <button
-                (click)="addRow()"
-                style="font-size: 16px; padding: 4px 12px"
-              >
+              <button (click)="addRow()" style="font-size: 16px; padding: 4px 12px">
                 เพิ่มข้อมูล
               </button>
             </div>
           </div>
         </div>
       </div>
-      <div class="card2"></div>
-      <!-- <div class="card3"></div> -->
+      <div class="card2" *ngIf="result?.report">
+        <div style="padding: 20px;">
+          <table class="report-table" *ngIf="tableRows.length > 0">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-score</th>
+                <th>Support</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of tableRows">
+                <td>{{ row.label }}</td>
+                <td>{{ row.precision }}</td>
+                <td>{{ row.recall }}</td>
+                <td>{{ row.f1 }}</td>
+                <td>{{ row.support }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </div>
