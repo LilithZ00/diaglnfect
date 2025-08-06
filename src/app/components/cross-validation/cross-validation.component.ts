@@ -27,6 +27,7 @@ export class CrossValidationComponent {
       support: number;
     }[];
   }[] = [];
+  accuracies: any;
 
   constructor(private router: Router) {
     const navigation = this.router.getCurrentNavigation();
@@ -45,7 +46,7 @@ export class CrossValidationComponent {
       // console.log('resultColumn received:', this.resultColumn);
       // console.log('Train:', this.train);
       // console.log('Test:', this.test);
-      // console.log('Test:', this.report);
+      console.log('Test:', this.report);
     }
   }
 }
