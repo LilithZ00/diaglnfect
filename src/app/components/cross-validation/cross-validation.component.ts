@@ -19,7 +19,6 @@ export class CrossValidationComponent {
 
   report: {
     fold: number;
-    accuracy: number; // เพิ่มตรงนี้
     report: {
       label: string;
       precision: number;
