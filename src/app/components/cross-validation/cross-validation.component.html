@@ -1,1 +1,23 @@
-<p>cross-validation works!</p>
+<div *ngFor="let log of report">
+  <h4>Fold {{ log.fold }} - Accuracy: {{ log.accuracy | number:'1.2-2' }}</h4>  <!-- แสดง accuracy ต่อ fold -->
+  <table>
+    <thead>
+      <tr>
+        <th>Label</th>
+        <th>Precision</th>
+        <th>Recall</th>
+        <th>F1-score</th>
+        <th>Support</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of log.report">
+        <td>{{ row.label }}</td>
+        <td>{{ row.precision | number:'1.2-2' }}</td>
+        <td>{{ row.recall | number:'1.2-2' }}</td>
+        <td>{{ row['f1-score'] | number:'1.2-2' }}</td>
+        <td>{{ row.support }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
