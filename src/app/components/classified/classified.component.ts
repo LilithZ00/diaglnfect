@@ -26,6 +26,14 @@ export class ClassifiedComponent {
   imputedColumns: any;
   imputedFlags: boolean[][] = [];
 
+  train: number = 0;
+  test: number = 0;
+
+  result: any;
+
+  tableRows: any[] = [];
+  hasParsedReport: boolean = false;
+
   // activeIndex: number | null = null;
   // buttons = ['K-mean', 'Mean shift', 'HDBSCAN'];
 
@@ -174,15 +182,15 @@ export class ClassifiedComponent {
       this.identifyNumericHeaders();
       this.calculateSummary();
 
-      const train = this.trainTestSplit;
-      const test = Math.round((1 - this.trainTestSplit) * 100) / 100;
+      this.train = this.trainTestSplit;
+      this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
 
       // log ข้อมูลหลังจากลบคอลัมน์ที่ไม่มีข้อมูล
       console.log('Data after removal:', this.data.length);
       console.log('Headers after removal:', this.headers.length);
       console.log('resultColumn after removal:', this.resultColumn);
-      console.log('Train:', train);
-      console.log('Test:', test);
+      console.log('Train:', this.train);
+      console.log('Test:', this.test);
     }
   }
   //คำนวณเฉพาะตัวเลข
@@ -238,6 +246,84 @@ export class ClassifiedComponent {
         trainTestSplit: this.trainTestSplit,
       },
     });
+  }
+
+  // async goTocos(data: any[][]): Promise<any> {
+  //   try {
+  //     const response = await fetch('http://localhost:8000/coss', {
+  //       method: 'POST',
+  //       headers: { 'Content-Type': 'application/json' },
+  //       body: JSON.stringify({
+  //         columns: this.headers,
+  //         data: data,
+  //         train: this.train,
+  //         test: this.test,
+  //         resultColumn: this.resultColumn,
+  //       }),
+  //     });
+
+  //     if (response.ok) {
+  //       this.router.navigate(['/cos'], {
+  //         state: {
+  //           data: this.imputedData,
+  //           resultColumn: this.resultColumn,
+  //           headers: this.headers,
+  //           trainTestSplit: this.trainTestSplit,
+  //         },
+  //       });
+  //     }
+
+  //     return await response.json();
+  //   } catch (error) {
+  //     console.error('Error during imputation:', error);
+  //   }
+  // }
+
+  async goTocos(data: any[][]): Promise<any> {
+    try {
+      const response = await fetch('http://localhost:8000/coss', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          columns: this.headers,
+          data: data,
+          train: this.train,
+          test: this.test,
+          resultColumn: this.resultColumn,
+        }),
+      });
+
+      const result = await response.json(); // <-- ดึง JSON จาก response
+
+      if (response.ok) {
+        // แสดงผลใน console
+        // console.log('✅ Status:', result.status);
+        // console.log('🎯 Average Accuracy:', result.average_accuracy);
+        // console.log('📊 Fold Accuracies:', result.fold_accuracies);
+
+        // if (result.logs) {
+        //   result.logs.forEach((log: string, index: number) => {
+        //     console.log(`--- Fold ${index + 1} ---\n${log}`);
+        //   });
+        // }
+
+        this.router.navigate(['/cos'], {
+          state: {
+            data: this.imputedData,
+            resultColumn: this.resultColumn,
+            headers: this.headers,
+            trainTestSplit: this.trainTestSplit,
+            logs: result.logs
+          },
+        });
+      } else {
+        console.error('API Error:', result);
+      }
+
+      return result;
+    } catch (error) {
+      console.error('Error during imputation:', error);
+    }
   }
 
   async imputationWithJson(data: any[][]): Promise<any> {

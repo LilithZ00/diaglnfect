@@ -38,14 +38,20 @@ export class PredictComponent {
   parseReportToTable() {
     if (!this.result?.report || this.hasParsedReport) return;
 
-    const lines = this.result.report.trim().split('\n').filter((line: string) => line.trim());
+    const lines = this.result.report
+      .trim()
+      .split('\n')
+      .filter((line: string) => line.trim());
     const dataLines = lines.filter((line: string) => line.match(/\d+\.\d+/)); // บรรทัดที่มีตัวเลขทศนิยม
 
     this.tableRows = dataLines.map((line: string) => {
       const parts = line.trim().split(/\s+/);
 
       let label = '';
-      let precision = '', recall = '', f1 = '', support = '';
+      let precision = '',
+        recall = '',
+        f1 = '',
+        support = '';
 
       if (parts[0].toLowerCase() === 'accuracy') {
         // กรณี Accuracy
@@ -53,7 +59,7 @@ export class PredictComponent {
         // สมมติให้ precision, recall = "-" เพราะไม่มีค่า
         precision = ' ';
         recall = ' ';
-        f1 = parts[1];    // ช่องที่ 1 คือ ตัวเลข accuracy
+        f1 = parts[1]; // ช่องที่ 1 คือ ตัวเลข accuracy
         support = parts[2]; // ช่องที่ 2 คือ support
       } else if (parts.length === 5) {
         // label ตัวเดียว เช่น L, M
@@ -150,8 +156,6 @@ export class PredictComponent {
       if (this.result.status === 'success') {
         // แสดงใน console
         console.log(this.result.report);
-
-
       } else {
         console.error('API error:', this.result);
       }
@@ -184,8 +188,6 @@ export class PredictComponent {
       if (this.result.status === 'success') {
         // แสดงใน console
         console.log(this.result.report);
-
-
       } else {
         console.error('API error:', this.result);
       }
