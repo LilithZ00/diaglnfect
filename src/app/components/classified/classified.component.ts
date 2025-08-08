@@ -296,24 +296,13 @@ export class ClassifiedComponent {
       const result = await response.json(); // <-- ดึง JSON จาก response
 
       if (response.ok) {
-        // แสดงผลใน console
-        // console.log('✅ Status:', result.status);
-        // console.log('🎯 Average Accuracy:', result.average_accuracy);
-        // console.log('📊 Fold Accuracies:', result.fold_accuracies);
-
-        // if (result.logs) {
-        //   result.logs.forEach((log: string, index: number) => {
-        //     console.log(`--- Fold ${index + 1} ---\n${log}`);
-        //   });
-        // }
-
         this.router.navigate(['/cos'], {
           state: {
             data: this.imputedData,
             resultColumn: this.resultColumn,
             headers: this.headers,
             trainTestSplit: this.trainTestSplit,
-            logs: result.logs
+            logs: result.logs,
           },
         });
       } else {
