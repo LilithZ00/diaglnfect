@@ -47,7 +47,6 @@ export class CrossValidationComponent {
       // console.log('Train:', this.train);
       // console.log('Test:', this.test);
       console.log('Test:', this.report);
-      console.log('Test:', this.logs);
     }
   }
 }
