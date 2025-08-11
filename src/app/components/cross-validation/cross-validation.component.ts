@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-cross-validation',
@@ -18,6 +19,8 @@ export class CrossValidationComponent {
   headers: string[] = [];
 
   report: {
+    test_indices: any;
+    train_indices: any;
     fold: number;
     report: {
       label: string;
@@ -29,7 +32,7 @@ export class CrossValidationComponent {
   }[] = [];
   accuracies: any;
 
-  constructor(private router: Router) {
+  constructor(private router: Router, private location: Location) {
     const navigation = this.router.getCurrentNavigation();
     if (navigation?.extras.state) {
       this.data = navigation.extras.state['data'] || [];
@@ -41,12 +44,64 @@ export class CrossValidationComponent {
       this.train = this.trainTestSplit;
       this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
 
-      // console.log('Data received:', this.data);
+      console.log('Data received:', this.data);
       // console.log('Headers received:', this.headers);
       // console.log('resultColumn received:', this.resultColumn);
       // console.log('Train:', this.train);
       // console.log('Test:', this.test);
       console.log('Test:', this.report);
+    }
+  }
+
+  goBack(): void {
+    this.location.back(); // กลับไปหน้าเดิม
+  }
+
+  highestAccuracyFold: number | null = null;
+  highestAccuracyValue: number = 0;
+
+  ngOnInit() {
+    if (this.report?.length) {
+      this.findHighestAccuracyFold();
+    }
+  }
+
+  findHighestAccuracyFold(): void {
+    let maxAcc = 0;
+    let bestFold = null;
+
+    this.report.forEach((log) => {
+      const accuracyRow = log.report.find((r: any) => r.label === 'accuracy');
+      const accuracy = accuracyRow?.['f1-score'];
+
+      if (typeof accuracy === 'number' && accuracy > maxAcc) {
+        maxAcc = accuracy;
+        bestFold = log.fold;
+      }
+    });
+
+    this.highestAccuracyFold = bestFold;
+    this.highestAccuracyValue = maxAcc;
+  }
+
+  useBestModel(): void {
+    const bestFoldData = this.report.find(
+      (log) => log.fold === this.highestAccuracyFold
+    );
+    // console.log('Best Fold Data:', bestFoldData);
+
+    if (bestFoldData) {
+      this.router.navigate(['/predict'], {
+        state: {
+          test_indices: bestFoldData.test_indices,
+          train_indices: bestFoldData.train_indices,
+          data: this.data,
+          headers: this.headers,
+          resultColumn: this.resultColumn,
+        },
+      });
+    } else {
+      console.warn('No best fold data found!');
     }
   }
 }
