@@ -20,8 +20,8 @@ export class PredictComponent {
   buttons2 = [
     { label: 'ExtraTree', handler: this.handleExtraTree.bind(this) },
     { label: 'SVM', handler: this.handleSVM.bind(this) },
-    { label: 'XGBoots', handler: this.handleXGBoost.bind(this) },
-    { label: 'AdaBoots', handler: this.handleAdaBoost.bind(this) },
+    // { label: 'XGBoots', handler: this.handleXGBoost.bind(this) },
+    // { label: 'AdaBoots', handler: this.handleAdaBoost.bind(this) },
   ];
   rows: any[] = [];
   trainTestSplit: any;
@@ -37,6 +37,10 @@ export class PredictComponent {
   bestFoldData: any;
   test_indices: any;
   train_indices: any;
+
+  MoreModel() {
+    this.router.navigateByUrl('/ensemble', {});
+  }
 
   parseReportToTable() {
     if (!this.result?.report || this.hasParsedReport) return;
