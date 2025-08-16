@@ -34,6 +34,9 @@ export class PredictComponent {
 
   tableRows: any[] = [];
   hasParsedReport: boolean = false;
+  bestFoldData: any;
+  test_indices: any;
+  train_indices: any;
 
   parseReportToTable() {
     if (!this.result?.report || this.hasParsedReport) return;
@@ -101,40 +104,86 @@ export class PredictComponent {
     this.activeIndex = index;
   }
 
+  // constructor(private router: Router) {
+  //   const navigation = this.router.getCurrentNavigation();
+  //   if (navigation?.extras.state) {
+  //     this.data = navigation.extras.state['data'] || [];
+  //     this.headers = navigation.extras.state['headers'] || [];
+  //     this.resultColumn = navigation.extras.state['resultColumn'] || [];
+  //     this.trainTestSplit = navigation.extras.state['trainTestSplit'] || [];
+
+  //     this.train = this.trainTestSplit;
+  //     this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
+
+  //     // console.log('Data received:', this.data);
+  //     // console.log('Headers received:', this.headers);
+  //     // console.log('resultColumn received:', this.resultColumn);
+  //     // console.log('Train:', this.train);
+  //     // console.log('Test:', this.test);
+  //   }
+  // }
+
   constructor(private router: Router) {
-    const navigation = this.router.getCurrentNavigation();
-    if (navigation?.extras.state) {
-      this.data = navigation.extras.state['data'] || [];
-      this.headers = navigation.extras.state['headers'] || [];
-      this.resultColumn = navigation.extras.state['resultColumn'] || [];
-      this.trainTestSplit = navigation.extras.state['trainTestSplit'] || []; // สมมติ default เป็น 0.7
+    const nav = this.router.getCurrentNavigation();
+    const state = nav?.extras.state;
 
-      this.train = this.trainTestSplit;
-      this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
+    if (state) {
+      this.test_indices = state['test_indices'];
+      this.train_indices = state['train_indices'];
+      this.data = state['data'] || [];
+      this.headers = state['headers'] || [];
+      this.resultColumn = state['resultColumn'] || '';
 
-      console.log('Data received:', this.data);
-      console.log('Headers received:', this.headers);
-      console.log('resultColumn received:', this.resultColumn);
-      console.log('Train:', this.train);
-      console.log('Test:', this.test);
+      console.log('test_indices:', this.test_indices);
+      console.log('train_indices:', this.train_indices);
+      console.log('data:', this.data);
+      console.log('headers:', this.headers);
+      console.log('resultColumn:', this.resultColumn);
     }
   }
 
   onClick2(index: number, handler: (data: any[][]) => Promise<any>) {
-    this.activeIndex2 = index;
-    this.isLoading2 = true;
-    handler(this.data as any[][]).then(() => {
-      this.isLoading2 = false;
-    });
-  }
 
+  this.activeIndex2 = index;
+  this.isLoading2 = true;
+  handler(this.data as any[][]).then(() => {
+    this.isLoading2 = false;
+  });
+}
+
+
+  // async handleExtraTree(data: any[][], bestFold: any): Promise<any> {
+  //   try {
+  //     const response = await fetch('http://localhost:8000/ExtraTree', {
+  //       method: 'POST',
+  //       headers: { 'Content-Type': 'application/json' },
+  //       body: JSON.stringify({
+  //         columns: this.headers,
+  //         data: data,
+  //         train_indices: bestFold.train_indices,
+  //         test_indices: bestFold.test_indices,
+  //         resultColumn: this.resultColumn,
+  //       }),
+  //     });
+
+  //     this.result = await response.json();
+  //     this.tableRows = [];
+  //     this.hasParsedReport = false;
+  //     this.parseReportToTable();
+
+  //     if (this.result.status === 'success') {
+  //       console.log(this.result.report);
+  //     } else {
+  //       console.error('API error:', this.result);
+  //     }
+
+  //     return this.result;
+  //   } catch (error) {
+  //     console.error('Error during model usage:', error);
+  //   }
+  // }
   async handleExtraTree(data: any[][]): Promise<any> {
     try {
-      // console.log('Sending Data:', data);
-      // console.log('Sending Columns:', this.headers);
-      // console.log('Sending Train:', this.train);
-      // console.log('Sending Test:', this.test);
-      // console.log('Sending resultColumn:', this.resultColumn);
 
       const response = await fetch('http://localhost:8000/ExtraTree', {
         method: 'POST',
@@ -142,19 +191,18 @@ export class PredictComponent {
         body: JSON.stringify({
           columns: this.headers,
           data: data,
-          train: this.train,
-          test: this.test,
+          train_indices: this.train_indices,
+          test_indices: this.test_indices,
           resultColumn: this.resultColumn,
         }),
       });
-      this.result = await response.json();
 
+      this.result = await response.json();
       this.tableRows = [];
       this.hasParsedReport = false;
       this.parseReportToTable();
 
       if (this.result.status === 'success') {
-        // แสดงใน console
         console.log(this.result.report);
       } else {
         console.error('API error:', this.result);
@@ -162,7 +210,7 @@ export class PredictComponent {
 
       return this.result;
     } catch (error) {
-      console.error('Error during imputation:', error);
+      console.error('Error during model usage:', error);
     }
   }
 
@@ -174,8 +222,8 @@ export class PredictComponent {
         body: JSON.stringify({
           columns: this.headers,
           data: data,
-          train: this.train,
-          test: this.test,
+          train_indices: this.train_indices,
+          test_indices: this.test_indices,
           resultColumn: this.resultColumn,
         }),
       });
