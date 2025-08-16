@@ -4,19 +4,14 @@
       <div>
         <div style="display: flex; justify-content: space-between">
           <div>
-            <button
-              class="tab-button"
-              *ngFor="let btn of buttons; let i = index"
-              [ngStyle]="{
+            <button class="tab-button" *ngFor="let btn of buttons; let i = index" [ngStyle]="{
                 backgroundColor: activeIndex === i ? 'white' : 'transparent',
                 border: activeIndex === i ? 'none' : '1px solid gray',
                 padding: '10px',
                 fontSize: '18px',
                 width: '150px',
                 height: '42px'
-              }"
-              (click)="onImpute(i)"
-            >
+              }" (click)="onClick1(i)">
               {{ btn }}
             </button>
           </div>
@@ -47,7 +42,7 @@
                       padding: 0px 200px 0px 200px;
                     ">
                     ผลลัพธ์
-                  </th> 
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -64,10 +59,22 @@
                 </tr>
               </tbody>
             </table>
+
             <!-- ปุ่มเพิ่มแถว -->
             <div style="margin-top: 10px">
               <button (click)="addRow()" style="font-size: 16px; padding: 4px 12px">
                 เพิ่มข้อมูล
+              </button>
+              <button style="
+      background-color: #4caf50;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    " (click)="MoreModel()">
+                ใช้โมเดล
               </button>
             </div>
           </div>

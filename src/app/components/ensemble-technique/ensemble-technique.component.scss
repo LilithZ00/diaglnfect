@@ -1,0 +1,112 @@
+$breakpoint: 768px;
+
+.holdcard {
+    width: 100%;
+    background-color: rgba(185, 229, 232, 0.95);
+    border-radius: 15px;
+
+    .card-container {
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
+
+        .tab-buttons {
+            position: absolute;
+            top: 30px;
+            left: 20px;
+            display: flex;
+
+        }
+
+        .tab-button {
+            background: #f1f1f1;
+            border: none;
+            border-radius: 10px 10px 0 0;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .card1 {
+            height: 320px;
+            background-color: white;
+            border-radius: 0px 0px 15px 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+
+            .scroll-table-container {
+                max-height: 300px;
+                overflow-y: scroll;
+                padding: 0px;
+            }
+        }
+
+        .card2 {
+            margin-top: 10px;
+            height: auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+
+            .table-container {
+                display: flex;
+                justify-content: flex-start;
+                margin-top: 12px;
+            }
+
+            .report-table {
+                width: 100%;
+                font-size: 18px;
+                border-collapse: collapse;
+                border-spacing: 0;   
+            }
+
+            .report-table th {
+                border: none;
+                padding: 10px;
+                color: #f1f1f1;
+            }
+
+            .report-table td {
+                border: 1px dashed #000000;
+                padding: 10px;
+                text-align: center;
+            }
+
+            /* ลบเส้นรอบนอกตาราง */
+            .report-table tr:first-child th {
+                border-top: none;
+            }
+
+            .report-table tr:last-child td {
+                border-bottom: none;
+            }
+
+            .report-table tr td:first-child,
+            .report-table tr th:first-child {
+                border-left: none;
+            }
+
+            .report-table tr td:last-child,
+            .report-table tr th:last-child {
+                border-right: none;
+            }
+
+            .report-table th {
+                background-color: #7e7e7e;
+            }
+
+            .report-table th:first-child {
+                background-color: white;
+            }
+        }
+
+        // .card3 {
+        //     width: 90%;
+        //     height: 185px;
+        //     background-color: white;
+        //     border-radius: 15px;
+        //     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        // }
+    }
+
+
+}
