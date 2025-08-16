@@ -6,12 +6,12 @@ import { FormsModule } from '@angular/forms';
 @Component({
   selector: 'app-ensemble-technique',
   standalone: true,
-  imports: [CommonModule,FormsModule,],
+  imports: [CommonModule, FormsModule],
   templateUrl: './ensemble-technique.component.html',
-  styleUrl: './ensemble-technique.component.scss'
+  styleUrl: './ensemble-technique.component.scss',
 })
 export class EnsembleTechniqueComponent {
-resultColumn: string[] = [];
+  resultColumn: string[] = [];
   headers: string[] = [];
 
   activeIndex: number = 0;
@@ -37,6 +37,27 @@ resultColumn: string[] = [];
   bestFoldData: any;
   test_indices: any;
   train_indices: any;
+
+  constructor(private router: Router) {
+    // รับข้อมูลจาก Router State
+    const navigation = this.router.getCurrentNavigation();
+    if (navigation?.extras.state) {
+      this.data = navigation.extras.state['data'] || [];
+      this.headers = navigation.extras.state['headers'] || [];
+      this.resultColumn = navigation.extras.state['resultColumn'] || [];
+      this.trainTestSplit = navigation.extras.state['trainTestSplit'] || [];
+
+      this.train = this.trainTestSplit;
+      this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
+
+      // log ข้อมูลหลังจากลบคอลัมน์ที่ไม่มีข้อมูล
+      console.log('Data after removal:', this.data);
+      console.log('Headers after removal:', this.headers);
+      console.log('resultColumn after removal:', this.resultColumn);
+      console.log('Train:', this.train);
+      console.log('Test:', this.test);
+    }
+  }
 
   parseReportToTable() {
     if (!this.result?.report || this.hasParsedReport) return;
@@ -88,7 +109,6 @@ resultColumn: string[] = [];
     }
   }
 
-
   addRow() {
     const newRow: any = {};
     this.headers.forEach((header) => {
@@ -101,37 +121,16 @@ resultColumn: string[] = [];
     this.activeIndex = index;
   }
 
-  constructor(private router: Router) {
-    const nav = this.router.getCurrentNavigation();
-    const state = nav?.extras.state;
-
-    if (state) {
-      this.test_indices = state['test_indices'];
-      this.train_indices = state['train_indices'];
-      this.data = state['data'] || [];
-      this.headers = state['headers'] || [];
-      this.resultColumn = state['resultColumn'] || '';
-
-      console.log('test_indices:', this.test_indices);
-      console.log('train_indices:', this.train_indices);
-      console.log('data:', this.data);
-      console.log('headers:', this.headers);
-      console.log('resultColumn:', this.resultColumn);
-    }
-  }
-
   onClick2(index: number, handler: (data: any[][]) => Promise<any>) {
-
-  this.activeIndex2 = index;
-  this.isLoading2 = true;
-  handler(this.data as any[][]).then(() => {
-    this.isLoading2 = false;
-  });
-}
+    this.activeIndex2 = index;
+    this.isLoading2 = true;
+    handler(this.data as any[][]).then(() => {
+      this.isLoading2 = false;
+    });
+  }
 
   async handleExtraTree(data: any[][]): Promise<any> {
     try {
-
       const response = await fetch('http://localhost:8000/ExtraTree', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
