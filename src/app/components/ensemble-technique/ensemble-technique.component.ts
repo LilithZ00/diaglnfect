@@ -109,12 +109,12 @@ export class EnsembleTechniqueComponent {
     }
   }
 
+
+  rowss: any[] = [{ CRP: '' }]; // เริ่มต้นมี 1 ช่อง CRP เลย
+
   addRow() {
-    const newRow: any = {};
-    this.headers.forEach((header) => {
-      newRow[header] = '';
-    });
-    this.rows.push(newRow);
+    const newRow: any = { CRP: '' }; 
+    this.rowss.push(newRow);
   }
 
   onClick1(index: number): void {

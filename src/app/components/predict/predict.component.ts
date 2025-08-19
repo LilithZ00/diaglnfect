@@ -22,6 +22,7 @@ export class PredictComponent {
     { label: 'SVM', handler: this.handleSVM.bind(this) },
     // { label: 'XGBoots', handler: this.handleXGBoost.bind(this) },
     // { label: 'AdaBoots', handler: this.handleAdaBoost.bind(this) },
+    { label: 'Ensemble-Technique', handler: this.MoreModel.bind(this) }
   ];
   rows: any[] = [];
   trainTestSplit: any;
@@ -38,7 +39,7 @@ export class PredictComponent {
   test_indices: any;
   train_indices: any;
 
-  MoreModel() {
+  async MoreModel(): Promise<void> {
     this.router.navigateByUrl('/ensemble', {
       state: {
         resultColumn: this.resultColumn,
