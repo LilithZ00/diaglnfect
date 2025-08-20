@@ -108,5 +108,18 @@ $breakpoint: 768px;
         // }
     }
 
+.file-content {
+      text-align: center;
 
-}
+      .upload-btn {
+        display: inline-block;
+        padding: 12px 45px;
+        background-color: rgba(122, 178, 211, 1);
+        color: white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 22px;
+        margin-top: 15px;
+      }
+    }
+  }
