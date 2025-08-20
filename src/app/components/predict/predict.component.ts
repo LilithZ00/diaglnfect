@@ -37,6 +37,7 @@ export class PredictComponent {
   bestFoldData: any;
   test_indices: any;
   train_indices: any;
+  best: any;
 
   parseReportToTable() {
     if (!this.result?.report || this.hasParsedReport) return;
@@ -133,7 +134,10 @@ export class PredictComponent {
       this.data = state['data'] || [];
       this.headers = state['headers'] || [];
       this.resultColumn = state['resultColumn'] || '';
+      this.best = state['best'] || '';
 
+
+      console.log('best fold:', this.best);
       console.log('test_indices:', this.test_indices);
       console.log('train_indices:', this.train_indices);
       console.log('data:', this.data);
