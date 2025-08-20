@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-
+import * as XLSX from 'xlsx';
 @Component({
   selector: 'app-predict',
   standalone: true,
@@ -38,6 +38,8 @@ export class PredictComponent {
   bestFoldData: any;
   test_indices: any;
   train_indices: any;
+
+  fileUploaded2 = false;
 
   async MoreModel(): Promise<void> {
     this.router.navigateByUrl('/ensemble', {
@@ -296,4 +298,91 @@ export class PredictComponent {
       console.error('Error during imputation:', error);
     }
   }
+
+  fileUploaded = false;
+  fileData: any[] = [];
+  headers2: string[] = [];
+  originalHeaders: string[] = [];
+  selectedColumns: boolean[] = [];
+  headerMap: { [key: string]: string } = {};
+  selectedResultColumn: string = '';
+
+
+
+
+  // เมื่อเลือกไฟล์
+  fileSelect(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.readFile(file);
+      this.fileUploaded2 = true;
+    }
+  }
+
+  // Drag & Drop
+  onDrop(event: DragEvent) {
+    event.preventDefault();
+    if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
+      const file = event.dataTransfer.files[0];
+      this.readFile(file);
+      this.fileUploaded2 = true;
+      event.dataTransfer.clearData();
+    }
+  }
+
+  // ฟังก์ชันอ่านไฟล์
+private readFile(file: File) {
+  const reader = new FileReader();
+  reader.onload = (e: any) => {
+    const data = new Uint8Array(e.target.result);
+    const workbook = XLSX.read(data, { type: 'array' });
+
+    const sheetName = workbook.SheetNames[0];
+    const worksheet = workbook.Sheets[sheetName];
+
+    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+    if (jsonData.length > 0) {
+      const fileHeaders = jsonData[0] as string[]; // header จากไฟล์
+
+      // ตรวจสอบจำนวนคอลัมน์
+      if (fileHeaders.length !== this.headers.length) {
+        alert(
+          `จำนวนคอลัมน์ไม่ตรง! ช่องเติมมี ${this.headers.length} คอลัมน์ แต่ไฟล์มี ${fileHeaders.length} คอลัมน์`
+        );
+        this.fileUploaded2 = false; // ไม่โหลดไฟล์
+        return;
+      }
+
+      // โหลดข้อมูลถ้า match
+      this.rows = jsonData.slice(1).map((row: any) => {
+        return this.headers.reduce((acc, key, i) => {
+          acc[key] = row[i] !== undefined ? row[i] : '';
+          return acc;
+        }, {} as Record<string, any>);
+      });
+
+      this.fileUploaded2 = true; // แสดงตาราง input
+      this.activeIndex = 0; 
+      console.log('Headers:', this.headers);
+      console.log('Rows:', this.rows);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+
+  // ป้องกัน default behavior เวลา dragover
+  onDragOver(event: DragEvent) {
+    event.preventDefault();
+  }
+
+  // เมื่อลากออกจากพื้นที่
+  onDragLeave(event: DragEvent) {
+    event.preventDefault();
+  }
+
+
+  
+
 }

@@ -283,7 +283,7 @@ export class ClassifiedComponent {
 
   async goTocos(data: any[][]): Promise<any> {
     try {
-      const response = await fetch('http://localhost:8000/coss', {
+      const response = await fetch('http://localhost:8000/test2', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

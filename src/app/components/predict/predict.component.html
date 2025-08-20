@@ -27,7 +27,7 @@
           </div>
         </div>
         <div class="card1">
-          <div class="scroll-table-container" style="padding: 10px">
+          <div class="scroll-table-container" style="padding: 10px" *ngIf="activeIndex === 0 || (activeIndex === 1 && fileUploaded2)">
             <table style="width: 100%; border-collapse: collapse">
               <thead>
                 <tr>
@@ -65,6 +65,20 @@
               <button (click)="addRow()" style="font-size: 16px; padding: 4px 12px">
                 เพิ่มข้อมูล
               </button>
+            </div>
+          </div>
+          <div *ngIf="activeIndex === 1 && !fileUploaded2">
+            <div class="file-drop" id="drop-area" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
+              (drop)="onDrop($event)">
+              <div class="file-content">
+                <img src="assets/image/upload.png" alt="Upload Icon"
+                  style="width: 50px; margin-top: 100px; opacity: 0.3" draggable="false" /><br />
+                <label for="fileElem" class="upload-btn">เพิ่มไฟล์</label>
+                <p style="font-size: 20px; font-weight: bold; color: #80808097">
+                  วางไฟล์ที่นี่(.csv/.xls/.xlsx)
+                </p>
+                <input type="file" id="fileElem" (change)="fileSelect($event)" accept=".csv,.xls,.xlsx" hidden />
+              </div>
             </div>
           </div>
         </div>
