@@ -148,7 +148,10 @@ export class PredictComponent {
       this.data = state['data'] || [];
       this.headers = state['headers'] || [];
       this.resultColumn = state['resultColumn'] || '';
-      this.best = state['best'] || '';
+      this.trainTestSplit = state['trainTestSplit'];
+
+      this.train = this.trainTestSplit;
+      this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
 
 
       console.log('best fold:', this.best);
