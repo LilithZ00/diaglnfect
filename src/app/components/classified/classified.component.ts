@@ -125,7 +125,7 @@ export class ClassifiedComponent {
     );
 
     try {
-      const result = await this.imputationWithJson(formattedData);
+      const result = await this.imputationWithKmean(formattedData);
 
       if (result) {
         this.imputedData = result.filled_data;
@@ -251,37 +251,6 @@ export class ClassifiedComponent {
     });
   }
 
-  // async goTocos(data: any[][]): Promise<any> {
-  //   try {
-  //     const response = await fetch('http://localhost:8000/coss', {
-  //       method: 'POST',
-  //       headers: { 'Content-Type': 'application/json' },
-  //       body: JSON.stringify({
-  //         columns: this.headers,
-  //         data: data,
-  //         train: this.train,
-  //         test: this.test,
-  //         resultColumn: this.resultColumn,
-  //       }),
-  //     });
-
-  //     if (response.ok) {
-  //       this.router.navigate(['/cos'], {
-  //         state: {
-  //           data: this.imputedData,
-  //           resultColumn: this.resultColumn,
-  //           headers: this.headers,
-  //           trainTestSplit: this.trainTestSplit,
-  //         },
-  //       });
-  //     }
-
-  //     return await response.json();
-  //   } catch (error) {
-  //     console.error('Error during imputation:', error);
-  //   }
-  // }
-
   async goTocos(data: any[][]): Promise<any> {
     try {
       const response = await fetch('http://localhost:8000/test2', {
@@ -318,13 +287,13 @@ export class ClassifiedComponent {
     }
   }
 
-  async imputationWithJson(data: any[][]): Promise<any> {
+  async imputationWithKmean(data: any[][]): Promise<any> {
     try {
-      const response = await fetch('http://localhost:8000/K-mean', {
+      const response = await fetch('http://localhost:8000/K-mean1', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          columns: this.headers, // <-- เพิ่มส่ง columns ด้วย
+          columns: this.headers,
           data: data,
         }),
       });
@@ -333,7 +302,14 @@ export class ClassifiedComponent {
         throw new Error('Upload failed');
       }
 
-      return await response.json();
+      const result = await response.json();
+      console.log('Silhouette:', result.metrics.silhouette_score);
+      console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
+      console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
+      console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
+      console.log('Mutual Info:', result.metrics.mutual_info_score);
+
+      return result;
     } catch (error) {
       console.error('Error during imputation:', error);
       return null;
@@ -342,11 +318,11 @@ export class ClassifiedComponent {
 
   async imputationWithHDBSCAN(data: any[][]): Promise<any> {
     try {
-      const response = await fetch('http://localhost:8000/HDBSCAN', {
+      const response = await fetch('http://localhost:8000/HDBSCANS1', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          columns: this.headers, // <-- เพิ่มส่ง columns ด้วย
+          columns: this.headers,
           data: data,
         }),
       });
@@ -355,7 +331,14 @@ export class ClassifiedComponent {
         throw new Error('Upload failed');
       }
 
-      return await response.json();
+      const result = await response.json();
+      console.log('Silhouette:', result.metrics.silhouette_score);
+      console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
+      console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
+      console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
+      console.log('Mutual Info:', result.metrics.mutual_info_score);
+
+      return result;
     } catch (error) {
       console.error('Error during imputation:', error);
       return null;
@@ -364,11 +347,11 @@ export class ClassifiedComponent {
 
   async imputationWithMeanShift(data: any[][]): Promise<any> {
     try {
-      const response = await fetch('http://localhost:8000/MeanShift', {
+      const response = await fetch('http://localhost:8000/MeanShift1', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          columns: this.headers, // <-- เพิ่มส่ง columns ด้วย
+          columns: this.headers,
           data: data,
         }),
       });
@@ -377,7 +360,14 @@ export class ClassifiedComponent {
         throw new Error('Upload failed');
       }
 
-      return await response.json();
+      const result = await response.json();
+      console.log('Silhouette:', result.metrics.silhouette_score);
+      console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
+      console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
+      console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
+      console.log('Mutual Info:', result.metrics.mutual_info_score);
+
+      return result;
     } catch (error) {
       console.error('Error during imputation:', error);
       return null;

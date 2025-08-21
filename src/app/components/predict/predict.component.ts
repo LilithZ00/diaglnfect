@@ -38,6 +38,7 @@ export class PredictComponent {
   bestFoldData: any;
   test_indices: any;
   train_indices: any;
+  best: any;
 
   fileUploaded2 = false;
 
@@ -147,11 +148,10 @@ export class PredictComponent {
       this.data = state['data'] || [];
       this.headers = state['headers'] || [];
       this.resultColumn = state['resultColumn'] || '';
-      this.trainTestSplit = state['trainTestSplit'];
+      this.best = state['best'] || '';
 
-      this.train = this.trainTestSplit;
-      this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
 
+      console.log('best fold:', this.best);
       console.log('test_indices:', this.test_indices);
       console.log('train_indices:', this.train_indices);
       console.log('data:', this.data);

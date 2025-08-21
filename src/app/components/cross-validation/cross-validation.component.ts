@@ -93,6 +93,7 @@ export class CrossValidationComponent {
     if (bestFoldData) {
       this.router.navigate(['/predict'], {
         state: {
+          best: bestFoldData.fold,
           test_indices: bestFoldData.test_indices,
           train_indices: bestFoldData.train_indices,
           data: this.data,
