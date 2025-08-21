@@ -42,7 +42,14 @@ export class PredictComponent {
   fileUploaded2 = false;
 
   async MoreModel(): Promise<void> {
-    this.router.navigateByUrl('/ensemble', {});
+    this.router.navigateByUrl('/ensemble', {
+      state: {
+        resultColumn: this.resultColumn,
+        headers: this.headers,
+        trainTestSplit: this.trainTestSplit,
+        data: this.data,
+      },
+    });
   }
 
   parseReportToTable() {
@@ -140,24 +147,28 @@ export class PredictComponent {
       this.data = state['data'] || [];
       this.headers = state['headers'] || [];
       this.resultColumn = state['resultColumn'] || '';
+      this.trainTestSplit = state['trainTestSplit'];
+
+      this.train = this.trainTestSplit;
+      this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
 
       console.log('test_indices:', this.test_indices);
       console.log('train_indices:', this.train_indices);
       console.log('data:', this.data);
       console.log('headers:', this.headers);
       console.log('resultColumn:', this.resultColumn);
+      console.log('Train:', this.train);
+      console.log('Test:', this.test);
     }
   }
 
   onClick2(index: number, handler: (data: any[][]) => Promise<any>) {
-
     this.activeIndex2 = index;
     this.isLoading2 = true;
     handler(this.data as any[][]).then(() => {
       this.isLoading2 = false;
     });
   }
-
 
   // async handleExtraTree(data: any[][], bestFold: any): Promise<any> {
   //   try {
@@ -191,7 +202,6 @@ export class PredictComponent {
   // }
   async handleExtraTree(data: any[][]): Promise<any> {
     try {
-
       const response = await fetch('http://localhost:8000/ExtraTree', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

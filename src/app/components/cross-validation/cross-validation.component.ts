@@ -47,8 +47,8 @@ export class CrossValidationComponent {
       console.log('Data received:', this.data);
       // console.log('Headers received:', this.headers);
       // console.log('resultColumn received:', this.resultColumn);
-      // console.log('Train:', this.train);
-      // console.log('Test:', this.test);
+      console.log('Train:', this.train);
+      console.log('Test:', this.test);
       console.log('Test:', this.report);
     }
   }
@@ -98,6 +98,7 @@ export class CrossValidationComponent {
           data: this.data,
           headers: this.headers,
           resultColumn: this.resultColumn,
+          trainTestSplit: this.trainTestSplit,
         },
       });
     } else {

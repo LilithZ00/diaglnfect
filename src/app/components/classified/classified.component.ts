@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-classified',
@@ -33,6 +34,31 @@ export class ClassifiedComponent {
 
   tableRows: any[] = [];
   hasParsedReport: boolean = false;
+
+  constructor(private router: Router, private location: Location) {
+    // รับข้อมูลจาก Router State
+    const navigation = this.router.getCurrentNavigation();
+    if (navigation?.extras.state) {
+      this.data = navigation.extras.state['data'] || [];
+      this.headers = navigation.extras.state['headers'] || [];
+      this.resultColumn = navigation.extras.state['resultColumn'] || [];
+      this.trainTestSplit = navigation.extras.state['trainTestSplit'] || [];
+
+      this.removeEmptyColumns();
+      this.identifyNumericHeaders();
+      this.calculateSummary();
+
+      this.train = this.trainTestSplit;
+      this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
+
+      // log ข้อมูลหลังจากลบคอลัมน์ที่ไม่มีข้อมูล
+      console.log('Data after removal:', this.data.length);
+      console.log('Headers after removal:', this.headers.length);
+      console.log('resultColumn after removal:', this.resultColumn);
+      console.log('Train:', this.train);
+      console.log('Test:', this.test);
+    }
+  }
 
   // activeIndex: number | null = null;
   // buttons = ['K-mean', 'Mean shift', 'HDBSCAN'];
@@ -67,6 +93,7 @@ export class ClassifiedComponent {
     { label: 'K-mean', handler: (i: number) => this.onKMean(i) },
     { label: 'Mean shift', handler: (i: number) => this.onMeanShift(i) },
     { label: 'HDBSCAN', handler: (i: number) => this.onHDBSCAN(i) },
+    { label: 'Ensamble',  handler: (i: number) => this.onHDBSCAN(i) },
   ];
 
   onImpute(i: number) {
@@ -169,30 +196,6 @@ export class ClassifiedComponent {
     }
   }
 
-  constructor(private router: Router) {
-    // รับข้อมูลจาก Router State
-    const navigation = this.router.getCurrentNavigation();
-    if (navigation?.extras.state) {
-      this.data = navigation.extras.state['data'] || [];
-      this.headers = navigation.extras.state['headers'] || [];
-      this.resultColumn = navigation.extras.state['resultColumn'] || [];
-      this.trainTestSplit = navigation.extras.state['trainTestSplit'] || [];
-
-      this.removeEmptyColumns();
-      this.identifyNumericHeaders();
-      this.calculateSummary();
-
-      this.train = this.trainTestSplit;
-      this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
-
-      // log ข้อมูลหลังจากลบคอลัมน์ที่ไม่มีข้อมูล
-      console.log('Data after removal:', this.data.length);
-      console.log('Headers after removal:', this.headers.length);
-      console.log('resultColumn after removal:', this.resultColumn);
-      console.log('Train:', this.train);
-      console.log('Test:', this.test);
-    }
-  }
   //คำนวณเฉพาะตัวเลข
   identifyNumericHeaders() {
     if (!this.data.length) return;
@@ -379,5 +382,9 @@ export class ClassifiedComponent {
       console.error('Error during imputation:', error);
       return null;
     }
+  }
+
+  goBack(): void {
+    this.location.back(); // กลับไปหน้าเดิม
   }
 }
