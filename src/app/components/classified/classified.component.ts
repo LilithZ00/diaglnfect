@@ -93,6 +93,7 @@ export class ClassifiedComponent {
     { label: 'K-mean', handler: (i: number) => this.onKMean(i) },
     { label: 'Mean shift', handler: (i: number) => this.onMeanShift(i) },
     { label: 'HDBSCAN', handler: (i: number) => this.onHDBSCAN(i) },
+    { label: 'Ensamble',  handler: (i: number) => this.onHDBSCAN(i) },
   ];
 
   onImpute(i: number) {
