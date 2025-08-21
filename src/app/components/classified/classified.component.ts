@@ -30,10 +30,20 @@ export class ClassifiedComponent {
   train: number = 0;
   test: number = 0;
 
-  result: any;
+  result: any = { metrics: {} };
 
   tableRows: any[] = [];
   hasParsedReport: boolean = false;
+
+  get metricsSummary() {
+  return [
+    { name: 'Silhouette', value: this.result?.metrics?.silhouette_score },
+    { name: 'Davies-Bouldin', value: this.result?.metrics?.davies_bouldin_index },
+    { name: 'Calinski-Harabasz', value: this.result?.metrics?.calinski_harabasz_index },
+    // { name: 'Adjusted Rand', value: this.result?.metrics?.adjusted_rand_index },
+    // { name: 'Mutual Info', value: this.result?.metrics?.mutual_info_score }
+  ];
+}
 
   constructor(private router: Router, private location: Location) {
     // รับข้อมูลจาก Router State
@@ -129,6 +139,7 @@ export class ClassifiedComponent {
       if (result) {
         this.imputedData = result.filled_data;
         this.imputedColumns = result.columns;
+        this.result = result; 
       }
     } catch (err) {
       console.error(err);
@@ -158,6 +169,7 @@ export class ClassifiedComponent {
       if (result) {
         this.imputedData = result.filled_data;
         this.imputedColumns = result.columns;
+        this.result = result;
       }
     } catch (err) {
       console.error(err);
@@ -187,6 +199,7 @@ export class ClassifiedComponent {
       if (result) {
         this.imputedData = result.filled_data;
         this.imputedColumns = result.columns;
+        this.result = result;
       }
     } catch (err) {
       console.error(err);
@@ -247,6 +260,17 @@ export class ClassifiedComponent {
         headers: this.headers,
         trainTestSplit: this.trainTestSplit,
       },
+    });
+  }
+
+  async MoreModel(): Promise<void> {
+    this.router.navigateByUrl('/ensemble', {
+      // state: {
+      //   resultColumn: this.resultColumn,
+      //   headers: this.headers,
+      //   trainTestSplit: this.trainTestSplit,
+      //   data: this.data,
+      // },
     });
   }
 
