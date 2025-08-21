@@ -53,10 +53,6 @@ export class CrossValidationComponent {
     }
   }
 
-  goBack(): void {
-    this.location.back(); // กลับไปหน้าเดิม
-  }
-
   highestAccuracyFold: number | null = null;
   highestAccuracyValue: number = 0;
 
@@ -105,5 +101,9 @@ export class CrossValidationComponent {
     } else {
       console.warn('No best fold data found!');
     }
+  }
+
+  goBack(): void {
+    this.location.back(); // กลับไปหน้าเดิม
   }
 }

@@ -36,14 +36,20 @@ export class ClassifiedComponent {
   hasParsedReport: boolean = false;
 
   get metricsSummary() {
-  return [
-    { name: 'Silhouette', value: this.result?.metrics?.silhouette_score },
-    { name: 'Davies-Bouldin', value: this.result?.metrics?.davies_bouldin_index },
-    { name: 'Calinski-Harabasz', value: this.result?.metrics?.calinski_harabasz_index },
-    // { name: 'Adjusted Rand', value: this.result?.metrics?.adjusted_rand_index },
-    // { name: 'Mutual Info', value: this.result?.metrics?.mutual_info_score }
-  ];
-}
+    return [
+      { name: 'Silhouette', value: this.result?.metrics?.silhouette_score },
+      {
+        name: 'Davies-Bouldin',
+        value: this.result?.metrics?.davies_bouldin_index,
+      },
+      {
+        name: 'Calinski-Harabasz',
+        value: this.result?.metrics?.calinski_harabasz_index,
+      },
+      // { name: 'Adjusted Rand', value: this.result?.metrics?.adjusted_rand_index },
+      // { name: 'Mutual Info', value: this.result?.metrics?.mutual_info_score }
+    ];
+  }
 
   constructor(private router: Router, private location: Location) {
     // รับข้อมูลจาก Router State
@@ -69,32 +75,6 @@ export class ClassifiedComponent {
       console.log('Test:', this.test);
     }
   }
-
-  // activeIndex: number | null = null;
-  // buttons = ['K-mean', 'Mean shift', 'HDBSCAN'];
-
-  // async onImpute(index: number) {
-  //   this.activeIndex = index;  // เก็บ index ของปุ่มที่กด
-
-  //   const columns = this.headers;
-  //   const formattedData = this.data.map((row) =>
-  //     columns.map((col) => row[col])
-  //   );
-
-  //   // ตำแหน่งของ cell ที่ว่างเดิม
-  //   this.imputedFlags = formattedData.map((row) =>
-  //     row.map((cell) =>
-  //       cell === null || cell === undefined || cell === '' ? true : false
-  //     )
-  //   );
-
-  //   const result = await this.imputationWithJson(formattedData);
-
-  //   if (result) {
-  //     this.imputedData = result.filled_data;
-  //     this.imputedColumns = result.columns;
-  //   }
-  // }
 
   activeIndex: number | null = null;
   isLoading = false;
@@ -139,12 +119,40 @@ export class ClassifiedComponent {
       if (result) {
         this.imputedData = result.filled_data;
         this.imputedColumns = result.columns;
-        this.result = result; 
+        this.result = result;
       }
     } catch (err) {
       console.error(err);
     } finally {
       this.isLoading = false;
+    }
+  }
+  async imputationWithKmean(data: any[][]): Promise<any> {
+    try {
+      const response = await fetch('http://localhost:8000/K-mean1', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          columns: this.headers,
+          data: data,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+
+      const result = await response.json();
+      console.log('Silhouette:', result.metrics.silhouette_score);
+      console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
+      console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
+      console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
+      console.log('Mutual Info:', result.metrics.mutual_info_score);
+
+      return result;
+    } catch (error) {
+      console.error('Error during imputation:', error);
+      return null;
     }
   }
 
@@ -178,6 +186,35 @@ export class ClassifiedComponent {
     }
   }
 
+  async imputationWithMeanShift(data: any[][]): Promise<any> {
+    try {
+      const response = await fetch('http://localhost:8000/MeanShift1', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          columns: this.headers,
+          data: data,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+
+      const result = await response.json();
+      console.log('Silhouette:', result.metrics.silhouette_score);
+      console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
+      console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
+      console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
+      console.log('Mutual Info:', result.metrics.mutual_info_score);
+
+      return result;
+    } catch (error) {
+      console.error('Error during imputation:', error);
+      return null;
+    }
+  }
+
   async onHDBSCAN(index: number) {
     this.activeIndex = index;
     this.isLoading = true;
@@ -205,6 +242,35 @@ export class ClassifiedComponent {
       console.error(err);
     } finally {
       this.isLoading = false;
+    }
+  }
+
+  async imputationWithHDBSCAN(data: any[][]): Promise<any> {
+    try {
+      const response = await fetch('http://localhost:8000/HDBSCANS1', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          columns: this.headers,
+          data: data,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+
+      const result = await response.json();
+      console.log('Silhouette:', result.metrics.silhouette_score);
+      console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
+      console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
+      console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
+      console.log('Mutual Info:', result.metrics.mutual_info_score);
+
+      return result;
+    } catch (error) {
+      console.error('Error during imputation:', error);
+      return null;
     }
   }
 
@@ -307,93 +373,6 @@ export class ClassifiedComponent {
       return result;
     } catch (error) {
       console.error('Error during imputation:', error);
-    }
-  }
-
-  async imputationWithKmean(data: any[][]): Promise<any> {
-    try {
-      const response = await fetch('http://localhost:8000/K-mean1', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: data,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Upload failed');
-      }
-
-      const result = await response.json();
-      console.log('Silhouette:', result.metrics.silhouette_score);
-      console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
-      console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
-      console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
-      console.log('Mutual Info:', result.metrics.mutual_info_score);
-
-      return result;
-    } catch (error) {
-      console.error('Error during imputation:', error);
-      return null;
-    }
-  }
-
-  async imputationWithHDBSCAN(data: any[][]): Promise<any> {
-    try {
-      const response = await fetch('http://localhost:8000/HDBSCANS1', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: data,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Upload failed');
-      }
-
-      const result = await response.json();
-      console.log('Silhouette:', result.metrics.silhouette_score);
-      console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
-      console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
-      console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
-      console.log('Mutual Info:', result.metrics.mutual_info_score);
-
-      return result;
-    } catch (error) {
-      console.error('Error during imputation:', error);
-      return null;
-    }
-  }
-
-  async imputationWithMeanShift(data: any[][]): Promise<any> {
-    try {
-      const response = await fetch('http://localhost:8000/MeanShift1', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: data,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Upload failed');
-      }
-
-      const result = await response.json();
-      console.log('Silhouette:', result.metrics.silhouette_score);
-      console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
-      console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
-      console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
-      console.log('Mutual Info:', result.metrics.mutual_info_score);
-
-      return result;
-    } catch (error) {
-      console.error('Error during imputation:', error);
-      return null;
     }
   }
 

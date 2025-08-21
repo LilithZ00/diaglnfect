@@ -42,6 +42,33 @@ export class PredictComponent {
 
   fileUploaded2 = false;
 
+  constructor(private router: Router) {
+    const nav = this.router.getCurrentNavigation();
+    const state = nav?.extras.state;
+
+    if (state) {
+      this.test_indices = state['test_indices'];
+      this.train_indices = state['train_indices'];
+      this.data = state['data'] || [];
+      this.headers = state['headers'] || [];
+      this.resultColumn = state['resultColumn'] || '';
+      this.trainTestSplit = state['trainTestSplit'];
+
+      this.train = this.trainTestSplit;
+      this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
+
+
+      console.log('best fold:', this.best);
+      console.log('test_indices:', this.test_indices);
+      console.log('train_indices:', this.train_indices);
+      console.log('data:', this.data);
+      console.log('headers:', this.headers);
+      console.log('resultColumn:', this.resultColumn);
+      console.log('Train:', this.train);
+      console.log('Test:', this.test);
+    }
+  }
+
   async MoreModel(): Promise<void> {
     this.router.navigateByUrl('/ensemble', {
       state: {
@@ -103,10 +130,6 @@ export class PredictComponent {
     }
   }
 
-  // getResultText(): string {
-  //   return this.buttons2[this.activeIndex2];
-  // }
-
   addRow() {
     const newRow: any = {};
     this.headers.forEach((header) => {
@@ -119,52 +142,6 @@ export class PredictComponent {
     this.activeIndex = index;
   }
 
-  // constructor(private router: Router) {
-  //   const navigation = this.router.getCurrentNavigation();
-  //   if (navigation?.extras.state) {
-  //     this.data = navigation.extras.state['data'] || [];
-  //     this.headers = navigation.extras.state['headers'] || [];
-  //     this.resultColumn = navigation.extras.state['resultColumn'] || [];
-  //     this.trainTestSplit = navigation.extras.state['trainTestSplit'] || [];
-
-  //     this.train = this.trainTestSplit;
-  //     this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
-
-  //     // console.log('Data received:', this.data);
-  //     // console.log('Headers received:', this.headers);
-  //     // console.log('resultColumn received:', this.resultColumn);
-  //     // console.log('Train:', this.train);
-  //     // console.log('Test:', this.test);
-  //   }
-  // }
-
-  constructor(private router: Router) {
-    const nav = this.router.getCurrentNavigation();
-    const state = nav?.extras.state;
-
-    if (state) {
-      this.test_indices = state['test_indices'];
-      this.train_indices = state['train_indices'];
-      this.data = state['data'] || [];
-      this.headers = state['headers'] || [];
-      this.resultColumn = state['resultColumn'] || '';
-      this.trainTestSplit = state['trainTestSplit'];
-
-      this.train = this.trainTestSplit;
-      this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
-
-
-      console.log('best fold:', this.best);
-      console.log('test_indices:', this.test_indices);
-      console.log('train_indices:', this.train_indices);
-      console.log('data:', this.data);
-      console.log('headers:', this.headers);
-      console.log('resultColumn:', this.resultColumn);
-      console.log('Train:', this.train);
-      console.log('Test:', this.test);
-    }
-  }
-
   onClick2(index: number, handler: (data: any[][]) => Promise<any>) {
     this.activeIndex2 = index;
     this.isLoading2 = true;
@@ -172,37 +149,7 @@ export class PredictComponent {
       this.isLoading2 = false;
     });
   }
-
-  // async handleExtraTree(data: any[][], bestFold: any): Promise<any> {
-  //   try {
-  //     const response = await fetch('http://localhost:8000/ExtraTree', {
-  //       method: 'POST',
-  //       headers: { 'Content-Type': 'application/json' },
-  //       body: JSON.stringify({
-  //         columns: this.headers,
-  //         data: data,
-  //         train_indices: bestFold.train_indices,
-  //         test_indices: bestFold.test_indices,
-  //         resultColumn: this.resultColumn,
-  //       }),
-  //     });
-
-  //     this.result = await response.json();
-  //     this.tableRows = [];
-  //     this.hasParsedReport = false;
-  //     this.parseReportToTable();
-
-  //     if (this.result.status === 'success') {
-  //       console.log(this.result.report);
-  //     } else {
-  //       console.error('API error:', this.result);
-  //     }
-
-  //     return this.result;
-  //   } catch (error) {
-  //     console.error('Error during model usage:', error);
-  //   }
-  // }
+  
   async handleExtraTree(data: any[][]): Promise<any> {
     try {
       const response = await fetch('http://localhost:8000/ExtraTree', {
