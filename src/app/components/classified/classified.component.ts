@@ -335,20 +335,44 @@ export class ClassifiedComponent {
   //   // });
   // }
 
-  async MoreModel(data: any[][]): Promise<void> {
-    try {
-      const [kmeanResult, meanShiftResult, hdbscanResult] = await Promise.all([
-        this.imputationWithKmean(data),
-        this.imputationWithMeanShift(data),
-        this.imputationWithHDBSCAN(data),
-      ]);
+  async MoreModel() {
+    this.isLoading = true;
 
-      console.log('========= Results =========');
-      console.log('KMeans Result:', kmeanResult);
-      console.log('MeanShift Result:', meanShiftResult);
-      console.log('HDBSCAN Result:', hdbscanResult);
-    } catch (error) {
-      console.error('Error running multiple models:', error);
+    const columns = this.headers;
+    const formattedData = this.data.map((row) =>
+      columns.map((col) => row[col])
+    );
+
+    this.imputedFlags = formattedData.map((row) =>
+      row.map((cell) =>
+        cell === null || cell === undefined || cell === '' ? true : false
+      )
+    );
+
+    try {
+      const result1 = await this.imputationWithHDBSCAN(formattedData);
+      const result2 = await this.imputationWithKmean(formattedData);
+      const result3 = await this.imputationWithMeanShift(formattedData);
+
+      if (result1) {
+        this.imputedData = result1.filled_data;
+        this.imputedColumns = result1.columns;
+        this.result = result1;
+      }
+      if (result2) {
+        this.imputedData = result2.filled_data;
+        this.imputedColumns = result2.columns;
+        this.result = result2;
+      }
+      if (result3) {
+        this.imputedData = result3.filled_data;
+        this.imputedColumns = result3.columns;
+        this.result = result3;
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      this.isLoading = false;
     }
   }
 
