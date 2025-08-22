@@ -329,15 +329,27 @@ export class ClassifiedComponent {
     });
   }
 
-  async MoreModel(): Promise<void> {
-    this.router.navigateByUrl('/ensemble', {
-      // state: {
-      //   resultColumn: this.resultColumn,
-      //   headers: this.headers,
-      //   trainTestSplit: this.trainTestSplit,
-      //   data: this.data,
-      // },
-    });
+  // async MoreModel(): Promise<void> {
+  //   console.log('gg');
+  //   // this.router.navigateByUrl('/ensemble', {
+  //   // });
+  // }
+
+  async MoreModel(data: any[][]): Promise<void> {
+    try {
+      const [kmeanResult, meanShiftResult, hdbscanResult] = await Promise.all([
+        this.imputationWithKmean(data),
+        this.imputationWithMeanShift(data),
+        this.imputationWithHDBSCAN(data),
+      ]);
+
+      console.log('========= Results =========');
+      console.log('KMeans Result:', kmeanResult);
+      console.log('MeanShift Result:', meanShiftResult);
+      console.log('HDBSCAN Result:', hdbscanResult);
+    } catch (error) {
+      console.error('Error running multiple models:', error);
+    }
   }
 
   async goTocos(data: any[][]): Promise<any> {
