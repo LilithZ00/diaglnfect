@@ -53,10 +53,6 @@ export class CrossValidationComponent {
     }
   }
 
-  goBack(): void {
-    this.location.back(); // กลับไปหน้าเดิม
-  }
-
   highestAccuracyFold: number | null = null;
   highestAccuracyValue: number = 0;
 
@@ -93,6 +89,7 @@ export class CrossValidationComponent {
     if (bestFoldData) {
       this.router.navigate(['/predict'], {
         state: {
+          best: bestFoldData.fold,
           test_indices: bestFoldData.test_indices,
           train_indices: bestFoldData.train_indices,
           data: this.data,
@@ -104,5 +101,9 @@ export class CrossValidationComponent {
     } else {
       console.warn('No best fold data found!');
     }
+  }
+
+  goBack(): void {
+    this.location.back(); // กลับไปหน้าเดิม
   }
 }
