@@ -38,6 +38,10 @@ export class EnsembleTechniqueComponent {
   test_indices: any;
   train_indices: any;
 
+  hdbscan: any;
+  kmeans: any;
+  meanshift: any;
+
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
     const navigation = this.router.getCurrentNavigation();
@@ -46,6 +50,11 @@ export class EnsembleTechniqueComponent {
       this.headers = navigation.extras.state['headers'] || [];
       this.resultColumn = navigation.extras.state['resultColumn'] || [];
       this.trainTestSplit = navigation.extras.state['trainTestSplit'] || [];
+
+
+      this.hdbscan = navigation.extras.state['hdbscan'] || null;
+      this.kmeans = navigation.extras.state['kmeans'] || null;
+      this.meanshift = navigation.extras.state['meanshift'] || null;
 
       this.train = this.trainTestSplit;
       this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
@@ -113,7 +122,7 @@ export class EnsembleTechniqueComponent {
   rowss: any[] = [{ CRP: '' }]; // เริ่มต้นมี 1 ช่อง CRP เลย
 
   addRow() {
-    const newRow: any = { CRP: '' }; 
+    const newRow: any = { CRP: '' };
     this.rowss.push(newRow);
   }
 

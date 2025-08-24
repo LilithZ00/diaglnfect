@@ -143,11 +143,12 @@ export class ClassifiedComponent {
       }
 
       const result = await response.json();
+      console.log('K-mean');
       console.log('Silhouette:', result.metrics.silhouette_score);
       console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
       console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
-      console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
-      console.log('Mutual Info:', result.metrics.mutual_info_score);
+      // console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
+      // console.log('Mutual Info:', result.metrics.mutual_info_score);
 
       return result;
     } catch (error) {
@@ -202,11 +203,12 @@ export class ClassifiedComponent {
       }
 
       const result = await response.json();
+      console.log('MeanShift');
       console.log('Silhouette:', result.metrics.silhouette_score);
       console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
       console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
-      console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
-      console.log('Mutual Info:', result.metrics.mutual_info_score);
+      // console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
+      // console.log('Mutual Info:', result.metrics.mutual_info_score);
 
       return result;
     } catch (error) {
@@ -261,11 +263,12 @@ export class ClassifiedComponent {
       }
 
       const result = await response.json();
+      console.log('HDBSCAN');
       console.log('Silhouette:', result.metrics.silhouette_score);
       console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
       console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
-      console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
-      console.log('Mutual Info:', result.metrics.mutual_info_score);
+      // console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
+      // console.log('Mutual Info:', result.metrics.mutual_info_score);
 
       return result;
     } catch (error) {
@@ -335,8 +338,10 @@ export class ClassifiedComponent {
   //   // });
   // }
 
+  isLoadingEnsemble = false;
+
   async MoreModel() {
-    this.isLoading = true;
+    this.isLoadingEnsemble = true;
 
     const columns = this.headers;
     const formattedData = this.data.map((row) =>
@@ -354,25 +359,30 @@ export class ClassifiedComponent {
       const result2 = await this.imputationWithKmean(formattedData);
       const result3 = await this.imputationWithMeanShift(formattedData);
 
-      if (result1) {
-        this.imputedData = result1.filled_data;
-        this.imputedColumns = result1.columns;
-        this.result = result1;
-      }
-      if (result2) {
-        this.imputedData = result2.filled_data;
-        this.imputedColumns = result2.columns;
-        this.result = result2;
-      }
+      console.log("HDBSCAN result:", result1);
+      console.log("KMeans result:", result2);
+      console.log("MeanShift result:", result3);
+
       if (result3) {
         this.imputedData = result3.filled_data;
         this.imputedColumns = result3.columns;
         this.result = result3;
       }
+
+      this.router.navigate(['/ensemble'], {
+        state: {
+          data: this.data,
+          hdbscan: result1,
+          kmeans: result2,
+          meanshift: result3
+        },
+
+      });
+
     } catch (err) {
       console.error(err);
     } finally {
-      this.isLoading = false;
+      this.isLoadingEnsemble = false;
     }
   }
 
@@ -399,7 +409,7 @@ export class ClassifiedComponent {
             resultColumn: this.resultColumn,
             headers: this.headers,
             trainTestSplit: this.trainTestSplit,
-            logs: result.logs,
+            // logs: result.logs,
           },
         });
       } else {

@@ -5,35 +5,25 @@
         <div style="display: flex; justify-content: space-between">
           <!-- ปุ่มฝั่งซ้าย -->
           <div>
-            <button
-              class="tab-button"
-              *ngFor="let btn of buttons; let i = index"
-              [ngStyle]="{
+            <button class="tab-button" *ngFor="let btn of buttons; let i = index" [ngStyle]="{
                 backgroundColor: activeIndex === i ? 'white' : 'transparent',
                 border: activeIndex === i ? 'none' : '1px solid gray',
                 padding: '10px',
                 fontSize: '18px',
                 width: '150px',
                 height: '42px'
-              }"
-              (click)="onClick1(i)"
-            >
+              }" (click)="onClick1(i)">
               {{ btn }}
             </button>
           </div>
           <!-- ปุ่มฝั่งขวา -->
           <div>
-            <button
-              class="tab-button"
-              *ngFor="let btn of buttons2; let i = index"
-              [ngStyle]="{
+            <button class="tab-button" *ngFor="let btn of buttons2; let i = index" [ngStyle]="{
                 backgroundColor: activeIndex2 === i ? 'white' : 'transparent',
                 border: activeIndex2 === i ? 'none' : '1px solid gray',
                 padding: '10px',
                 fontSize: '18px'
-              }"
-              (click)="onClick2(i, btn.handler)"
-            >
+              }" (click)="onClick2(i, btn.handler)">
               {{ btn.label }}
             </button>
           </div>
@@ -41,48 +31,20 @@
 
         <!-- ตารางกรอก CRP -->
         <div class="card1">
-          <div class="scroll-table-container" style="padding: 10px">
-            <table style="width: 100%; border-collapse: collapse">
-              <thead>
-                <tr>
-                  <th style="padding-right: 20px; width: 100px">CRP</th>
-                  <th
-                    style="
-                      width: 150px;
-                      text-align: center;
-                      padding: 0px 200px 0px 200px;
-                    "
-                  >
-                    ผลลัพธ์
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let row of rowss">
-                  <td style="padding-right: 20px">
-                    <input
-                      type="text"
-                      [(ngModel)]="row['CRP']"
-                      placeholder="CRP"
-                      style="width: 100px; padding: 10px; font-size: 16px"
-                    />
-                  </td>
-                  <td style="text-align: center; font-size: 16px; padding: 10px">
-                    <!-- {{ getResultText() }} -->
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+          <h2>ผลลัพธ์จาก Ensemble</h2>
+          <div>
+            <h3>📌 HDBSCAN</h3>
+            <pre>{{ hdbscan | json }}</pre>
+          </div>
 
-            <!-- ปุ่มเพิ่มแถว -->
-            <div style="margin-top: 10px">
-              <button
-                (click)="addRow()"
-                style="font-size: 16px; padding: 4px 12px"
-              >
-                เพิ่มข้อมูล
-              </button>
-            </div>
+          <div>
+            <h3>📌 KMeans</h3>
+            <pre>{{ kmeans | json }}</pre>
+          </div>
+
+          <div>
+            <h3>📌 MeanShift</h3>
+            <pre>{{ meanshift | json }}</pre>
           </div>
         </div>
       </div>
