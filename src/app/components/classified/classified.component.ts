@@ -35,6 +35,8 @@ export class ClassifiedComponent {
   tableRows: any[] = [];
   hasParsedReport: boolean = false;
 
+  missingColumns: any;
+
   get metricsSummary() {
     return [
       { name: 'Silhouette', value: this.result?.metrics?.silhouette_score },
@@ -59,6 +61,7 @@ export class ClassifiedComponent {
       this.headers = navigation.extras.state['headers'] || [];
       this.resultColumn = navigation.extras.state['resultColumn'] || [];
       this.trainTestSplit = navigation.extras.state['trainTestSplit'] || [];
+      this.missingColumns = navigation.extras.state['missingColumns'] || [];
 
       this.removeEmptyColumns();
       this.identifyNumericHeaders();
@@ -67,12 +70,8 @@ export class ClassifiedComponent {
       this.train = this.trainTestSplit;
       this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
 
-      // log ข้อมูลหลังจากลบคอลัมน์ที่ไม่มีข้อมูล
-      console.log('Data after removal:', this.data.length);
-      console.log('Headers after removal:', this.headers.length);
-      console.log('resultColumn after removal:', this.resultColumn);
-      console.log('Train:', this.train);
-      console.log('Test:', this.test);
+      // console.log('missingColumns : ', this.missingColumns);
+
     }
   }
 
@@ -143,10 +142,10 @@ export class ClassifiedComponent {
       }
 
       const result = await response.json();
-      console.log('K-mean');
-      console.log('Silhouette:', result.metrics.silhouette_score);
-      console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
-      console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
+      // console.log('K-mean');
+      // console.log('Silhouette:', result.metrics.silhouette_score);
+      // console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
+      // console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
       // console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
       // console.log('Mutual Info:', result.metrics.mutual_info_score);
 
@@ -203,10 +202,10 @@ export class ClassifiedComponent {
       }
 
       const result = await response.json();
-      console.log('MeanShift');
-      console.log('Silhouette:', result.metrics.silhouette_score);
-      console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
-      console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
+      // console.log('MeanShift');
+      // console.log('Silhouette:', result.metrics.silhouette_score);
+      // console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
+      // console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
       // console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
       // console.log('Mutual Info:', result.metrics.mutual_info_score);
 
@@ -263,10 +262,10 @@ export class ClassifiedComponent {
       }
 
       const result = await response.json();
-      console.log('HDBSCAN');
-      console.log('Silhouette:', result.metrics.silhouette_score);
-      console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
-      console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
+      // console.log('HDBSCAN');
+      // console.log('Silhouette:', result.metrics.silhouette_score);
+      // console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
+      // console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
       // console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
       // console.log('Mutual Info:', result.metrics.mutual_info_score);
 
@@ -359,9 +358,9 @@ export class ClassifiedComponent {
       const result2 = await this.imputationWithKmean(formattedData);
       const result3 = await this.imputationWithMeanShift(formattedData);
 
-      console.log("HDBSCAN result:", result1);
-      console.log("KMeans result:", result2);
-      console.log("MeanShift result:", result3);
+      // console.log("HDBSCAN result:", result1);
+      // console.log("KMeans result:", result2);
+      // console.log("MeanShift result:", result3);
 
       if (result3) {
         this.imputedData = result3.filled_data;
@@ -371,14 +370,16 @@ export class ClassifiedComponent {
 
       this.router.navigate(['/ensemble'], {
         state: {
-          data: this.data,
+          // data: this.data,
           hdbscan: result1,
           kmeans: result2,
-          meanshift: result3
+          meanshift: result3,
+          train: this.train,
+          test: this.test,
+          resultColumn: this.resultColumn,
+          missingColumns: this.missingColumns,
         },
-
       });
-
     } catch (err) {
       console.error(err);
     } finally {
