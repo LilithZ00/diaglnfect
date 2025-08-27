@@ -41,30 +41,22 @@ export class EnsembleTechniqueComponent {
   hdbscan: any;
   kmeans: any;
   meanshift: any;
+  missingColumns: any;
 
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
     const navigation = this.router.getCurrentNavigation();
     if (navigation?.extras.state) {
-      this.data = navigation.extras.state['data'] || [];
-      this.headers = navigation.extras.state['headers'] || [];
-      this.resultColumn = navigation.extras.state['resultColumn'] || [];
-      this.trainTestSplit = navigation.extras.state['trainTestSplit'] || [];
-
-
+      
       this.hdbscan = navigation.extras.state['hdbscan'] || null;
       this.kmeans = navigation.extras.state['kmeans'] || null;
       this.meanshift = navigation.extras.state['meanshift'] || null;
 
-      this.train = this.trainTestSplit;
-      this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
+      this.resultColumn = navigation.extras.state['resultColumn'];
+      this.train = navigation.extras.state['train'];
+      this.test = navigation.extras.state['test'];
 
-      // log ข้อมูลหลังจากลบคอลัมน์ที่ไม่มีข้อมูล
-      console.log('Data after removal:', this.data);
-      console.log('Headers after removal:', this.headers);
-      console.log('resultColumn after removal:', this.resultColumn);
-      console.log('Train:', this.train);
-      console.log('Test:', this.test);
+      this.missingColumns = navigation.extras.state['missingColumns'];
     }
   }
 
@@ -117,7 +109,6 @@ export class EnsembleTechniqueComponent {
       this.addRow(); // เพิ่มแถวเริ่มต้นเมื่อ headers พร้อม
     }
   }
-
 
   rowss: any[] = [{ CRP: '' }]; // เริ่มต้นมี 1 ช่อง CRP เลย
 
@@ -201,21 +192,34 @@ export class EnsembleTechniqueComponent {
     }
   }
 
-  async handleXGBoost(data: any[][]): Promise<any> {
+  async handleXGBoost(): Promise<any> {
+    // console.log('hdbscan:', this.hdbscan.filled_data);
     try {
       const response = await fetch('http://localhost:8000/XGBoots', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          columns: this.headers,
-          data: data,
+          hdbscan: {
+            columns: this.hdbscan.columns,
+            data: this.hdbscan.filled_data,
+          },
+          kmeans: {
+            columns: this.kmeans.columns,
+            data: this.kmeans.filled_data,
+          },
+          meanshift: {
+            columns: this.meanshift.columns,
+            data: this.meanshift.filled_data,
+          },
+          missingColumns: this.missingColumns,
           train: this.train,
           test: this.test,
           resultColumn: this.resultColumn,
         }),
       });
     } catch (error) {
-      console.error('Error during imputation:', error);
+      console.error('Error during XGBoost ensemble:', error);
+      throw error;
     }
   }
 
