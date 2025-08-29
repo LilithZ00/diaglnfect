@@ -92,7 +92,7 @@
               }}</span>
           </button>
         </div>
-        <div>
+        <div style="display: flex; gap: 16px; padding-bottom: 5px;">
           <!-- <button class="btn" [disabled]="activeIndex === null || isLoading" [ngStyle]="{
               color: '#ffffff',
               width: '150px',
@@ -136,7 +136,7 @@
       </div>
       <div class="table-responsive">
         <div style="max-height: 717px; overflow: auto">
-          <div *ngIf="imputedData && imputedData.length > 0" style="max-height: 530px; overflow: auto">
+          <div *ngIf="imputedData && imputedData.length > 0" style="max-height: 460px; overflow: auto">
             <table class="table table-bordered table-striped text-center align-middle">
               <thead class="table-dark">
                 <tr>
@@ -160,7 +160,7 @@
             </table>
           </div>
         </div>
-        <div *ngIf="result?.metrics">
+        <div *ngIf="result?.metrics" style="padding-top: 25px; padding-bottom: 50px;">
           <table class="table table-bordered text-center align-middle">
             <thead class="table-secondary">
               <tr>
