@@ -42,18 +42,25 @@ export class EnsembleTechniqueComponent {
   kmeans: any;
   meanshift: any;
   missingColumns: any;
-  hdbscanFiltered: any[] | undefined;
-  kmeansFiltered: any[] | undefined;
-  meanshiftFiltered: any[] | undefined;
+  hdbscanFiltered: any[] = [];
+  kmeansFiltered: any[] = [];
+  meanshiftFiltered: any[] = [];
   hdbscanStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
   kmeansStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
   meanshiftStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
-  
+
+  models = [
+  { name: 'KMeans', checked: true, data: () => this.kmeansFiltered },
+  { name: 'MeanShift', checked: true, data: () => this.meanshiftFiltered },
+  { name: 'HDBSCAN', checked: true, data: () => this.hdbscanFiltered }
+];
+
+
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
     const navigation = this.router.getCurrentNavigation();
     if (navigation?.extras.state) {
-      
+
       this.hdbscan = navigation.extras.state['hdbscan'] || null;
       this.kmeans = navigation.extras.state['kmeans'] || null;
       this.meanshift = navigation.extras.state['meanshift'] || null;
@@ -68,40 +75,61 @@ export class EnsembleTechniqueComponent {
       this.kmeansFiltered = this.filterColumns(this.kmeans.filled_data, this.kmeans.columns);
       this.meanshiftFiltered = this.filterColumns(this.meanshift.filled_data, this.meanshift.columns);
 
-      
-// สร้าง stats สำหรับแต่ละโมเดล
-this.hdbscanStats = this.calculateStats(this.hdbscanFiltered, this.missingColumns);
-this.kmeansStats = this.calculateStats(this.kmeansFiltered, this.missingColumns);
-this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingColumns);
+
+      // สร้าง stats สำหรับแต่ละโมเดล
+      this.hdbscanStats = this.calculateStats(this.hdbscanFiltered, this.missingColumns);
+      this.kmeansStats = this.calculateStats(this.kmeansFiltered, this.missingColumns);
+      this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingColumns);
 
       console.log('missingColumns : ', this.missingColumns);
     }
   }
 
-  calculateStats(data: number[][], columns: string[]) {
-  if (!data || data.length === 0) return [];
+  // ฟังก์ชันเมื่อติ้ก/ติ้กออก
+  onToggleModel(event: MouseEvent, model: any) {
+    const checkedModels = this.models.filter(m => m.checked);
+    const isUnchecking = model.checked;
 
-  return columns.map((col, colIdx) => {
-    const values = data.map(row => row[colIdx]);
-    const sum = values.reduce((a, b) => a + b, 0);
-    const avg = sum / values.length;
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const sd = Math.sqrt(values.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / values.length);
-    
-    return { column: col, min, max, avg, sd };
-  });
-}
+    if (isUnchecking && checkedModels.length <= 2) {
+      alert('ต้องเลือกมากกว่า 1 โมเดล');
+      event.preventDefault(); // ยกเลิกการเปลี่ยนค่า
+      return;
+    }
+
+    // อัพเดตค่าเอง
+    model.checked = !model.checked;
+
+    // log ข้อมูลโมเดลที่ถูกติ้กอยู่
+    const selectedData = this.models
+  .filter(m => m.checked)
+  .map(m => ({ name: m.name, data: m.data() }));
+    console.log('Selected Models Data:', selectedData);
+  }
+
+  calculateStats(data: number[][], columns: string[]) {
+    if (!data || data.length === 0) return [];
+
+    return columns.map((col, colIdx) => {
+      const values = data.map(row => row[colIdx]);
+      const sum = values.reduce((a, b) => a + b, 0);
+      const avg = sum / values.length;
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const sd = Math.sqrt(values.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / values.length);
+
+      return { column: col, min, max, avg, sd };
+    });
+  }
 
   filterColumns(data: any[][], columns: string[]) {
-  if (!data || !columns) return [];
-  
-  // หา index ของคอลัมน์ที่ missing
-  const indexes = this.missingColumns.map((col: string) => columns.indexOf(col)).filter((idx: number) => idx !== -1);
+    if (!data || !columns) return [];
 
-  // สร้าง array ใหม่เฉพาะคอลัมน์ missing
-  return data.map(row => indexes.map((i: any) => row[i]));
- }
+    // หา index ของคอลัมน์ที่ missing
+    const indexes = this.missingColumns.map((col: string) => columns.indexOf(col)).filter((idx: number) => idx !== -1);
+
+    // สร้าง array ใหม่เฉพาะคอลัมน์ missing
+    return data.map(row => indexes.map((i: any) => row[i]));
+  }
 
 
   parseReportToTable() {
@@ -152,7 +180,16 @@ this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingCo
     if (this.headers && this.headers.length > 0) {
       this.addRow(); // เพิ่มแถวเริ่มต้นเมื่อ headers พร้อม
     }
+    this.logSelectedModelsall();
   }
+
+  logSelectedModelsall() {
+  const selectedData = this.models
+    .filter(m => m.checked)
+    .map(m => ({ name: m.name, data: m.data() }));
+
+  console.log('Selected Models Data:', selectedData);
+}
 
   rowss: any[] = [{ CRP: '' }]; // เริ่มต้นมี 1 ช่อง CRP เลย
 
@@ -172,6 +209,42 @@ this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingCo
     handler(this.data as any[][]).then(() => {
       this.isLoading2 = false;
     });
+  }
+
+  // KMeans
+  getKMeansSummary(): { key: string, count: number }[] {
+    const counts: { [key: string]: number } = {};
+    if (this.kmeansFiltered) {
+      this.kmeansFiltered.forEach(row => {
+        const cluster = row[row.length - 1];
+        counts[cluster] = (counts[cluster] || 0) + 1;
+      });
+    }
+    return Object.keys(counts).map(key => ({ key, count: counts[key] }));
+  }
+
+  // MeanShift
+  getMeanShiftSummary(): { key: string, count: number }[] {
+    const counts: { [key: string]: number } = {};
+    if (this.meanshiftFiltered) {
+      this.meanshiftFiltered.forEach(row => {
+        const cluster = row[row.length - 1];
+        counts[cluster] = (counts[cluster] || 0) + 1;
+      });
+    }
+    return Object.keys(counts).map(key => ({ key, count: counts[key] }));
+  }
+
+  // HDBSCAN
+  getHDBSCANSummary(): { key: string, count: number }[] {
+    const counts: { [key: string]: number } = {};
+    if (this.hdbscanFiltered) {
+      this.hdbscanFiltered.forEach(row => {
+        const cluster = row[row.length - 1]; // สมมติค่า cluster อยู่คอลัมน์สุดท้าย
+        counts[cluster] = (counts[cluster] || 0) + 1;
+      });
+    }
+    return Object.keys(counts).map(key => ({ key, count: counts[key] }));
   }
 
   async handleExtraTree(data: any[][]): Promise<any> {
@@ -262,6 +335,15 @@ this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingCo
           resultColumn: this.resultColumn,
         }),
       });
+      // แปลง response เป็น JSON
+      const result = await response.json();
+
+      // log ผลลัพธ์
+      console.log('XGBoost response:', result);
+
+      // return result เพื่อใช้งานต่อ
+      return result;
+      
     } catch (error) {
       console.error('Error during XGBoost ensemble:', error);
       throw error;
