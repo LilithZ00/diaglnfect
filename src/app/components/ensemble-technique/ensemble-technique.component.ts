@@ -53,7 +53,6 @@ export class EnsembleTechniqueComponent {
     // รับข้อมูลจาก Router State
     const navigation = this.router.getCurrentNavigation();
     if (navigation?.extras.state) {
-      
       this.hdbscan = navigation.extras.state['hdbscan'] || null;
       this.kmeans = navigation.extras.state['kmeans'] || null;
       this.meanshift = navigation.extras.state['meanshift'] || null;
@@ -262,6 +261,16 @@ this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingCo
           resultColumn: this.resultColumn,
         }),
       });
+
+      // แปลง response เป็น JSON
+      const result = await response.json();
+
+      // log ผลลัพธ์
+      console.log('XGBoost response:', result);
+
+      // return result เพื่อใช้งานต่อ
+      return result;
+      
     } catch (error) {
       console.error('Error during XGBoost ensemble:', error);
       throw error;
