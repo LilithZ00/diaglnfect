@@ -50,17 +50,17 @@ export class EnsembleTechniqueComponent {
   meanshiftStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
 
   models = [
-  { name: 'KMeans', checked: true, data: () => this.kmeansFiltered },
-  { name: 'MeanShift', checked: true, data: () => this.meanshiftFiltered },
-  { name: 'HDBSCAN', checked: true, data: () => this.hdbscanFiltered }
-];
+    { name: 'KMeans', checked: true, data: () => this.kmeansFiltered },
+    { name: 'MeanShift', checked: true, data: () => this.meanshiftFiltered },
+    { name: 'HDBSCAN', checked: true, data: () => this.hdbscanFiltered }
+  ];
 
 
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
     const navigation = this.router.getCurrentNavigation();
     if (navigation?.extras.state) {
-      
+
       this.hdbscan = navigation.extras.state['hdbscan'] || null;
       this.kmeans = navigation.extras.state['kmeans'] || null;
       this.meanshift = navigation.extras.state['meanshift'] || null;
@@ -101,8 +101,8 @@ export class EnsembleTechniqueComponent {
 
     // log ข้อมูลโมเดลที่ถูกติ้กอยู่
     const selectedData = this.models
-  .filter(m => m.checked)
-  .map(m => ({ name: m.name, data: m.data() }));
+      .filter(m => m.checked)
+      .map(m => ({ name: m.name, data: m.data() }));
     console.log('Selected Models Data:', selectedData);
   }
 
@@ -184,12 +184,12 @@ export class EnsembleTechniqueComponent {
   }
 
   logSelectedModelsall() {
-  const selectedData = this.models
-    .filter(m => m.checked)
-    .map(m => ({ name: m.name, data: m.data() }));
+    const selectedData = this.models
+      .filter(m => m.checked)
+      .map(m => ({ name: m.name, data: m.data() }));
 
-  console.log('Selected Models Data:', selectedData);
-}
+    console.log('Selected Models Data:', selectedData);
+  }
 
   rowss: any[] = [{ CRP: '' }]; // เริ่มต้นมี 1 ช่อง CRP เลย
 
@@ -335,6 +335,16 @@ export class EnsembleTechniqueComponent {
           resultColumn: this.resultColumn,
         }),
       });
+
+      // แปลง response เป็น JSON
+      const result = await response.json();
+
+      // log ผลลัพธ์
+      console.log('XGBoost response:', result);
+
+      // return result เพื่อใช้งานต่อ
+      return result;
+
     } catch (error) {
       console.error('Error during XGBoost ensemble:', error);
       throw error;
