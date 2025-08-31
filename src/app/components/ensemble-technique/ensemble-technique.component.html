@@ -2,15 +2,16 @@
 <div style="padding: 50px">
   <div class="holdcard">
     <div class="card-container">
+      
       <div>
-        <div style="display: flex;">
+        <div style="display: flex; justify-content: flex-end; padding-right: 10px;">
           <div>
             <button class="tab-button" *ngFor="let btn of buttons2; let i = index" [ngStyle]="{
-                backgroundColor: activeIndex2 === i ? 'white' : 'transparent',
-                border: activeIndex2 === i ? 'none' : '1px solid gray',
-                padding: '10px',
-                fontSize: '18px',
-              }" (click)="onClick2(i, btn.handler)">
+          backgroundColor: activeIndex2 === i ? 'white' : 'transparent',
+          border: activeIndex2 === i ? 'none' : '1px solid gray',
+          padding: '10px',
+          fontSize: '18px'
+        }" (click)="onClick2(i, btn.handler)">
               {{ btn.label }}
             </button>
           </div>
@@ -21,10 +22,14 @@
             <!-- HDBSCAN -->
             <div *ngIf="hdbscanFiltered?.length! > 0"
               style="flex: 1; min-width: 300px; max-height: 400px; overflow: auto;">
-              <h3>HDBSCAN</h3>
               <div class="table-responsive">
                 <table class="table table-bordered table-striped text-center align-middle">
                   <thead class="table-secondary">
+                    <tr>
+                      <th [attr.colspan]="missingColumns.length + 1" class="text-center">
+                        HDBSCAN
+                      </th>
+                    </tr>
                     <tr>
                       <th>Row</th>
                       <th *ngFor="let col of missingColumns">{{ col }}</th>
@@ -40,13 +45,20 @@
               </div>
             </div>
 
+
             <!-- KMeans -->
             <div *ngIf="kmeansFiltered?.length! > 0"
               style="flex: 1; min-width: 300px; max-height: 400px; overflow: auto;">
-              <h3>KMeans</h3>
               <div class="table-responsive">
                 <table class="table table-bordered table-striped text-center align-middle">
                   <thead class="table-secondary">
+                    <!-- แถวแรก: หัวเรื่อง -->
+                    <tr>
+                      <th [attr.colspan]="missingColumns.length + 1" class="text-center">
+                        KMeans
+                      </th>
+                    </tr>
+                    <!-- แถวสอง: หัวคอลัมน์ -->
                     <tr>
                       <th>Row</th>
                       <th *ngFor="let col of missingColumns">{{ col }}</th>
@@ -65,10 +77,16 @@
             <!-- MeanShift -->
             <div *ngIf="meanshiftFiltered?.length! > 0"
               style="flex: 1; min-width: 300px; max-height: 400px; overflow: auto;">
-              <h3>MeanShift</h3>
               <div class="table-responsive">
                 <table class="table table-bordered table-striped text-center align-middle">
                   <thead class="table-secondary">
+                    <!-- แถวแรก: หัวเรื่อง -->
+                    <tr>
+                      <th [attr.colspan]="missingColumns.length + 1" class="text-center">
+                        MeanShift
+                      </th>
+                    </tr>
+                    <!-- แถวสอง: หัวคอลัมน์ -->
                     <tr>
                       <th>Row</th>
                       <th *ngFor="let col of missingColumns">{{ col }}</th>
@@ -84,6 +102,34 @@
               </div>
             </div>
 
+            <!-- Empty Table -->
+            <div style="flex: 1; min-width: 300px; max-height: 400px; overflow: auto; padding-left: 200px;">
+              <div class="table-responsive">
+                <table class="table table-bordered table-striped text-center align-middle">
+                  <thead class="table-secondary">
+                    <!-- หัวเรื่อง -->
+                    <tr>
+                      <th [attr.colspan]="missingColumns.length + 1" class="text-center">
+                        {{ selectedHeader || 'Empty Table' }} 
+                      </th>
+                    </tr>
+                    <!-- หัวคอลัมน์ -->
+                    <tr>
+                      <th>Row</th>
+                      <th *ngFor="let col of missingColumns">{{ col }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- ไม่มีข้อมูล แสดงข้อความ -->
+                    <tr>
+                      <td [attr.colspan]="missingColumns.length + 1" class="text-center text-muted">
+                        No Data Available
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
 

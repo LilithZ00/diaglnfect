@@ -30,6 +30,7 @@ export class EnsembleTechniqueComponent {
   test: number = 0;
 
   result: any;
+  selectedHeader: string = "";
 
   tableRows: any[] = [];
   hasParsedReport: boolean = false;
@@ -167,6 +168,7 @@ this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingCo
   onClick2(index: number, handler: (data: any[][]) => Promise<any>) {
     this.activeIndex2 = index;
     this.isLoading2 = true;
+    this.selectedHeader = this.buttons2[index].label;
     handler(this.data as any[][]).then(() => {
       this.isLoading2 = false;
     });
