@@ -16,7 +16,6 @@ export class EnsembleTechniqueComponent {
 
   activeIndex: number = 0;
   activeIndex2: number = -1;
-  buttons = ['เติม', 'อัพโหลด'];
   buttons2 = [
     // { label: 'ExtraTree', handler: this.handleExtraTree.bind(this) },
     // { label: 'SVM', handler: this.handleSVM.bind(this) },
@@ -41,32 +40,68 @@ export class EnsembleTechniqueComponent {
   hdbscan: any;
   kmeans: any;
   meanshift: any;
-
+  missingColumns: any;
+  hdbscanFiltered: any[] | undefined;
+  kmeansFiltered: any[] | undefined;
+  meanshiftFiltered: any[] | undefined;
+  hdbscanStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
+  kmeansStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
+  meanshiftStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
+  
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
     const navigation = this.router.getCurrentNavigation();
     if (navigation?.extras.state) {
-      this.data = navigation.extras.state['data'] || [];
-      this.headers = navigation.extras.state['headers'] || [];
-      this.resultColumn = navigation.extras.state['resultColumn'] || [];
-      this.trainTestSplit = navigation.extras.state['trainTestSplit'] || [];
-
-
+      
       this.hdbscan = navigation.extras.state['hdbscan'] || null;
       this.kmeans = navigation.extras.state['kmeans'] || null;
       this.meanshift = navigation.extras.state['meanshift'] || null;
 
-      this.train = this.trainTestSplit;
-      this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
+      this.resultColumn = navigation.extras.state['resultColumn'];
+      this.train = navigation.extras.state['train'];
+      this.test = navigation.extras.state['test'];
 
-      // log ข้อมูลหลังจากลบคอลัมน์ที่ไม่มีข้อมูล
-      console.log('Data after removal:', this.data);
-      console.log('Headers after removal:', this.headers);
-      console.log('resultColumn after removal:', this.resultColumn);
-      console.log('Train:', this.train);
-      console.log('Test:', this.test);
+      this.missingColumns = navigation.extras.state['missingColumns'];
+
+      this.hdbscanFiltered = this.filterColumns(this.hdbscan.filled_data, this.hdbscan.columns);
+      this.kmeansFiltered = this.filterColumns(this.kmeans.filled_data, this.kmeans.columns);
+      this.meanshiftFiltered = this.filterColumns(this.meanshift.filled_data, this.meanshift.columns);
+
+      
+// สร้าง stats สำหรับแต่ละโมเดล
+this.hdbscanStats = this.calculateStats(this.hdbscanFiltered, this.missingColumns);
+this.kmeansStats = this.calculateStats(this.kmeansFiltered, this.missingColumns);
+this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingColumns);
+
+      console.log('missingColumns : ', this.missingColumns);
     }
   }
+
+  calculateStats(data: number[][], columns: string[]) {
+  if (!data || data.length === 0) return [];
+
+  return columns.map((col, colIdx) => {
+    const values = data.map(row => row[colIdx]);
+    const sum = values.reduce((a, b) => a + b, 0);
+    const avg = sum / values.length;
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const sd = Math.sqrt(values.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / values.length);
+    
+    return { column: col, min, max, avg, sd };
+  });
+}
+
+  filterColumns(data: any[][], columns: string[]) {
+  if (!data || !columns) return [];
+  
+  // หา index ของคอลัมน์ที่ missing
+  const indexes = this.missingColumns.map((col: string) => columns.indexOf(col)).filter((idx: number) => idx !== -1);
+
+  // สร้าง array ใหม่เฉพาะคอลัมน์ missing
+  return data.map(row => indexes.map((i: any) => row[i]));
+ }
+
 
   parseReportToTable() {
     if (!this.result?.report || this.hasParsedReport) return;
@@ -117,7 +152,6 @@ export class EnsembleTechniqueComponent {
       this.addRow(); // เพิ่มแถวเริ่มต้นเมื่อ headers พร้อม
     }
   }
-
 
   rowss: any[] = [{ CRP: '' }]; // เริ่มต้นมี 1 ช่อง CRP เลย
 
@@ -201,21 +235,34 @@ export class EnsembleTechniqueComponent {
     }
   }
 
-  async handleXGBoost(data: any[][]): Promise<any> {
+  async handleXGBoost(): Promise<any> {
+    // console.log('hdbscan:', this.hdbscan.filled_data);
     try {
       const response = await fetch('http://localhost:8000/XGBoots', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          columns: this.headers,
-          data: data,
+          hdbscan: {
+            columns: this.hdbscan.columns,
+            data: this.hdbscan.filled_data,
+          },
+          kmeans: {
+            columns: this.kmeans.columns,
+            data: this.kmeans.filled_data,
+          },
+          meanshift: {
+            columns: this.meanshift.columns,
+            data: this.meanshift.filled_data,
+          },
+          missingColumns: this.missingColumns,
           train: this.train,
           test: this.test,
           resultColumn: this.resultColumn,
         }),
       });
     } catch (error) {
-      console.error('Error during imputation:', error);
+      console.error('Error during XGBoost ensemble:', error);
+      throw error;
     }
   }
 

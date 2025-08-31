@@ -35,6 +35,8 @@ export class ClassifiedComponent {
   tableRows: any[] = [];
   hasParsedReport: boolean = false;
 
+  missingColumns: any;
+
   get metricsSummary() {
     return [
       { name: 'Silhouette', value: this.result?.metrics?.silhouette_score },
@@ -59,6 +61,7 @@ export class ClassifiedComponent {
       this.headers = navigation.extras.state['headers'] || [];
       this.resultColumn = navigation.extras.state['resultColumn'] || [];
       this.trainTestSplit = navigation.extras.state['trainTestSplit'] || [];
+      this.missingColumns = navigation.extras.state['missingColumns'] || [];
 
       this.removeEmptyColumns();
       this.identifyNumericHeaders();
@@ -67,12 +70,7 @@ export class ClassifiedComponent {
       this.train = this.trainTestSplit;
       this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
 
-      // log ข้อมูลหลังจากลบคอลัมน์ที่ไม่มีข้อมูล
-      console.log('Data after removal:', this.data.length);
-      console.log('Headers after removal:', this.headers.length);
-      console.log('resultColumn after removal:', this.resultColumn);
-      console.log('Train:', this.train);
-      console.log('Test:', this.test);
+      // console.log('missingColumns : ', this.missingColumns);
     }
   }
 
@@ -129,6 +127,12 @@ export class ClassifiedComponent {
   }
   async imputationWithKmean(data: any[][]): Promise<any> {
     try {
+      // เช็คว่ามี cache ไหม
+      const cache = localStorage.getItem('kmeanResult');
+      if (cache) {
+        return JSON.parse(cache);
+      }
+
       const response = await fetch('http://localhost:8000/K-mean1', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -138,17 +142,12 @@ export class ClassifiedComponent {
         }),
       });
 
-      if (!response.ok) {
-        throw new Error('Upload failed');
-      }
+      if (!response.ok) throw new Error('Upload failed');
 
       const result = await response.json();
-      console.log('K-mean');
-      console.log('Silhouette:', result.metrics.silhouette_score);
-      console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
-      console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
-      // console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
-      // console.log('Mutual Info:', result.metrics.mutual_info_score);
+
+      // เก็บ cache ไว้
+      localStorage.setItem('kmeanResult', JSON.stringify(result));
 
       return result;
     } catch (error) {
@@ -189,6 +188,16 @@ export class ClassifiedComponent {
 
   async imputationWithMeanShift(data: any[][]): Promise<any> {
     try {
+      // ✅ ทำ key ให้ cache ไม่ชนกัน
+      // const cacheKey = 'meanShiftResult_' + btoa(JSON.stringify(data));
+
+      // ถ้ามี cache อยู่แล้ว → return ทันที
+      const cache = localStorage.getItem('meanShiftResult');
+      if (cache) {
+        return JSON.parse(cache);
+      }
+
+      // ถ้าไม่มี cache → เรียก backend
       const response = await fetch('http://localhost:8000/MeanShift1', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -203,12 +212,9 @@ export class ClassifiedComponent {
       }
 
       const result = await response.json();
-      console.log('MeanShift');
-      console.log('Silhouette:', result.metrics.silhouette_score);
-      console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
-      console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
-      // console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
-      // console.log('Mutual Info:', result.metrics.mutual_info_score);
+
+      // ✅ เก็บ cache ไว้
+      localStorage.setItem('meanShiftResult', JSON.stringify(result));
 
       return result;
     } catch (error) {
@@ -249,6 +255,13 @@ export class ClassifiedComponent {
 
   async imputationWithHDBSCAN(data: any[][]): Promise<any> {
     try {
+      // ถ้ามี cache อยู่แล้ว → return ทันที
+      const cache = localStorage.getItem('HDBSCANSResult');
+      if (cache) {
+        return JSON.parse(cache);
+      }
+
+      // ถ้าไม่มี cache → เรียก backend
       const response = await fetch('http://localhost:8000/HDBSCANS1', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -263,12 +276,9 @@ export class ClassifiedComponent {
       }
 
       const result = await response.json();
-      console.log('HDBSCAN');
-      console.log('Silhouette:', result.metrics.silhouette_score);
-      console.log('Davies-Bouldin:', result.metrics.davies_bouldin_index);
-      console.log('Calinski-Harabasz:', result.metrics.calinski_harabasz_index);
-      // console.log('Adjusted Rand:', result.metrics.adjusted_rand_index);
-      // console.log('Mutual Info:', result.metrics.mutual_info_score);
+
+      // ✅ เก็บ cache ไว้
+      localStorage.setItem('HDBSCANSResult', JSON.stringify(result));
 
       return result;
     } catch (error) {
@@ -359,26 +369,22 @@ export class ClassifiedComponent {
       const result2 = await this.imputationWithKmean(formattedData);
       const result3 = await this.imputationWithMeanShift(formattedData);
 
-      console.log("HDBSCAN result:", result1);
-      console.log("KMeans result:", result2);
-      console.log("MeanShift result:", result3);
-
-      if (result3) {
-        this.imputedData = result3.filled_data;
-        this.imputedColumns = result3.columns;
-        this.result = result3;
-      }
+      // console.log("HDBSCAN result:", result1);
+      // console.log("KMeans result:", result2);
+      // console.log("MeanShift result:", result3);
 
       this.router.navigate(['/ensemble'], {
         state: {
-          data: this.data,
+          // data: this.data,
           hdbscan: result1,
           kmeans: result2,
-          meanshift: result3
+          meanshift: result3,
+          train: this.train,
+          test: this.test,
+          resultColumn: this.resultColumn,
+          missingColumns: this.missingColumns,
         },
-
       });
-
     } catch (err) {
       console.error(err);
     } finally {

@@ -10,10 +10,9 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
-  imports: [NgxFileDropModule, CommonModule, FormsModule]
+  imports: [NgxFileDropModule, CommonModule, FormsModule],
 })
 export class HomeComponent {
-
   fileData: any[] = [];
   headers: string[] = [];
   currentPage = 1;
@@ -27,9 +26,9 @@ export class HomeComponent {
   data: any[] = []; // เก็บข้อมูลตาราง
   fileUploaded = false; // ไฟล์เข้าไม่เข้า
   trainTestSplit: number = 0.8;
-  fileInfo: { name: string, extension: string, size: string } | null = null;
+  fileInfo: { name: string; extension: string; size: string } | null = null;
   isPopupOpen = false;
-  constructor(private router: Router) { }
+  constructor(private router: Router) {}
 
   // ฟังก์ชันเลื่อนสไล
   onSliderChange() {
@@ -39,11 +38,13 @@ export class HomeComponent {
     slider.style.background = `linear-gradient(to right, rgba(90, 203, 255, 1) 0%, rgba(90, 203, 255, 1) ${value}%, rgba(255, 107, 107, 1) ${value}%, rgba(255, 107, 107, 1) 100%)`;
   }
 
-  // Missing Values 
+  // Missing Values
   MissingValue(header: string): number {
-    return this.fileData.filter(row => row[header] === null || row[header] === undefined || row[header] === "").length;
+    return this.fileData.filter(
+      (row) =>
+        row[header] === null || row[header] === undefined || row[header] === ''
+    ).length;
   }
-
 
   // ฟังก์ชันรีเซ็ตการอัปโหลดไฟล์
   public resetUpload() {
@@ -79,11 +80,14 @@ export class HomeComponent {
 
   // ฟังก์ชันที่ใช้เพื่ออัปเดตข้อมูลเมื่อแก้ไขชื่อคอลัมน์ //เพราะแก้แล้วข้อมูลหาย
   updateFileData() {
-    this.fileData = this.fileData.map(row => {
+    this.fileData = this.fileData.map((row) => {
       const newRow: any = {};
-      Object.keys(row).forEach(originalHeader => {
+      Object.keys(row).forEach((originalHeader) => {
         // ค้นหาชื่อใหม่ที่แมพไปยังชื่อเดิม
-        const newHeader = Object.keys(this.headerMap).find(key => this.headerMap[key] === originalHeader) || originalHeader;
+        const newHeader =
+          Object.keys(this.headerMap).find(
+            (key) => this.headerMap[key] === originalHeader
+          ) || originalHeader;
         newRow[newHeader] = row[originalHeader] ?? ''; // คงค่าของข้อมูลเดิม
       });
       return newRow;
@@ -102,7 +106,9 @@ export class HomeComponent {
     }
 
     // ตรวจสอบว่าชื่อใหม่ซ้ำกับคอลัมน์อื่นหรือไม่
-    const isDuplicate = this.headers.some((h, i) => h === newName && i !== index);
+    const isDuplicate = this.headers.some(
+      (h, i) => h === newName && i !== index
+    );
     if (isDuplicate) {
       alert(`ชื่อ "${newName}" ซ้ำกัน กรุณาใช้ชื่ออื่น`);
       setTimeout(() => {
@@ -180,11 +186,19 @@ export class HomeComponent {
     return `${size.toFixed(2)} ${units[index]}`; // แสดงขนาดในหน่วยที่เหมาะสม
   }
 
-  private displayFileInfo(fileName: string, fileExtension: string, fileSize: string): void {
+  private displayFileInfo(
+    fileName: string,
+    fileExtension: string,
+    fileSize: string
+  ): void {
     console.log('ชื่อไฟล์:', fileName);
     console.log('นามสกุลไฟล์:', fileExtension);
     console.log('ขนาดไฟล์:', fileSize);
-    this.fileInfo = { name: fileName, extension: fileExtension, size: fileSize }; // เก็บข้อมูลไว้ในตัวแปร
+    this.fileInfo = {
+      name: fileName,
+      extension: fileExtension,
+      size: fileSize,
+    }; // เก็บข้อมูลไว้ในตัวแปร
   }
 
   // ฟังก์ชันสำหรับอ่านไฟล์ Excel/CSV
@@ -210,12 +224,14 @@ export class HomeComponent {
           return acc;
         }, {} as { [key: string]: string });
 
-        this.fileData = this.cleanData(jsonData.slice(1).map((row: any) => {
-          return this.headers.reduce((acc, key, i) => {
-            acc[key] = row[i] !== undefined ? row[i] : '';
-            return acc;
-          }, {} as Record<string, any>);
-        }));
+        this.fileData = this.cleanData(
+          jsonData.slice(1).map((row: any) => {
+            return this.headers.reduce((acc, key, i) => {
+              acc[key] = row[i] !== undefined ? row[i] : '';
+              return acc;
+            }, {} as Record<string, any>);
+          })
+        );
 
         this.currentPage = 1;
         this.selectedResultColumn = this.headers[this.headers.length - 1] || '';
@@ -227,8 +243,10 @@ export class HomeComponent {
   }
 
   private cleanData(data: any[]) {
-    return data.filter(row =>
-      Object.values(row).some(value => value !== '' && value !== null && value !== undefined)
+    return data.filter((row) =>
+      Object.values(row).some(
+        (value) => value !== '' && value !== null && value !== undefined
+      )
     );
   }
 
@@ -278,11 +296,21 @@ export class HomeComponent {
     }
 
     // คัดลอกข้อมูลจาก fileData และเลือกเฉพาะคอลัมน์ที่ถูกเลือก
-    const filteredData = this.fileData.map(row => {
+    const filteredData = this.fileData.map((row) => {
       const newRow: any = {};
-      selectedHeaders.forEach(header => newRow[header] = row[header]);
+      selectedHeaders.forEach((header) => (newRow[header] = row[header]));
       return newRow;
     });
+
+    // หาชื่อคอลัมน์ที่มีค่า missing
+    const missingColumns = selectedHeaders.filter((header) =>
+      this.fileData.some(
+        (row) =>
+          row[header] === null ||
+          row[header] === undefined ||
+          row[header] === ''
+      )
+    );
 
     // ส่งข้อมูลที่มีการแก้ไขและคอลัมน์ผลลัพธ์ที่เลือกไปยังหน้า /classified
     this.router.navigateByUrl('/classified', {
@@ -290,8 +318,9 @@ export class HomeComponent {
         data: filteredData, // ข้อมูลที่มีการเลือกคอลัมน์
         headers: this.originalHeaders, // ชื่อคอลัมน์ที่แก้ไขแล้ว
         resultColumn: this.selectedResultColumn, // คอลัมน์ผลลัพธ์ที่เลือก
-        trainTestSplit: this.trainTestSplit // ค่า test train
-      }
+        trainTestSplit: this.trainTestSplit, // ค่า test train
+        missingColumns: missingColumns // ส่งชื่อคอลัมน์ที่มี missing
+      },
     });
   }
 
@@ -323,6 +352,4 @@ export class HomeComponent {
   get getHeaders(): string[] {
     return this.headers.filter((_, index) => this.selectedColumns[index]);
   }
-
 }
-
