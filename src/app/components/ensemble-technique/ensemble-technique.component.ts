@@ -378,22 +378,60 @@ export class EnsembleTechniqueComponent {
     }
   }
 
-
-  async handleAdaBoost(data: any[][]): Promise<any> {
+  async handleAdaBoost(): Promise<any> {
     try {
+      // เลือกเฉพาะที่ถูกติ้ก
+      const selectedData = this.models
+        .filter(m => m.checked)
+        .map(m => ({ name: m.name, data: m.data() }));
+
+      // เตรียม body เริ่มต้น
+      const body: any = {
+        missingColumns: this.missingColumns,
+        train: this.train,
+        test: this.test,
+        resultColumn: this.resultColumn,
+      };
+
+      // ใส่เฉพาะโมเดลที่เลือก
+      if (selectedData.find(m => m.name === 'HDBSCAN')) {
+        body.hdbscan = {
+          columns: this.hdbscan?.columns || [],
+          data: this.hdbscan?.filled_data || []
+        };
+      }
+      if (selectedData.find(m => m.name === 'KMeans')) {
+        body.kmeans = {
+          columns: this.kmeans?.columns || [],
+          data: this.kmeans?.filled_data || []
+        };
+      }
+      if (selectedData.find(m => m.name === 'MeanShift')) {
+        body.meanshift = {
+          columns: this.meanshift?.columns || [],
+          data: this.meanshift?.filled_data || []
+        };
+      }
+
+      console.log("📤 Body ส่งไป:", body);
+
+      // ส่งไป backend
       const response = await fetch('http://localhost:8000/AdaBoots', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: data,
-          train: this.train,
-          test: this.test,
-          resultColumn: this.resultColumn,
-        }),
+        body: JSON.stringify(body),
       });
+
+      const result = await response.json();
+
+      // log ผลลัพธ์
+      console.log('XGBoost response:', result);
+
+      return result;
+
     } catch (error) {
-      console.error('Error during imputation:', error);
+      console.error('Error during XGBoost ensemble:', error);
+      throw error;
     }
   }
 }
