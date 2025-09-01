@@ -356,8 +356,6 @@ export class EnsembleTechniqueComponent {
         };
       }
 
-      console.log("📤 Body ส่งไป:", body);
-
       // ส่งไป backend
       const response = await fetch('http://localhost:8000/XGBoots', {
         method: 'POST',
