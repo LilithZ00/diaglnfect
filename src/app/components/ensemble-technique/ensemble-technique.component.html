@@ -14,6 +14,10 @@
         }" (click)="onClick2(i, btn.handler)">
               {{ btn.label }}
             </button>
+            
+            <button class="tab-button" (click)="goToPredict()">
+              Prediction
+            </button>
           </div>
         </div>
 
@@ -161,59 +165,54 @@
             </div>
 
             <!-- Empty Table -->
-            <div style="flex: 1; min-width: 300px; max-height: 400px; overflow: auto; padding-left: 200px;">
-              <div class="table-responsive">
-                <table class="table table-bordered table-striped text-center align-middle">
-                  <thead class="table-secondary">
-                    <!-- หัวเรื่อง -->
+            <div style="display: block; padding-left: 415px;">
+              <div style="min-width: 300px; max-height: 400px; overflow: auto;">
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped text-center align-middle">
+                    <thead class="table-secondary">
+                      <tr>
+                        <th [attr.colspan]="1 + missingColumns.length" class="text-center">
+                          {{ selectedHeader || 'Predictions Table' }}
+                        </th>
+                      </tr>
+                      <tr>
+                        <th>Row</th>
+                        <th>CRP</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngIf="predictions.length === 0">
+                        <td [attr.colspan]="1 + missingColumns.length + 1" class="text-center text-muted">
+                          No Data Available
+                        </td>
+                      </tr>
+                      <tr *ngFor="let pred of predictions; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td>{{ pred }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div *ngIf="status">
+                    Status: {{ status }}
+                  </div>
+                </div>
+              </div>
+              <div class="w-100" style="padding-top: 25px;">
+                <table class="table table-sm table-bordered text-center align-middle">
+                  <thead class="table-light">
                     <tr>
-                      <th [attr.colspan]="missingColumns.length + 1" class="text-center">
-                        {{ selectedHeader || 'Empty Table' }}
-                      </th>
-                    </tr>
-                    <!-- หัวคอลัมน์ -->
-                    <tr>
-                      <th>Row</th>
-                      <th *ngFor="let col of missingColumns">{{ col }}</th>
+                      <th>Prediction</th>
+                      <th>Count</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <!-- ไม่มีข้อมูล แสดงข้อความ -->
-                    <tr>
-                      <td [attr.colspan]="missingColumns.length + 1" class="text-center text-muted">
-                        No Data Available
-                      </td>
+                    <tr *ngFor="let item of getXGBootsSummary()">
+                      <td>{{ item.key }}</td>
+                      <td>{{ item.count }}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-            </div>
-
-          </div>
-
-          <!-- ตารางผลลัพธ์ -->
-          <div class="card2" *ngIf="result?.report">
-            <div style="padding: 20px;">
-              <table class="report-table" *ngIf="tableRows.length > 0">
-                <thead>
-                  <tr>
-                    <th></th>
-                    <th>Precision</th>
-                    <th>Recall</th>
-                    <th>F1-score</th>
-                    <th>Support</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let row of tableRows">
-                    <td>{{ row.label }}</td>
-                    <td>{{ row.precision }}</td>
-                    <td>{{ row.recall }}</td>
-                    <td>{{ row.f1 }}</td>
-                    <td>{{ row.support }}</td>
-                  </tr>
-                </tbody>
-              </table>
             </div>
           </div>
         </div>

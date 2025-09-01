@@ -21,6 +21,7 @@ export class EnsembleTechniqueComponent {
     // { label: 'SVM', handler: this.handleSVM.bind(this) },
     { label: 'XGBoots', handler: this.handleXGBoost.bind(this) },
     { label: 'AdaBoots', handler: this.handleAdaBoost.bind(this) },
+
   ];
   rows: any[] = [];
   trainTestSplit: any;
@@ -55,6 +56,9 @@ export class EnsembleTechniqueComponent {
     { name: 'HDBSCAN', checked: true, data: () => this.hdbscanFiltered }
   ];
 
+  //เก็บค่า respon จากรวมโมเดล
+  predictions: any[] = [];
+  status: string = '';
 
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
@@ -83,6 +87,18 @@ export class EnsembleTechniqueComponent {
 
       console.log('missingColumns : ', this.missingColumns);
     }
+  }
+
+  goToPredict() {
+    this.router.navigate(['/predict'], {
+      state: {
+        source: 'ensemble',
+        predictions: this.predictions, 
+        train: this.train,             
+        test: this.test,
+        resultColumn: this.resultColumn
+      },
+    });
   }
 
   // ฟังก์ชันเมื่อติ้ก/ติ้กออก
@@ -258,6 +274,22 @@ export class EnsembleTechniqueComponent {
     return Object.keys(counts).map(key => ({ key, count: counts[key] }));
   }
 
+  // XGBoots
+  getXGBootsSummary(): { key: string, count: number }[] {
+    const counts: { [key: string]: number } = {};
+
+    if (this.predictions && this.predictions.length > 0) {
+      this.predictions.forEach(pred => {
+        const key = String(pred); // แปลงเป็น string เผื่อเป็นตัวเลข
+        counts[key] = (counts[key] || 0) + 1;
+      });
+    }
+
+    // แปลงเป็น array ของ object
+    return Object.keys(counts).map(key => ({ key, count: counts[key] }));
+  }
+
+
   async handleExtraTree(data: any[][]): Promise<any> {
     try {
       const response = await fetch('http://localhost:8000/ExtraTree', {
@@ -368,6 +400,17 @@ export class EnsembleTechniqueComponent {
       // log ผลลัพธ์
       console.log('XGBoost response:', result);
 
+      // กำหนด this.result ก่อน
+      this.result = result;
+
+      // แยก predictions + status
+      this.predictions = this.result.predictions?.CRP || [];
+      this.status = this.result.status;
+
+      console.log('Predictions:', this.predictions);
+      console.log('Status:', this.status);
+
+
       return result;
 
     } catch (error) {
@@ -378,12 +421,12 @@ export class EnsembleTechniqueComponent {
 
   async handleAdaBoost(): Promise<any> {
     try {
-      // เลือกเฉพาะที่ถูกติ้ก
+      // เลือกเฉพาะโมเดลที่ถูกติ้ก
       const selectedData = this.models
         .filter(m => m.checked)
         .map(m => ({ name: m.name, data: m.data() }));
 
-      // เตรียม body เริ่มต้น
+      // เตรียม body
       const body: any = {
         missingColumns: this.missingColumns,
         train: this.train,
@@ -391,24 +434,14 @@ export class EnsembleTechniqueComponent {
         resultColumn: this.resultColumn,
       };
 
-      // ใส่เฉพาะโมเดลที่เลือก
       if (selectedData.find(m => m.name === 'HDBSCAN')) {
-        body.hdbscan = {
-          columns: this.hdbscan?.columns || [],
-          data: this.hdbscan?.filled_data || []
-        };
+        body.hdbscan = { columns: this.hdbscan?.columns || [], data: this.hdbscan?.filled_data || [] };
       }
       if (selectedData.find(m => m.name === 'KMeans')) {
-        body.kmeans = {
-          columns: this.kmeans?.columns || [],
-          data: this.kmeans?.filled_data || []
-        };
+        body.kmeans = { columns: this.kmeans?.columns || [], data: this.kmeans?.filled_data || [] };
       }
       if (selectedData.find(m => m.name === 'MeanShift')) {
-        body.meanshift = {
-          columns: this.meanshift?.columns || [],
-          data: this.meanshift?.filled_data || []
-        };
+        body.meanshift = { columns: this.meanshift?.columns || [], data: this.meanshift?.filled_data || [] };
       }
 
       console.log("📤 Body ส่งไป:", body);
@@ -422,14 +455,27 @@ export class EnsembleTechniqueComponent {
 
       const result = await response.json();
 
-      // log ผลลัพธ์
-      console.log('XGBoost response:', result);
+      console.log('AdaBoost response:', result);
+
+      // เก็บผลลัพธ์ใน this.result เหมือน XGBoost
+      this.result = result;
+
+      // แยก predictions + status
+      this.predictions = result.predictions?.CRP || [];
+      this.status = result.status;
+
+      console.log('Predictions:', this.predictions);
+      console.log('Status:', this.status);
 
       return result;
 
     } catch (error) {
-      console.error('Error during XGBoost ensemble:', error);
+      console.error('Error during AdaBoost ensemble:', error);
       throw error;
     }
   }
+
 }
+
+//เรียก pridict
+//ส่ง dataflie
