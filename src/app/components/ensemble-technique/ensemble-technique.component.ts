@@ -13,7 +13,6 @@ import { FormsModule } from '@angular/forms';
 export class EnsembleTechniqueComponent {
   resultColumn: string[] = [];
   headers: string[] = [];
-  selectedData: any[] = [];
 
   activeIndex: number = 0;
   activeIndex2: number = -1;
@@ -82,11 +81,10 @@ export class EnsembleTechniqueComponent {
       this.kmeansStats = this.calculateStats(this.kmeansFiltered, this.missingColumns);
       this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingColumns);
 
-      // console.log('missingColumns : ', this.missingColumns);
+      console.log('missingColumns : ', this.missingColumns);
     }
   }
 
-  // ฟังก์ชันเมื่อติ้ก/ติ้กออก
   // ฟังก์ชันเมื่อติ้ก/ติ้กออก
   onToggleModel(event: MouseEvent, model: any) {
     const checkedModels = this.models.filter(m => m.checked);
@@ -94,20 +92,17 @@ export class EnsembleTechniqueComponent {
 
     if (isUnchecking && checkedModels.length <= 2) {
       alert('ต้องเลือกมากกว่า 1 โมเดล');
-      event.preventDefault();
+      event.preventDefault(); // ยกเลิกการเปลี่ยนค่า
       return;
     }
 
     // อัพเดตค่าเอง
     model.checked = !model.checked;
 
-    // ข้อมูลโมเดลที่ถูกติ้กอยู่
+    // log ข้อมูลโมเดลที่ถูกติ้กอยู่
     const selectedData = this.models
       .filter(m => m.checked)
       .map(m => ({ name: m.name, data: m.data() }));
-
-    // log แค่ client-side
-    console.log('missingColumns at toggle:', this.missingColumns);
     console.log('Selected Models Data:', selectedData);
   }
 
@@ -318,27 +313,29 @@ export class EnsembleTechniqueComponent {
   async handleXGBoost(): Promise<any> {
     // console.log('hdbscan:', this.hdbscan.filled_data);
     try {
-      //เลือกเฉพาะที่ถูกติ้ก
-      const selectedData = this.models
-        .filter(m => m.checked)
-        .map(m => ({ name: m.name, data: m.data() }));
-      console.log('Sending to backend:');
-      console.log('missingColumns:', this.missingColumns);
-      console.log('Selected Models Data:', selectedData);
-
       const response = await fetch('http://localhost:8000/XGBoots', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          hdbscan: selectedData.find(m => m.name === 'hdbscan') || null,
-          kmeans: selectedData.find(m => m.name === 'kmeans') || null,
-          meanshift: selectedData.find(m => m.name === 'meanshift') || null,
+          hdbscan: {
+            columns: this.hdbscan.columns,
+            data: this.hdbscan.filled_data,
+          },
+          kmeans: {
+            columns: this.kmeans.columns,
+            data: this.kmeans.filled_data,
+          },
+          meanshift: {
+            columns: this.meanshift.columns,
+            data: this.meanshift.filled_data,
+          },
           missingColumns: this.missingColumns,
           train: this.train,
           test: this.test,
           resultColumn: this.resultColumn,
         }),
       });
+
       // แปลง response เป็น JSON
       const result = await response.json();
 
@@ -347,6 +344,7 @@ export class EnsembleTechniqueComponent {
 
       // return result เพื่อใช้งานต่อ
       return result;
+
     } catch (error) {
       console.error('Error during XGBoost ensemble:', error);
       throw error;
