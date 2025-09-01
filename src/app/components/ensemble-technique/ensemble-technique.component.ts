@@ -186,6 +186,17 @@ export class EnsembleTechniqueComponent {
       this.addRow(); // เพิ่มแถวเริ่มต้นเมื่อ headers พร้อม
     }
     this.logSelectedModelsall();
+    // console.log('HDBSCAN:');
+    // console.log('Columns:', this.hdbscan?.columns);
+    // console.log('Filled Data:', this.hdbscan?.filled_data);
+
+    // console.log('KMeans:');
+    // console.log('Columns:', this.kmeans?.columns);
+    // console.log('Filled Data:', this.kmeans?.filled_data);
+
+    // console.log('MeanShift:');
+    // console.log('Columns:', this.meanshift?.columns);
+    // console.log('Filled Data:', this.meanshift?.filled_data);
   }
 
   logSelectedModelsall() {
@@ -316,42 +327,61 @@ export class EnsembleTechniqueComponent {
   }
 
   async handleXGBoost(): Promise<any> {
-    // console.log('hdbscan:', this.hdbscan.filled_data);
     try {
-      //เลือกเฉพาะที่ถูกติ้ก
+      // เลือกเฉพาะที่ถูกติ้ก
       const selectedData = this.models
         .filter(m => m.checked)
         .map(m => ({ name: m.name, data: m.data() }));
-      console.log('Sending to backend:');
-      console.log('missingColumns:', this.missingColumns);
-      console.log('Selected Models Data:', selectedData);
 
+      // เตรียม body เริ่มต้น
+      const body: any = {
+        missingColumns: this.missingColumns,
+        train: this.train,
+        test: this.test,
+        resultColumn: this.resultColumn,
+      };
+
+      // ใส่เฉพาะโมเดลที่เลือก
+      if (selectedData.find(m => m.name === 'HDBSCAN')) {
+        body.hdbscan = {
+          columns: this.hdbscan?.columns || [],
+          data: this.hdbscan?.filled_data || []
+        };
+      }
+      if (selectedData.find(m => m.name === 'KMeans')) {
+        body.kmeans = {
+          columns: this.kmeans?.columns || [],
+          data: this.kmeans?.filled_data || []
+        };
+      }
+      if (selectedData.find(m => m.name === 'MeanShift')) {
+        body.meanshift = {
+          columns: this.meanshift?.columns || [],
+          data: this.meanshift?.filled_data || []
+        };
+      }
+
+      console.log("📤 Body ส่งไป:", body);
+
+      // ส่งไป backend
       const response = await fetch('http://localhost:8000/XGBoots', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          hdbscan: selectedData.find(m => m.name === 'hdbscan') || null,
-          kmeans: selectedData.find(m => m.name === 'kmeans') || null,
-          meanshift: selectedData.find(m => m.name === 'meanshift') || null,
-          missingColumns: this.missingColumns,
-          train: this.train,
-          test: this.test,
-          resultColumn: this.resultColumn,
-        }),
+        body: JSON.stringify(body),
       });
-      // แปลง response เป็น JSON
+
       const result = await response.json();
 
       // log ผลลัพธ์
       console.log('XGBoost response:', result);
 
-      // return result เพื่อใช้งานต่อ
       return result;
     } catch (error) {
       console.error('Error during XGBoost ensemble:', error);
       throw error;
     }
   }
+
 
   async handleAdaBoost(data: any[][]): Promise<any> {
     try {
