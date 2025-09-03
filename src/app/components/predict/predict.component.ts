@@ -16,13 +16,12 @@ export class PredictComponent {
 
   activeIndex: number = 0;
   activeIndex2: number = -1;
-  buttons = ['เติม', 'อัพโหลด'];
+  buttons = ['Prediction', 'Upload'];
   buttons2 = [
     { label: 'ExtraTree', handler: this.handleExtraTree.bind(this) },
     { label: 'SVM', handler: this.handleSVM.bind(this) },
     // { label: 'XGBoots', handler: this.handleXGBoost.bind(this) },
     // { label: 'AdaBoots', handler: this.handleAdaBoost.bind(this) },
-    { label: 'Ensemble-Technique', handler: this.MoreModel.bind(this) }
   ];
   rows: any[] = [];
   trainTestSplit: any;
@@ -30,6 +29,7 @@ export class PredictComponent {
   isLoading2 = false;
   train: number = 0;
   test: number = 0;
+  predictions: any[] = [];
 
   result: any;
 
@@ -47,6 +47,19 @@ export class PredictComponent {
     const state = nav?.extras.state;
 
     if (state) {
+    const source = state['source'] || '';  // ระบุแหล่งข้อมูล
+
+    if (source === 'ensemble') {
+      // กรณีมาจากหน้า Ensemble
+      this.predictions = state['predictions'] || [];
+      this.train = state['train'] || 0;
+      this.test = state['test'] || 0;
+      this.resultColumn = state['resultColumn'] || '';
+      console.log('resultColumn:', this.resultColumn);
+      console.log('Ensemble predictions:', this.predictions);
+      console.log('Train:', this.train, 'Test:', this.test);
+    } else {
+      // กรณีมาจากหน้าอื่น (เช่น หน้าเดิม)
       this.test_indices = state['test_indices'];
       this.train_indices = state['train_indices'];
       this.data = state['data'] || [];
@@ -56,28 +69,13 @@ export class PredictComponent {
 
       this.train = this.trainTestSplit;
       this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
-
-
-      console.log('best fold:', this.best);
-      console.log('test_indices:', this.test_indices);
-      console.log('train_indices:', this.train_indices);
-      console.log('data:', this.data);
-      console.log('headers:', this.headers);
-      console.log('resultColumn:', this.resultColumn);
-      console.log('Train:', this.train);
-      console.log('Test:', this.test);
     }
-  }
 
-  async MoreModel(): Promise<void> {
-    this.router.navigateByUrl('/ensemble', {
-      state: {
-        resultColumn: this.resultColumn,
-        headers: this.headers,
-        trainTestSplit: this.trainTestSplit,
-        data: this.data,
-      },
-    });
+    console.log('Source:', source);
+    console.log('Predictions:', this.predictions);
+    console.log('Train:', this.train);
+    console.log('Test:', this.test);
+  }
   }
 
   parseReportToTable() {
