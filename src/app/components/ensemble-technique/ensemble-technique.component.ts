@@ -289,70 +289,6 @@ export class EnsembleTechniqueComponent {
     return Object.keys(counts).map(key => ({ key, count: counts[key] }));
   }
 
-
-  async handleExtraTree(data: any[][]): Promise<any> {
-    try {
-      const response = await fetch('http://localhost:8000/ExtraTree', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: data,
-          train_indices: this.train_indices,
-          test_indices: this.test_indices,
-          resultColumn: this.resultColumn,
-        }),
-      });
-
-      this.result = await response.json();
-      this.tableRows = [];
-      this.hasParsedReport = false;
-      this.parseReportToTable();
-
-      if (this.result.status === 'success') {
-        console.log(this.result.report);
-      } else {
-        console.error('API error:', this.result);
-      }
-
-      return this.result;
-    } catch (error) {
-      console.error('Error during model usage:', error);
-    }
-  }
-
-  async handleSVM(data: any[][]): Promise<any> {
-    try {
-      const response = await fetch('http://localhost:8000/SVM', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: data,
-          train_indices: this.train_indices,
-          test_indices: this.test_indices,
-          resultColumn: this.resultColumn,
-        }),
-      });
-      this.result = await response.json();
-
-      this.tableRows = [];
-      this.hasParsedReport = false;
-      this.parseReportToTable();
-
-      if (this.result.status === 'success') {
-        // แสดงใน console
-        console.log(this.result.report);
-      } else {
-        console.error('API error:', this.result);
-      }
-
-      return this.result;
-    } catch (error) {
-      console.error('Error during imputation:', error);
-    }
-  }
-
   async handleXGBoost(): Promise<any> {
     try {
       // เลือกเฉพาะที่ถูกติ้ก
@@ -404,7 +340,7 @@ export class EnsembleTechniqueComponent {
       this.result = result;
 
       // แยก predictions + status
-      this.predictions = this.result.predictions?.CRP || [];
+      this.predictions = this.result.predictions || {};
       this.status = this.result.status;
 
       console.log('Predictions:', this.predictions);
@@ -461,7 +397,7 @@ export class EnsembleTechniqueComponent {
       this.result = result;
 
       // แยก predictions + status
-      this.predictions = result.predictions?.CRP || [];
+      this.predictions = result.predictions || [];
       this.status = result.status;
 
       console.log('Predictions:', this.predictions);
