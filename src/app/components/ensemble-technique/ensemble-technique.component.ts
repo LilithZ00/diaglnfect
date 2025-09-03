@@ -50,6 +50,7 @@ export class EnsembleTechniqueComponent {
   kmeansStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
   meanshiftStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
 
+
   models = [
     { name: 'KMeans', checked: true, data: () => this.kmeansFiltered },
     { name: 'MeanShift', checked: true, data: () => this.meanshiftFiltered },
@@ -59,6 +60,7 @@ export class EnsembleTechniqueComponent {
   //เก็บค่า respon จากรวมโมเดล
   predictions: any[] = [];
   status: string = '';
+  datafilled: any;
 
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
@@ -69,6 +71,7 @@ export class EnsembleTechniqueComponent {
       this.kmeans = navigation.extras.state['kmeans'] || null;
       this.meanshift = navigation.extras.state['meanshift'] || null;
 
+      this.headers = navigation.extras.state['headers'];
       this.resultColumn = navigation.extras.state['resultColumn'];
       this.train = navigation.extras.state['train'];
       this.test = navigation.extras.state['test'];
@@ -85,7 +88,8 @@ export class EnsembleTechniqueComponent {
       this.kmeansStats = this.calculateStats(this.kmeansFiltered, this.missingColumns);
       this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingColumns);
 
-      console.log('missingColumns : ', this.missingColumns);
+      console.log('headers : ', this.headers);
+      // console.log('missingColumns : ', this.missingColumns);
     }
   }
 
@@ -93,7 +97,8 @@ export class EnsembleTechniqueComponent {
     this.router.navigate(['/predict'], {
       state: {
         source: 'ensemble',
-        predictions: this.predictions, 
+        datafilled: this.datafilled,
+        headers: this.headers,
         train: this.train,             
         test: this.test,
         resultColumn: this.resultColumn
@@ -340,11 +345,9 @@ export class EnsembleTechniqueComponent {
       this.result = result;
 
       // แยก predictions + status
-      this.predictions = this.result.predictions || {};
+      this.predictions = this.result.predictions?.CRP || {};
       this.status = this.result.status;
-
-      console.log('Predictions:', this.predictions);
-      console.log('Status:', this.status);
+      this.datafilled = result.data_filled;
 
 
       return result;
@@ -380,8 +383,6 @@ export class EnsembleTechniqueComponent {
         body.meanshift = { columns: this.meanshift?.columns || [], data: this.meanshift?.filled_data || [] };
       }
 
-      console.log("📤 Body ส่งไป:", body);
-
       // ส่งไป backend
       const response = await fetch('http://localhost:8000/AdaBoots', {
         method: 'POST',
@@ -397,11 +398,9 @@ export class EnsembleTechniqueComponent {
       this.result = result;
 
       // แยก predictions + status
-      this.predictions = result.predictions || [];
+      this.predictions = result.predictions?.CRP || [];
       this.status = result.status;
-
-      console.log('Predictions:', this.predictions);
-      console.log('Status:', this.status);
+      this.datafilled = result.data_filled;
 
       return result;
 
