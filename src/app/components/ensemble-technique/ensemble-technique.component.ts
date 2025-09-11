@@ -21,6 +21,7 @@ export class EnsembleTechniqueComponent {
     // { label: 'SVM', handler: this.handleSVM.bind(this) },
     { label: 'XGBoots', handler: this.handleXGBoost.bind(this) },
     { label: 'AdaBoots', handler: this.handleAdaBoost.bind(this) },
+
   ];
   rows: any[] = [];
   trainTestSplit: any;
@@ -41,23 +42,44 @@ export class EnsembleTechniqueComponent {
   hdbscan: any;
   kmeans: any;
   meanshift: any;
+
+  metricsKMeans: { name: string; value: any }[] = [];
+  metricsMeanShift: { name: string; value: any }[] = [];
+  metricsHDBSCAN: { name: string; value: any }[] = [];
+  metricsXGBoots: { name: string; value: any }[] = [];
+  metricsAdaBoots: { name: string; value: any }[] = [];
+
   missingColumns: any;
-  hdbscanFiltered: any[] | undefined;
-  kmeansFiltered: any[] | undefined;
-  meanshiftFiltered: any[] | undefined;
+  hdbscanFiltered: any[] = [];
+  kmeansFiltered: any[] = [];
+  meanshiftFiltered: any[] = [];
   hdbscanStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
   kmeansStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
   meanshiftStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
-  
+
+
+  models = [
+    { name: 'KMeans', checked: true, data: () => this.kmeansFiltered },
+    { name: 'MeanShift', checked: true, data: () => this.meanshiftFiltered },
+    { name: 'HDBSCAN', checked: true, data: () => this.hdbscanFiltered }
+  ];
+
+  //เก็บค่า respon จากรวมโมเดล
+  predictions: any[] = [];
+  status: string = '';
+  datafilled: any;
+  metricsSummary: any;
+
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
     const navigation = this.router.getCurrentNavigation();
     if (navigation?.extras.state) {
-      
+
       this.hdbscan = navigation.extras.state['hdbscan'] || null;
       this.kmeans = navigation.extras.state['kmeans'] || null;
       this.meanshift = navigation.extras.state['meanshift'] || null;
 
+      this.headers = navigation.extras.state['headers'];
       this.resultColumn = navigation.extras.state['resultColumn'];
       this.train = navigation.extras.state['train'];
       this.test = navigation.extras.state['test'];
@@ -68,40 +90,78 @@ export class EnsembleTechniqueComponent {
       this.kmeansFiltered = this.filterColumns(this.kmeans.filled_data, this.kmeans.columns);
       this.meanshiftFiltered = this.filterColumns(this.meanshift.filled_data, this.meanshift.columns);
 
-      
-// สร้าง stats สำหรับแต่ละโมเดล
-this.hdbscanStats = this.calculateStats(this.hdbscanFiltered, this.missingColumns);
-this.kmeansStats = this.calculateStats(this.kmeansFiltered, this.missingColumns);
-this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingColumns);
 
-      console.log('missingColumns : ', this.missingColumns);
+      // สร้าง stats สำหรับแต่ละโมเดล
+      this.hdbscanStats = this.calculateStats(this.hdbscanFiltered, this.missingColumns);
+      this.kmeansStats = this.calculateStats(this.kmeansFiltered, this.missingColumns);
+      this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingColumns);
+
+      this.metricsSummary = history.state.metricsSummary || [];
+
+      console.log('headers : ', this.headers);
+      console.log('metricsSummary : ', this.metricsSummary);
+      // console.log('missingColumns : ', this.missingColumns);
     }
   }
 
-  calculateStats(data: number[][], columns: string[]) {
-  if (!data || data.length === 0) return [];
+  goToPredict() {
+    this.router.navigate(['/predict'], {
+      state: {
+        source: 'ensemble',
+        datafilled: this.datafilled,
+        headers: this.headers,
+        train: this.train,
+        test: this.test,
+        resultColumn: this.resultColumn
+      },
+    });
+  }
 
-  return columns.map((col, colIdx) => {
-    const values = data.map(row => row[colIdx]);
-    const sum = values.reduce((a, b) => a + b, 0);
-    const avg = sum / values.length;
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const sd = Math.sqrt(values.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / values.length);
-    
-    return { column: col, min, max, avg, sd };
-  });
-}
+  // ฟังก์ชันเมื่อติ้ก/ติ้กออก
+  onToggleModel(event: MouseEvent, model: any) {
+    const checkedModels = this.models.filter(m => m.checked);
+    const isUnchecking = model.checked;
+
+    if (isUnchecking && checkedModels.length <= 2) {
+      alert('ต้องเลือกมากกว่า 1 โมเดล');
+      event.preventDefault(); // ยกเลิกการเปลี่ยนค่า
+      return;
+    }
+
+    // อัพเดตค่าเอง
+    model.checked = !model.checked;
+
+    // log ข้อมูลโมเดลที่ถูกติ้กอยู่
+    const selectedData = this.models
+      .filter(m => m.checked)
+      .map(m => ({ name: m.name, data: m.data() }));
+    console.log('Selected Models Data:', selectedData);
+  }
+
+  calculateStats(data: number[][], columns: string[]) {
+    if (!data || data.length === 0) return [];
+
+    return columns.map((col, colIdx) => {
+      const values = data.map(row => row[colIdx]);
+      const sum = values.reduce((a, b) => a + b, 0);
+      const avg = sum / values.length;
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const sd = Math.sqrt(values.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / values.length);
+
+      return { column: col, min, max, avg, sd };
+    });
+  }
 
   filterColumns(data: any[][], columns: string[]) {
-  if (!data || !columns) return [];
-  
-  // หา index ของคอลัมน์ที่ missing
-  const indexes = this.missingColumns.map((col: string) => columns.indexOf(col)).filter((idx: number) => idx !== -1);
+    if (!data || !columns) return [];
 
-  // สร้าง array ใหม่เฉพาะคอลัมน์ missing
-  return data.map(row => indexes.map((i: any) => row[i]));
- }
+    // หา index ของคอลัมน์ที่ missing
+    const indexes = this.missingColumns.map((col: string) => columns.indexOf(col)).filter((idx: number) => idx !== -1);
+
+    // สร้าง array ใหม่เฉพาะคอลัมน์ missing
+    return data.map(row => indexes.map((i: any) => row[i]));
+  }
 
 
   parseReportToTable() {
@@ -152,6 +212,53 @@ this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingCo
     if (this.headers && this.headers.length > 0) {
       this.addRow(); // เพิ่มแถวเริ่มต้นเมื่อ headers พร้อม
     }
+    this.logSelectedModelsall();
+
+    // ดึง JSON จาก localStorage
+    const kmeansStr = localStorage.getItem('kmeanResult');
+    const meanShiftStr = localStorage.getItem('meanShiftResult');
+    const hdbStr = localStorage.getItem('HDBSCANSResult');
+
+    // แปลงเป็น object
+    const kmeans = kmeansStr ? JSON.parse(kmeansStr) : null;
+    const meanshift = meanShiftStr ? JSON.parse(meanShiftStr) : null;
+    const hdb = hdbStr ? JSON.parse(hdbStr) : null;
+    const XGBoots = meanShiftStr ? JSON.parse(meanShiftStr) : null;
+    const AdaBoots = hdbStr ? JSON.parse(hdbStr) : null;
+
+    // log metrics ของแต่ละโมเดล
+    console.log('KMeans metrics:', kmeans?.metrics || {});
+    console.log('MeanShift metrics:', meanshift?.metrics || {});
+    console.log('HDBSCAN metrics:', hdb?.metrics || {});
+
+    if (kmeans?.metrics) {
+      this.metricsKMeans = Object.entries(kmeans.metrics).map(([name, value]) => ({ name, value }));
+    }
+    if (meanshift?.metrics) {
+      this.metricsMeanShift = Object.entries(meanshift.metrics).map(([name, value]) => ({ name, value }));
+    }
+    if (hdb?.metrics) {
+      this.metricsHDBSCAN = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
+    }
+    if (XGBoots?.metrics) {
+      this.metricsXGBoots = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
+    }
+    if (AdaBoots?.metrics) {
+      this.metricsAdaBoots = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
+    }
+
+    console.log("KMeans metrics array:", this.metricsKMeans);
+    console.log("MeanShift metrics array:", this.metricsMeanShift);
+    console.log("HDBSCAN metrics array:", this.metricsHDBSCAN);
+  }
+
+
+  logSelectedModelsall() {
+    const selectedData = this.models
+      .filter(m => m.checked)
+      .map(m => ({ name: m.name, data: m.data() }));
+
+    console.log('Selected Models Data:', selectedData);
   }
 
   rowss: any[] = [{ CRP: '' }]; // เริ่มต้นมี 1 ช่อง CRP เลย
@@ -174,115 +281,174 @@ this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingCo
     });
   }
 
-  async handleExtraTree(data: any[][]): Promise<any> {
-    try {
-      const response = await fetch('http://localhost:8000/ExtraTree', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: data,
-          train_indices: this.train_indices,
-          test_indices: this.test_indices,
-          resultColumn: this.resultColumn,
-        }),
+  // KMeans
+  getKMeansSummary(): { key: string, count: number }[] {
+    const counts: { [key: string]: number } = {};
+    if (this.kmeansFiltered) {
+      this.kmeansFiltered.forEach(row => {
+        const cluster = row[row.length - 1];
+        counts[cluster] = (counts[cluster] || 0) + 1;
       });
-
-      this.result = await response.json();
-      this.tableRows = [];
-      this.hasParsedReport = false;
-      this.parseReportToTable();
-
-      if (this.result.status === 'success') {
-        console.log(this.result.report);
-      } else {
-        console.error('API error:', this.result);
-      }
-
-      return this.result;
-    } catch (error) {
-      console.error('Error during model usage:', error);
     }
+    return Object.keys(counts).map(key => ({ key, count: counts[key] }));
   }
 
-  async handleSVM(data: any[][]): Promise<any> {
-    try {
-      const response = await fetch('http://localhost:8000/SVM', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: data,
-          train_indices: this.train_indices,
-          test_indices: this.test_indices,
-          resultColumn: this.resultColumn,
-        }),
+  // MeanShift
+  getMeanShiftSummary(): { key: string, count: number }[] {
+    const counts: { [key: string]: number } = {};
+    if (this.meanshiftFiltered) {
+      this.meanshiftFiltered.forEach(row => {
+        const cluster = row[row.length - 1];
+        counts[cluster] = (counts[cluster] || 0) + 1;
       });
-      this.result = await response.json();
-
-      this.tableRows = [];
-      this.hasParsedReport = false;
-      this.parseReportToTable();
-
-      if (this.result.status === 'success') {
-        // แสดงใน console
-        console.log(this.result.report);
-      } else {
-        console.error('API error:', this.result);
-      }
-
-      return this.result;
-    } catch (error) {
-      console.error('Error during imputation:', error);
     }
+    return Object.keys(counts).map(key => ({ key, count: counts[key] }));
+  }
+
+  // HDBSCAN
+  getHDBSCANSummary(): { key: string, count: number }[] {
+    const counts: { [key: string]: number } = {};
+    if (this.hdbscanFiltered) {
+      this.hdbscanFiltered.forEach(row => {
+        const cluster = row[row.length - 1]; // สมมติค่า cluster อยู่คอลัมน์สุดท้าย
+        counts[cluster] = (counts[cluster] || 0) + 1;
+      });
+    }
+    return Object.keys(counts).map(key => ({ key, count: counts[key] }));
+  }
+
+  // XGBoots
+  getXGBootsSummary(): { key: string, count: number }[] {
+    const counts: { [key: string]: number } = {};
+
+    if (this.predictions && this.predictions.length > 0) {
+      this.predictions.forEach(pred => {
+        const key = String(pred); // แปลงเป็น string เผื่อเป็นตัวเลข
+        counts[key] = (counts[key] || 0) + 1;
+      });
+    }
+
+    // แปลงเป็น array ของ object
+    return Object.keys(counts).map(key => ({ key, count: counts[key] }));
   }
 
   async handleXGBoost(): Promise<any> {
-    // console.log('hdbscan:', this.hdbscan.filled_data);
     try {
+      // เลือกเฉพาะที่ถูกติ้ก
+      const selectedData = this.models
+        .filter(m => m.checked)
+        .map(m => ({ name: m.name, data: m.data() }));
+
+      // เตรียม body เริ่มต้น
+      const body: any = {
+        missingColumns: this.missingColumns,
+        train: this.train,
+        test: this.test,
+        resultColumn: this.resultColumn,
+      };
+
+      // ใส่เฉพาะโมเดลที่เลือก
+      if (selectedData.find(m => m.name === 'HDBSCAN')) {
+        body.hdbscan = {
+          columns: this.hdbscan?.columns || [],
+          data: this.hdbscan?.filled_data || []
+        };
+      }
+      if (selectedData.find(m => m.name === 'KMeans')) {
+        body.kmeans = {
+          columns: this.kmeans?.columns || [],
+          data: this.kmeans?.filled_data || []
+        };
+      }
+      if (selectedData.find(m => m.name === 'MeanShift')) {
+        body.meanshift = {
+          columns: this.meanshift?.columns || [],
+          data: this.meanshift?.filled_data || []
+        };
+      }
+
+      // ส่งไป backend
       const response = await fetch('http://localhost:8000/XGBoots', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          hdbscan: {
-            columns: this.hdbscan.columns,
-            data: this.hdbscan.filled_data,
-          },
-          kmeans: {
-            columns: this.kmeans.columns,
-            data: this.kmeans.filled_data,
-          },
-          meanshift: {
-            columns: this.meanshift.columns,
-            data: this.meanshift.filled_data,
-          },
-          missingColumns: this.missingColumns,
-          train: this.train,
-          test: this.test,
-          resultColumn: this.resultColumn,
-        }),
+        body: JSON.stringify(body),
       });
+
+      const result = await response.json();
+
+      // log ผลลัพธ์
+      console.log('XGBoost response:', result);
+
+      // กำหนด this.result ก่อน
+      this.result = result;
+
+      // แยก predictions + status
+      this.predictions = this.result.predictions?.CRP || {};
+      this.status = this.result.status;
+      this.datafilled = result.data_filled;
+
+
+      return result;
+
     } catch (error) {
       console.error('Error during XGBoost ensemble:', error);
       throw error;
     }
   }
 
-  async handleAdaBoost(data: any[][]): Promise<any> {
+  async handleAdaBoost(): Promise<any> {
     try {
+      // เลือกเฉพาะโมเดลที่ถูกติ้ก
+      const selectedData = this.models
+        .filter(m => m.checked)
+        .map(m => ({ name: m.name, data: m.data() }));
+
+      // เตรียม body
+      const body: any = {
+        missingColumns: this.missingColumns,
+        train: this.train,
+        test: this.test,
+        resultColumn: this.resultColumn,
+      };
+
+      if (selectedData.find(m => m.name === 'HDBSCAN')) {
+        body.hdbscan = { columns: this.hdbscan?.columns || [], data: this.hdbscan?.filled_data || [] };
+      }
+      if (selectedData.find(m => m.name === 'KMeans')) {
+        body.kmeans = { columns: this.kmeans?.columns || [], data: this.kmeans?.filled_data || [] };
+      }
+      if (selectedData.find(m => m.name === 'MeanShift')) {
+        body.meanshift = { columns: this.meanshift?.columns || [], data: this.meanshift?.filled_data || [] };
+      }
+
+      // ส่งไป backend
       const response = await fetch('http://localhost:8000/AdaBoots', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: data,
-          train: this.train,
-          test: this.test,
-          resultColumn: this.resultColumn,
-        }),
+        body: JSON.stringify(body),
       });
+
+      const result = await response.json();
+
+      console.log('AdaBoost response:', result);
+
+      // เก็บผลลัพธ์ใน this.result เหมือน XGBoost
+      this.result = result;
+
+      // แยก predictions + status
+      this.predictions = result.predictions?.CRP || [];
+      this.status = result.status;
+      this.datafilled = result.data_filled;
+
+      return result;
+
     } catch (error) {
-      console.error('Error during imputation:', error);
+      console.error('Error during AdaBoost ensemble:', error);
+      throw error;
     }
   }
+
 }
+
+//เรียก pridict
+//ส่ง dataflie

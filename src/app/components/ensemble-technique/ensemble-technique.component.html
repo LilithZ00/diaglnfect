@@ -2,7 +2,7 @@
 <div style="padding: 50px">
   <div class="holdcard">
     <div class="card-container">
-      
+
       <div>
         <div style="display: flex; justify-content: flex-end; padding-right: 10px;">
           <div>
@@ -14,149 +14,275 @@
         }" (click)="onClick2(i, btn.handler)">
               {{ btn.label }}
             </button>
+            <button class="tab-button" (click)="goToPredict()">
+              Prediction
+            </button>
           </div>
         </div>
 
         <div class="card1">
           <div class="d-flex gap-5">
-            <!-- HDBSCAN -->
-            <div *ngIf="hdbscanFiltered?.length! > 0"
-              style="flex: 1; min-width: 300px; max-height: 400px; overflow: auto;">
-              <div class="table-responsive">
-                <table class="table table-bordered table-striped text-center align-middle">
-                  <thead class="table-secondary">
+            <!-- KMeans -->
+            <div style="display: block;">
+              <div *ngIf="kmeansFiltered?.length! > 0" class="w-100 mb-4"
+                style="min-width: 300px; max-height: 400px; overflow: auto;">
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped text-center align-middle">
+                    <thead class="table-secondary">
+                      <tr>
+                        <th [attr.colspan]="missingColumns.length + 1" class="text-center">
+                          KMeans
+                          <input type="checkbox" [checked]="models[0].checked"
+                            (click)="onToggleModel($event, models[0])">
+                        </th>
+                      </tr>
+                      <tr>
+                        <th>Row</th>
+                        <th *ngFor="let col of missingColumns">{{ col }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let row of kmeansFiltered; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td *ngFor="let val of row">{{ val }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="w-100 mb-5">
+                <table class="table table-sm table-bordered text-center align-middle">
+                  <thead class="table-light">
                     <tr>
-                      <th [attr.colspan]="missingColumns.length + 1" class="text-center">
-                        HDBSCAN
-                      </th>
-                    </tr>
-                    <tr>
-                      <th>Row</th>
-                      <th *ngFor="let col of missingColumns">{{ col }}</th>
+                      <th>Cluster</th>
+                      <th>Count</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr *ngFor="let row of hdbscanFiltered; let i = index">
-                      <td>{{ i + 1 }}</td>
-                      <td *ngFor="let val of row">{{ val }}</td>
+                    <tr *ngFor="let item of getKMeansSummary()">
+                      <td>{{ item.key }}</td>
+                      <td>{{ item.count }}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-            </div>
-
-
-            <!-- KMeans -->
-            <div *ngIf="kmeansFiltered?.length! > 0"
-              style="flex: 1; min-width: 300px; max-height: 400px; overflow: auto;">
-              <div class="table-responsive">
-                <table class="table table-bordered table-striped text-center align-middle">
+              <div *ngIf="metricsKMeans.length > 0">
+                <table class="table table-bordered text-center align-middle">
                   <thead class="table-secondary">
-                    <!-- แถวแรก: หัวเรื่อง -->
                     <tr>
-                      <th [attr.colspan]="missingColumns.length + 1" class="text-center">
-                        KMeans
-                      </th>
-                    </tr>
-                    <!-- แถวสอง: หัวคอลัมน์ -->
-                    <tr>
-                      <th>Row</th>
-                      <th *ngFor="let col of missingColumns">{{ col }}</th>
+                      <th>Metric</th>
+                      <th>Value</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr *ngFor="let row of kmeansFiltered; let i = index">
-                      <td>{{ i + 1 }}</td>
-                      <td *ngFor="let val of row">{{ val }}</td>
-                    </tr>
+                    <ng-container *ngFor="let m of metricsKMeans">
+                      <tr *ngIf="m.value !== null">
+                        <td>{{ m.name }}</td>
+                        <td>{{ m.value }}</td>
+                      </tr>
+                    </ng-container>
                   </tbody>
                 </table>
               </div>
             </div>
 
             <!-- MeanShift -->
-            <div *ngIf="meanshiftFiltered?.length! > 0"
-              style="flex: 1; min-width: 300px; max-height: 400px; overflow: auto;">
-              <div class="table-responsive">
-                <table class="table table-bordered table-striped text-center align-middle">
-                  <thead class="table-secondary">
-                    <!-- แถวแรก: หัวเรื่อง -->
+            <div style="display: block;">
+              <div *ngIf="meanshiftFiltered?.length! > 0"
+                style="flex: 1; min-width: 300px; max-height: 400px; overflow: auto;" class="mb-4">
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped text-center align-middle">
+                    <thead class="table-secondary">
+                      <tr>
+                        <th [attr.colspan]="missingColumns.length + 1" class="text-center">
+                          MeanShift
+                          <input type="checkbox" [checked]="models[1].checked"
+                            (click)="onToggleModel($event, models[1])">
+                        </th>
+                      </tr>
+                      <tr>
+                        <th>Row</th>
+                        <th *ngFor="let col of missingColumns">{{ col }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let row of meanshiftFiltered; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td *ngFor="let val of row">{{ val }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="w-100 mb-5">
+                <table class="table table-sm table-bordered text-center align-middle">
+                  <thead class="table-light">
                     <tr>
-                      <th [attr.colspan]="missingColumns.length + 1" class="text-center">
-                        MeanShift
-                      </th>
-                    </tr>
-                    <!-- แถวสอง: หัวคอลัมน์ -->
-                    <tr>
-                      <th>Row</th>
-                      <th *ngFor="let col of missingColumns">{{ col }}</th>
+                      <th>Cluster</th>
+                      <th>Count</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr *ngFor="let row of meanshiftFiltered; let i = index">
-                      <td>{{ i + 1 }}</td>
-                      <td *ngFor="let val of row">{{ val }}</td>
+                    <tr *ngFor="let item of getMeanShiftSummary()">
+                      <td>{{ item.key }}</td>
+                      <td>{{ item.count }}</td>
                     </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div *ngIf="metricsMeanShift.length > 0">
+                <table class="table table-bordered text-center align-middle">
+                  <thead class="table-secondary">
+                    <tr>
+                      <th>Metric</th>
+                      <th>Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <ng-container *ngFor="let m of metricsMeanShift">
+                      <tr *ngIf="m.value !== null">
+                        <td>{{ m.name }}</td>
+                        <td>{{ m.value }}</td>
+                      </tr>
+                    </ng-container>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <!-- HDBSCAN -->
+            <div style="display: block;">
+              <div *ngIf="meanshiftFiltered?.length! > 0"
+                style="flex: 1; min-width: 300px; max-height: 400px; overflow: auto;" class="mb-4">
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped text-center align-middle">
+                    <thead class="table-secondary">
+                      <tr>
+                        <th [attr.colspan]="missingColumns.length + 1" class="text-center">
+                          HDBSCAN
+                          <input type="checkbox" [checked]="models[2].checked"
+                            (click)="onToggleModel($event, models[2])">
+                        </th>
+                      </tr>
+                      <tr>
+                        <th>Row</th>
+                        <th *ngFor="let col of missingColumns">{{ col }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let row of meanshiftFiltered; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td *ngFor="let val of row">{{ val }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="w-100 mb-5">
+                <table class="table table-sm table-bordered text-center align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Cluster</th>
+                      <th>Count</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of getHDBSCANSummary()">
+                      <td>{{ item.key }}</td>
+                      <td>{{ item.count }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div *ngIf="metricsMeanShift.length > 0">
+                <table class="table table-bordered text-center align-middle">
+                  <thead class="table-secondary">
+                    <tr>
+                      <th>Metric</th>
+                      <th>Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <ng-container *ngFor="let m of metricsHDBSCAN">
+                      <tr *ngIf="m.value !== null">
+                        <td>{{ m.name }}</td>
+                        <td>{{ m.value }}</td>
+                      </tr>
+                    </ng-container>
                   </tbody>
                 </table>
               </div>
             </div>
 
             <!-- Empty Table -->
-            <div style="flex: 1; min-width: 300px; max-height: 400px; overflow: auto; padding-left: 200px;">
-              <div class="table-responsive">
-                <table class="table table-bordered table-striped text-center align-middle">
-                  <thead class="table-secondary">
-                    <!-- หัวเรื่อง -->
+            <div style="display: block; padding-left: 400px;">
+              <div style="min-width: 300px; max-height: 400px; overflow: auto;">
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped text-center align-middle">
+                    <thead class="table-secondary">
+                      <tr>
+                        <th [attr.colspan]="1 + missingColumns.length" class="text-center">
+                          {{ selectedHeader || 'Predictions Table' }}
+                        </th>
+                      </tr>
+                      <tr>
+                        <th>Row</th>
+                        <th>CRP</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngIf="predictions.length === 0">
+                        <td [attr.colspan]="1 + missingColumns.length + 1" class="text-center text-muted">
+                          No Data Available
+                        </td>
+                      </tr>
+                      <tr *ngFor="let pred of predictions; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td>{{ pred }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="w-100" style="padding-top: 25px;">
+                <table class="table table-sm table-bordered text-center align-middle">
+                  <thead class="table-light">
                     <tr>
-                      <th [attr.colspan]="missingColumns.length + 1" class="text-center">
-                        {{ selectedHeader || 'Empty Table' }} 
-                      </th>
-                    </tr>
-                    <!-- หัวคอลัมน์ -->
-                    <tr>
-                      <th>Row</th>
-                      <th *ngFor="let col of missingColumns">{{ col }}</th>
+                      <th>Prediction</th>
+                      <th>Count</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <!-- ไม่มีข้อมูล แสดงข้อความ -->
-                    <tr>
-                      <td [attr.colspan]="missingColumns.length + 1" class="text-center text-muted">
-                        No Data Available
-                      </td>
+                    <tr *ngFor="let item of getXGBootsSummary()">
+                      <td>{{ item.key }}</td>
+                      <td>{{ item.count }}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
+              <div *ngIf="selectedHeader.length > 0">
+                <th [attr.colspan]="1 + missingColumns.length" class="text-center">
+                  {{ selectedHeader || 'Predictions Table' }}
+                </th>
+                <table class="table table-bordered text-center align-middle">
+                  <thead class="table-secondary">
+                    <tr>
+                      <th>Metric</th>
+                      <th>Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <ng-container *ngFor="let m of selectedHeader">
+                      <tr>
+                        <td></td>
+                        <td></td>
+                      </tr>
+                    </ng-container>
+                  </tbody>
+                </table>
+              </div>
+              
             </div>
-          </div>
-        </div>
-
-
-        <!-- ตารางผลลัพธ์ -->
-        <div class="card2" *ngIf="result?.report">
-          <div style="padding: 20px;">
-            <table class="report-table" *ngIf="tableRows.length > 0">
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>Precision</th>
-                  <th>Recall</th>
-                  <th>F1-score</th>
-                  <th>Support</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let row of tableRows">
-                  <td>{{ row.label }}</td>
-                  <td>{{ row.precision }}</td>
-                  <td>{{ row.recall }}</td>
-                  <td>{{ row.f1 }}</td>
-                  <td>{{ row.support }}</td>
-                </tr>
-              </tbody>
-            </table>
           </div>
         </div>
       </div>

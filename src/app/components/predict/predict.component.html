@@ -28,44 +28,9 @@
         </div>
         <div class="card1">
           <div class="scroll-table-container" style="padding: 10px" *ngIf="activeIndex === 0 || (activeIndex === 1 && fileUploaded2)">
-            <table style="width: 100%; border-collapse: collapse">
-              <thead>
-                <tr>
-                  <!-- กำหนด header ของฝั่งซ้าย จาก headers -->
-                  <th *ngFor="let header of headers" style="padding-right: 20px; width: 100px">
-                    {{ header }}
-                  </th>
-                  <!-- คอลัมน์ผลลัพธ์ -->
-                  <th style="
-                      width: 150px;
-                      text-align: center;
-                      padding: 0px 200px 0px 200px;
-                    ">
-                    ผลลัพธ์
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let row of rows">
-                  <!-- ช่องกรอก input ซ้าย -->
-                  <td *ngFor="let header of headers" style="padding-right: 20px">
-                    <input type="text" [(ngModel)]="row[header]" placeholder="{{ header }}"
-                      style="width: 100px; padding: 10px; font-size: 16px" />
-                  </td>
-                  <!-- ช่องขวา ผลลัพธ์ -->
-                  <td style="text-align: center; font-size: 16px; padding: 10px">
-                    <!-- {{ getResultText() }} -->
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            
 
-            <!-- ปุ่มเพิ่มแถว -->
-            <div style="margin-top: 10px">
-              <button (click)="addRow()" style="font-size: 16px; padding: 4px 12px">
-                เพิ่มข้อมูล
-              </button>
-            </div>
+            
           </div>
           <div *ngIf="activeIndex === 1 && !fileUploaded2">
             <div class="file-drop" id="drop-area" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"

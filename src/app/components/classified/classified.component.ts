@@ -37,9 +37,12 @@ export class ClassifiedComponent {
 
   missingColumns: any;
 
+  isLoadingEnsemble = false;
+
   get metricsSummary() {
     return [
-      { name: 'Silhouette', value: this.result?.metrics?.silhouette_score },
+      { name: 'Silhouette', 
+        value: this.result?.metrics?.silhouette_score },
       {
         name: 'Davies-Bouldin',
         value: this.result?.metrics?.davies_bouldin_index,
@@ -48,8 +51,6 @@ export class ClassifiedComponent {
         name: 'Calinski-Harabasz',
         value: this.result?.metrics?.calinski_harabasz_index,
       },
-      // { name: 'Adjusted Rand', value: this.result?.metrics?.adjusted_rand_index },
-      // { name: 'Mutual Info', value: this.result?.metrics?.mutual_info_score }
     ];
   }
 
@@ -189,8 +190,6 @@ export class ClassifiedComponent {
   async imputationWithMeanShift(data: any[][]): Promise<any> {
     try {
       // ✅ ทำ key ให้ cache ไม่ชนกัน
-      // const cacheKey = 'meanShiftResult_' + btoa(JSON.stringify(data));
-
       // ถ้ามี cache อยู่แล้ว → return ทันที
       const cache = localStorage.getItem('meanShiftResult');
       if (cache) {
@@ -342,17 +341,9 @@ export class ClassifiedComponent {
     });
   }
 
-  // async MoreModel(): Promise<void> {
-  //   console.log('gg');
-  //   // this.router.navigateByUrl('/ensemble', {
-  //   // });
-  // }
-
-  isLoadingEnsemble = false;
-
   async MoreModel() {
     this.isLoadingEnsemble = true;
-
+    const summary = this.metricsSummary;
     const columns = this.headers;
     const formattedData = this.data.map((row) =>
       columns.map((col) => row[col])
@@ -369,10 +360,6 @@ export class ClassifiedComponent {
       const result2 = await this.imputationWithKmean(formattedData);
       const result3 = await this.imputationWithMeanShift(formattedData);
 
-      // console.log("HDBSCAN result:", result1);
-      // console.log("KMeans result:", result2);
-      // console.log("MeanShift result:", result3);
-
       this.router.navigate(['/ensemble'], {
         state: {
           // data: this.data,
@@ -381,9 +368,13 @@ export class ClassifiedComponent {
           meanshift: result3,
           train: this.train,
           test: this.test,
+          headers: this.headers,
           resultColumn: this.resultColumn,
           missingColumns: this.missingColumns,
+          metricsSummary: summary
+          
         },
+        
       });
     } catch (err) {
       console.error(err);
@@ -415,7 +406,6 @@ export class ClassifiedComponent {
             resultColumn: this.resultColumn,
             headers: this.headers,
             trainTestSplit: this.trainTestSplit,
-            // logs: result.logs,
           },
         });
       } else {
@@ -429,6 +419,6 @@ export class ClassifiedComponent {
   }
 
   goBack(): void {
-    this.location.back(); // กลับไปหน้าเดิม
+    this.location.back();
   }
 }

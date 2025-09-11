@@ -16,13 +16,12 @@ export class PredictComponent {
 
   activeIndex: number = 0;
   activeIndex2: number = -1;
-  buttons = ['เติม', 'อัพโหลด'];
+  buttons = ['Prediction', 'Upload'];
   buttons2 = [
     { label: 'ExtraTree', handler: this.handleExtraTree.bind(this) },
     { label: 'SVM', handler: this.handleSVM.bind(this) },
     // { label: 'XGBoots', handler: this.handleXGBoost.bind(this) },
     // { label: 'AdaBoots', handler: this.handleAdaBoost.bind(this) },
-    { label: 'Ensemble-Technique', handler: this.MoreModel.bind(this) }
   ];
   rows: any[] = [];
   trainTestSplit: any;
@@ -30,6 +29,7 @@ export class PredictComponent {
   isLoading2 = false;
   train: number = 0;
   test: number = 0;
+  predictions: any[] = [];
 
   result: any;
 
@@ -41,43 +41,39 @@ export class PredictComponent {
   best: any;
 
   fileUploaded2 = false;
+  datafilled: any;
 
   constructor(private router: Router) {
     const nav = this.router.getCurrentNavigation();
     const state = nav?.extras.state;
 
     if (state) {
-      this.test_indices = state['test_indices'];
-      this.train_indices = state['train_indices'];
-      this.data = state['data'] || [];
-      this.headers = state['headers'] || [];
-      this.resultColumn = state['resultColumn'] || '';
-      this.trainTestSplit = state['trainTestSplit'];
+      const source = state['source'] || '';  // ระบุแหล่งข้อมูล
 
-      this.train = this.trainTestSplit;
-      this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
+      if (source === 'ensemble') {
+        // กรณีมาจากหน้า Ensemble
+        this.datafilled = state['datafilled'] || [];
+        this.headers = state['headers'] || [];
+        this.train = state['train'] || 0;
+        this.test = state['test'] || 0;
+        this.resultColumn = state['resultColumn'] || '';
+        console.log('resultColumn:', this.resultColumn);
+        console.log('headers:', this.headers);
+        console.log('Ensemble datafilled:', this.datafilled);
+        console.log('Train:', this.train, 'Test:', this.test);
+      } else {
+        // กรณีมาจากหน้าอื่น (เช่น หน้าเดิม)
+        this.test_indices = state['test_indices'];
+        this.train_indices = state['train_indices'];
+        this.data = state['data'] || [];
+        this.headers = state['headers'] || [];
+        this.resultColumn = state['resultColumn'] || '';
+        this.trainTestSplit = state['trainTestSplit'];
 
-
-      console.log('best fold:', this.best);
-      console.log('test_indices:', this.test_indices);
-      console.log('train_indices:', this.train_indices);
-      console.log('data:', this.data);
-      console.log('headers:', this.headers);
-      console.log('resultColumn:', this.resultColumn);
-      console.log('Train:', this.train);
-      console.log('Test:', this.test);
+        this.train = this.trainTestSplit;
+        this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
+      }
     }
-  }
-
-  async MoreModel(): Promise<void> {
-    this.router.navigateByUrl('/ensemble', {
-      state: {
-        resultColumn: this.resultColumn,
-        headers: this.headers,
-        trainTestSplit: this.trainTestSplit,
-        data: this.data,
-      },
-    });
   }
 
   parseReportToTable() {
@@ -149,7 +145,7 @@ export class PredictComponent {
       this.isLoading2 = false;
     });
   }
-  
+
   async handleExtraTree(data: any[][]): Promise<any> {
     try {
       const response = await fetch('http://localhost:8000/ExtraTree', {
@@ -257,9 +253,6 @@ export class PredictComponent {
   headerMap: { [key: string]: string } = {};
   selectedResultColumn: string = '';
 
-
-
-
   // เมื่อเลือกไฟล์
   fileSelect(event: any) {
     const file = event.target.files[0];
@@ -281,46 +274,45 @@ export class PredictComponent {
   }
 
   // ฟังก์ชันอ่านไฟล์
-private readFile(file: File) {
-  const reader = new FileReader();
-  reader.onload = (e: any) => {
-    const data = new Uint8Array(e.target.result);
-    const workbook = XLSX.read(data, { type: 'array' });
+  private readFile(file: File) {
+    const reader = new FileReader();
+    reader.onload = (e: any) => {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
 
-    const sheetName = workbook.SheetNames[0];
-    const worksheet = workbook.Sheets[sheetName];
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
 
-    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
 
-    if (jsonData.length > 0) {
-      const fileHeaders = jsonData[0] as string[]; // header จากไฟล์
+      if (jsonData.length > 0) {
+        const fileHeaders = jsonData[0] as string[]; // header จากไฟล์
 
-      // ตรวจสอบจำนวนคอลัมน์
-      if (fileHeaders.length !== this.headers.length) {
-        alert(
-          `จำนวนคอลัมน์ไม่ตรง! ช่องเติมมี ${this.headers.length} คอลัมน์ แต่ไฟล์มี ${fileHeaders.length} คอลัมน์`
-        );
-        this.fileUploaded2 = false; // ไม่โหลดไฟล์
-        return;
+        // ตรวจสอบจำนวนคอลัมน์
+        if (fileHeaders.length !== this.headers.length) {
+          alert(
+            `จำนวนคอลัมน์ไม่ตรง! ช่องเติมมี ${this.headers.length} คอลัมน์ แต่ไฟล์มี ${fileHeaders.length} คอลัมน์`
+          );
+          this.fileUploaded2 = false; // ไม่โหลดไฟล์
+          return;
+        }
+
+        // โหลดข้อมูลถ้า match
+        this.rows = jsonData.slice(1).map((row: any) => {
+          return this.headers.reduce((acc, key, i) => {
+            acc[key] = row[i] !== undefined ? row[i] : '';
+            return acc;
+          }, {} as Record<string, any>);
+        });
+
+        this.fileUploaded2 = true; // แสดงตาราง input
+        this.activeIndex = 0;
+        console.log('Headers:', this.headers);
+        console.log('Rows:', this.rows);
       }
-
-      // โหลดข้อมูลถ้า match
-      this.rows = jsonData.slice(1).map((row: any) => {
-        return this.headers.reduce((acc, key, i) => {
-          acc[key] = row[i] !== undefined ? row[i] : '';
-          return acc;
-        }, {} as Record<string, any>);
-      });
-
-      this.fileUploaded2 = true; // แสดงตาราง input
-      this.activeIndex = 0; 
-      console.log('Headers:', this.headers);
-      console.log('Rows:', this.rows);
-    }
-  };
-  reader.readAsArrayBuffer(file);
-}
-
+    };
+    reader.readAsArrayBuffer(file);
+  }
 
   // ป้องกัน default behavior เวลา dragover
   onDragOver(event: DragEvent) {
@@ -331,8 +323,4 @@ private readFile(file: File) {
   onDragLeave(event: DragEvent) {
     event.preventDefault();
   }
-
-
-  
-
 }
