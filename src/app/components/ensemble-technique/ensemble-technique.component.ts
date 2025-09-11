@@ -42,6 +42,13 @@ export class EnsembleTechniqueComponent {
   hdbscan: any;
   kmeans: any;
   meanshift: any;
+
+  metricsKMeans: { name: string; value: any }[] = [];
+  metricsMeanShift: { name: string; value: any }[] = [];
+  metricsHDBSCAN: { name: string; value: any }[] = [];
+  metricsXGBoots: { name: string; value: any }[] = [];
+  metricsAdaBoots: { name: string; value: any }[] = [];
+
   missingColumns: any;
   hdbscanFiltered: any[] = [];
   kmeansFiltered: any[] = [];
@@ -61,6 +68,7 @@ export class EnsembleTechniqueComponent {
   predictions: any[] = [];
   status: string = '';
   datafilled: any;
+  metricsSummary: any;
 
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
@@ -88,7 +96,10 @@ export class EnsembleTechniqueComponent {
       this.kmeansStats = this.calculateStats(this.kmeansFiltered, this.missingColumns);
       this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingColumns);
 
+      this.metricsSummary = history.state.metricsSummary || [];
+
       console.log('headers : ', this.headers);
+      console.log('metricsSummary : ', this.metricsSummary);
       // console.log('missingColumns : ', this.missingColumns);
     }
   }
@@ -99,7 +110,7 @@ export class EnsembleTechniqueComponent {
         source: 'ensemble',
         datafilled: this.datafilled,
         headers: this.headers,
-        train: this.train,             
+        train: this.train,
         test: this.test,
         resultColumn: this.resultColumn
       },
@@ -202,18 +213,45 @@ export class EnsembleTechniqueComponent {
       this.addRow(); // เพิ่มแถวเริ่มต้นเมื่อ headers พร้อม
     }
     this.logSelectedModelsall();
-    // console.log('HDBSCAN:');
-    // console.log('Columns:', this.hdbscan?.columns);
-    // console.log('Filled Data:', this.hdbscan?.filled_data);
 
-    // console.log('KMeans:');
-    // console.log('Columns:', this.kmeans?.columns);
-    // console.log('Filled Data:', this.kmeans?.filled_data);
+    // ดึง JSON จาก localStorage
+    const kmeansStr = localStorage.getItem('kmeanResult');
+    const meanShiftStr = localStorage.getItem('meanShiftResult');
+    const hdbStr = localStorage.getItem('HDBSCANSResult');
 
-    // console.log('MeanShift:');
-    // console.log('Columns:', this.meanshift?.columns);
-    // console.log('Filled Data:', this.meanshift?.filled_data);
+    // แปลงเป็น object
+    const kmeans = kmeansStr ? JSON.parse(kmeansStr) : null;
+    const meanshift = meanShiftStr ? JSON.parse(meanShiftStr) : null;
+    const hdb = hdbStr ? JSON.parse(hdbStr) : null;
+    const XGBoots = meanShiftStr ? JSON.parse(meanShiftStr) : null;
+    const AdaBoots = hdbStr ? JSON.parse(hdbStr) : null;
+
+    // log metrics ของแต่ละโมเดล
+    console.log('KMeans metrics:', kmeans?.metrics || {});
+    console.log('MeanShift metrics:', meanshift?.metrics || {});
+    console.log('HDBSCAN metrics:', hdb?.metrics || {});
+
+    if (kmeans?.metrics) {
+      this.metricsKMeans = Object.entries(kmeans.metrics).map(([name, value]) => ({ name, value }));
+    }
+    if (meanshift?.metrics) {
+      this.metricsMeanShift = Object.entries(meanshift.metrics).map(([name, value]) => ({ name, value }));
+    }
+    if (hdb?.metrics) {
+      this.metricsHDBSCAN = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
+    }
+    if (XGBoots?.metrics) {
+      this.metricsXGBoots = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
+    }
+    if (AdaBoots?.metrics) {
+      this.metricsAdaBoots = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
+    }
+
+    console.log("KMeans metrics array:", this.metricsKMeans);
+    console.log("MeanShift metrics array:", this.metricsMeanShift);
+    console.log("HDBSCAN metrics array:", this.metricsHDBSCAN);
   }
+
 
   logSelectedModelsall() {
     const selectedData = this.models
