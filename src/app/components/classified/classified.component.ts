@@ -41,7 +41,8 @@ export class ClassifiedComponent {
 
   get metricsSummary() {
     return [
-      { name: 'Silhouette', value: this.result?.metrics?.silhouette_score },
+      { name: 'Silhouette', 
+        value: this.result?.metrics?.silhouette_score },
       {
         name: 'Davies-Bouldin',
         value: this.result?.metrics?.davies_bouldin_index,
@@ -342,7 +343,7 @@ export class ClassifiedComponent {
 
   async MoreModel() {
     this.isLoadingEnsemble = true;
-
+    const summary = this.metricsSummary;
     const columns = this.headers;
     const formattedData = this.data.map((row) =>
       columns.map((col) => row[col])
@@ -370,7 +371,10 @@ export class ClassifiedComponent {
           headers: this.headers,
           resultColumn: this.resultColumn,
           missingColumns: this.missingColumns,
+          metricsSummary: summary
+          
         },
+        
       });
     } catch (err) {
       console.error(err);

@@ -14,7 +14,6 @@
         }" (click)="onClick2(i, btn.handler)">
               {{ btn.label }}
             </button>
-            
             <button class="tab-button" (click)="goToPredict()">
               Prediction
             </button>
@@ -51,7 +50,6 @@
                   </table>
                 </div>
               </div>
-
               <div class="w-100 mb-5">
                 <table class="table table-sm table-bordered text-center align-middle">
                   <thead class="table-light">
@@ -65,6 +63,24 @@
                       <td>{{ item.key }}</td>
                       <td>{{ item.count }}</td>
                     </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div *ngIf="metricsKMeans.length > 0">
+                <table class="table table-bordered text-center align-middle">
+                  <thead class="table-secondary">
+                    <tr>
+                      <th>Metric</th>
+                      <th>Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <ng-container *ngFor="let m of metricsKMeans">
+                      <tr *ngIf="m.value !== null">
+                        <td>{{ m.name }}</td>
+                        <td>{{ m.value }}</td>
+                      </tr>
+                    </ng-container>
                   </tbody>
                 </table>
               </div>
@@ -98,7 +114,6 @@
                   </table>
                 </div>
               </div>
-
               <div class="w-100 mb-5">
                 <table class="table table-sm table-bordered text-center align-middle">
                   <thead class="table-light">
@@ -115,11 +130,29 @@
                   </tbody>
                 </table>
               </div>
+              <div *ngIf="metricsMeanShift.length > 0">
+                <table class="table table-bordered text-center align-middle">
+                  <thead class="table-secondary">
+                    <tr>
+                      <th>Metric</th>
+                      <th>Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <ng-container *ngFor="let m of metricsMeanShift">
+                      <tr *ngIf="m.value !== null">
+                        <td>{{ m.name }}</td>
+                        <td>{{ m.value }}</td>
+                      </tr>
+                    </ng-container>
+                  </tbody>
+                </table>
+              </div>
             </div>
             <!-- HDBSCAN -->
             <div style="display: block;">
-              <div *ngIf="hdbscanFiltered?.length! > 0" class="w-100 mb-4"
-                style="min-width: 300px; max-height: 400px; overflow: auto;">
+              <div *ngIf="meanshiftFiltered?.length! > 0"
+                style="flex: 1; min-width: 300px; max-height: 400px; overflow: auto;" class="mb-4">
                 <div class="table-responsive">
                   <table class="table table-bordered table-striped text-center align-middle">
                     <thead class="table-secondary">
@@ -136,7 +169,7 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr *ngFor="let row of hdbscanFiltered; let i = index">
+                      <tr *ngFor="let row of meanshiftFiltered; let i = index">
                         <td>{{ i + 1 }}</td>
                         <td *ngFor="let val of row">{{ val }}</td>
                       </tr>
@@ -145,8 +178,7 @@
                 </div>
               </div>
 
-              <!-- ตาราง Index Summary -->
-              <div class="w-100">
+              <div class="w-100 mb-5">
                 <table class="table table-sm table-bordered text-center align-middle">
                   <thead class="table-light">
                     <tr>
@@ -162,10 +194,28 @@
                   </tbody>
                 </table>
               </div>
+              <div *ngIf="metricsMeanShift.length > 0">
+                <table class="table table-bordered text-center align-middle">
+                  <thead class="table-secondary">
+                    <tr>
+                      <th>Metric</th>
+                      <th>Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <ng-container *ngFor="let m of metricsHDBSCAN">
+                      <tr *ngIf="m.value !== null">
+                        <td>{{ m.name }}</td>
+                        <td>{{ m.value }}</td>
+                      </tr>
+                    </ng-container>
+                  </tbody>
+                </table>
+              </div>
             </div>
 
             <!-- Empty Table -->
-            <div style="display: block; padding-left: 415px;">
+            <div style="display: block; padding-left: 400px;">
               <div style="min-width: 300px; max-height: 400px; overflow: auto;">
                 <div class="table-responsive">
                   <table class="table table-bordered table-striped text-center align-middle">
@@ -192,9 +242,6 @@
                       </tr>
                     </tbody>
                   </table>
-                  <div *ngIf="status">
-                    Status: {{ status }}
-                  </div>
                 </div>
               </div>
               <div class="w-100" style="padding-top: 25px;">
@@ -213,8 +260,31 @@
                   </tbody>
                 </table>
               </div>
+              <div *ngIf="selectedHeader.length > 0">
+                <th [attr.colspan]="1 + missingColumns.length" class="text-center">
+                  {{ selectedHeader || 'Predictions Table' }}
+                </th>
+                <table class="table table-bordered text-center align-middle">
+                  <thead class="table-secondary">
+                    <tr>
+                      <th>Metric</th>
+                      <th>Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <ng-container *ngFor="let m of selectedHeader">
+                      <tr>
+                        <td></td>
+                        <td></td>
+                      </tr>
+                    </ng-container>
+                  </tbody>
+                </table>
+              </div>
+              
             </div>
           </div>
         </div>
       </div>
     </div>
+  </div>
