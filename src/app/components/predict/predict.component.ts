@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, Navigation } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import * as XLSX from 'xlsx';
 @Component({
@@ -16,7 +16,7 @@ export class PredictComponent {
 
   activeIndex: number = 0;
   activeIndex2: number = -1;
-  buttons = ['Prediction', 'Upload'];
+  buttons = ['Kmeans', 'MeanShift', 'HDBSCAN', 'Upload'];
   buttons2 = [
     { label: 'ExtraTree', handler: this.handleExtraTree.bind(this) },
     { label: 'SVM', handler: this.handleSVM.bind(this) },
@@ -43,6 +43,21 @@ export class PredictComponent {
   fileUploaded2 = false;
   datafilled: any;
 
+  metricsKMeans: { name: string; value: any }[] = [];
+  metricsMeanShift: { name: string; value: any }[] = [];
+  metricsHDBSCAN: { name: string; value: any }[] = [];
+  kmeans: any[] = [];
+  meanshift: any[] = [];
+  hdbscan: any[] = [];
+
+  kmeansFiltered: any[] = [];
+  meanshiftFiltered: any[] = [];
+  hdbscanFiltered: any[] = [];
+  models: any;
+  missingColumns: any;
+  nameModel: any;
+  datafilledFiltered: any;
+
   constructor(private router: Router) {
     const nav = this.router.getCurrentNavigation();
     const state = nav?.extras.state;
@@ -53,6 +68,7 @@ export class PredictComponent {
       if (source === 'ensemble') {
         // กรณีมาจากหน้า Ensemble
         this.datafilled = state['datafilled'] || [];
+        this.predictions = state['predictions'] || [];
         this.headers = state['headers'] || [];
         this.train = state['train'] || 0;
         this.test = state['test'] || 0;
@@ -61,6 +77,33 @@ export class PredictComponent {
         console.log('headers:', this.headers);
         console.log('Ensemble datafilled:', this.datafilled);
         console.log('Train:', this.train, 'Test:', this.test);
+
+        const navigation = this.router.getCurrentNavigation();
+
+        if (navigation?.extras.state) {
+          this.missingColumns = navigation.extras.state['missingColumns'];
+          this.kmeans = navigation.extras.state['kmeans'] || null;
+          this.meanshift = navigation.extras.state['meanshift'] || null;
+          this.hdbscan = navigation.extras.state['hdbscan'] || null;
+        }
+        this.metricsKMeans = state['metrics'].kmeans || [];
+        this.metricsMeanShift = state['metrics'].meanshift || [];
+        this.metricsHDBSCAN = state['metrics'].hdbscan || [];
+
+        // console.log("missingColumns:", this.missingColumns);
+        // console.log("KMeans:", this.kmeans);
+        // console.log("MeanShift:", this.meanshift);
+        // console.log("HDBSCAN:", this.hdbscan);
+        // console.log("metricsKMeans:", this.metricsKMeans);
+        // console.log("metricsMeanShift:", this.metricsMeanShift);
+        // console.log("metricsHDBSCAN:", this.metricsHDBSCAN);
+
+        this.nameModel = state['nameModel'];
+        const insertIndex = 3;
+        if (this.nameModel && !this.buttons.includes(this.nameModel)) {
+          this.buttons.splice(insertIndex, 0, this.nameModel);
+        }
+
       } else {
         // กรณีมาจากหน้าอื่น (เช่น หน้าเดิม)
         this.test_indices = state['test_indices'];
@@ -124,6 +167,31 @@ export class PredictComponent {
     if (this.headers && this.headers.length > 0) {
       this.addRow(); // เพิ่มแถวเริ่มต้นเมื่อ headers พร้อม
     }
+
+    //  kmeans 
+    const kmeans = this.kmeans as unknown as { columns: string[]; filled_data: any[][] };
+    const missingIndexes1 = this.missingColumns.map((col: string) => kmeans.columns.indexOf(col));
+    this.kmeansFiltered = kmeans.filled_data.map(row =>
+      missingIndexes1.map((idx: number) => row[idx])
+    );
+    // console.log("kmeansFiltered:", this.kmeansFiltered);
+
+    //  MeanShift
+    const meanshift = this.meanshift as unknown as { columns: string[]; filled_data: any[][] };
+    const missingIndexes2 = this.missingColumns.map((col: string) => meanshift.columns.indexOf(col));
+    this.meanshiftFiltered = meanshift.filled_data.map(row =>
+      missingIndexes2.map((idx: number) => row[idx])
+    );
+    // console.log("meanshiftFiltered:", this.meanshiftFiltered);
+
+    //  HDBSCAN
+    const hdbscan = this.hdbscan as unknown as { columns: string[]; filled_data: any[][] };
+    const missingIndexes3 = this.missingColumns.map((col: string) => hdbscan.columns.indexOf(col));
+    this.hdbscanFiltered = hdbscan.filled_data.map(row =>
+      missingIndexes3.map((idx: number) => row[idx])
+    );
+    console.log("hdbscanFiltered:", this.hdbscanFiltered);
+
   }
 
   addRow() {
