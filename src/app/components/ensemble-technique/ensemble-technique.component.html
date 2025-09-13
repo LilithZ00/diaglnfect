@@ -7,19 +7,25 @@
         <div style="display: flex; justify-content: flex-end; padding-right: 10px;">
           <div>
             <button class="tab-button" *ngFor="let btn of buttons2; let i = index" [ngStyle]="{
-          backgroundColor: activeIndex2 === i ? 'white' : 'transparent',
-          border: activeIndex2 === i ? 'none' : '1px solid gray',
-          padding: '10px',
-          fontSize: '18px'
-        }" (click)="onClick2(i, btn.handler)">
+              backgroundColor: activeIndex2 === i ? 'white' : 'transparent',
+              border: activeIndex2 === i ? 'none' : '1px solid gray',
+              padding: '10px',
+              fontSize: '18px'
+            }" (click)="onClick2(i, btn.handler)">
               {{ btn.label }}
             </button>
-            <button class="tab-button" (click)="goToPredict()">
+            <button class="tab-button" (click)="goToPredict()" [disabled]="activeIndex2 === -1" [ngStyle]="{
+              backgroundColor: activeIndex2 === -1 ? 'none' : 'none',
+              color: activeIndex2 === -1 ? '#aaa' : 'black',
+              border: '1px solid gray',
+              padding: '10px',
+              fontSize: '18px'
+            }">
               Prediction
             </button>
           </div>
         </div>
-
+        
         <div class="card1">
           <div class="d-flex gap-5">
             <!-- KMeans -->
@@ -281,7 +287,7 @@
                   </tbody>
                 </table>
               </div>
-              
+
             </div>
           </div>
         </div>

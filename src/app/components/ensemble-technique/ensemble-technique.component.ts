@@ -23,6 +23,8 @@ export class EnsembleTechniqueComponent {
     { label: 'AdaBoots', handler: this.handleAdaBoost.bind(this) },
 
   ];
+  nameModel: string = '';
+
   rows: any[] = [];
   trainTestSplit: any;
   data: any[] = [];
@@ -101,7 +103,7 @@ export class EnsembleTechniqueComponent {
 
       console.log('headers : ', this.headers);
       console.log('metricsSummary : ', this.metricsSummary);
-      // console.log('missingColumns : ', this.missingColumns);
+      console.log('missingColumns : ', this.missingColumns);
     }
   }
 
@@ -113,7 +115,19 @@ export class EnsembleTechniqueComponent {
         headers: this.headers,
         train: this.train,
         test: this.test,
-        resultColumn: this.resultColumn
+        resultColumn: this.resultColumn,
+
+        kmeans: this.kmeans,
+        meanshift: this.meanshift,
+        hdbscan: this.hdbscan,
+        missingColumns: this.missingColumns,
+        metrics: {
+          kmeans: this.metricsKMeans,
+          meanshift: this.metricsMeanShift,
+          hdbscan: this.metricsHDBSCAN,
+        },
+        nameModel: this.nameModel,
+        predictions: this.predictions
       },
     });
   }
@@ -277,6 +291,11 @@ export class EnsembleTechniqueComponent {
     this.activeIndex2 = index;
     this.isLoading2 = true;
     this.selectedHeader = this.buttons2[index].label;
+
+    // เก็บชื่อโมเดลล่าสุด
+    this.nameModel = this.buttons2[index].label;
+    // console.log('nameModel:', this.nameModel);
+
     handler(this.data as any[][]).then(() => {
       this.isLoading2 = false;
     });
