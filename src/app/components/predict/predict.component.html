@@ -29,24 +29,28 @@
         </div>
         <div class="card1">
           <!-- KMeans -->
-          <div style="padding: 10px; width: 410px;" *ngIf="activeIndex === 0 || (activeIndex === 1 && fileUploaded2)">
+          <div style="padding: 10px; width: auto;" *ngIf="activeIndex === 0 || (activeIndex === 1 && fileUploaded2)">
             <div *ngIf="activeIndex === 0">
               <div *ngIf="kmeansFiltered.length > 0" class="w-100 mb-4" style="min-width: 300px;  overflow: auto;"
                 class="scroll-table-container">
                 <div class="table-responsive">
                   <table class="table table-bordered table-striped text-center align-middle">
                     <thead class="table-secondary">
-                      <tr>
-                        <th [attr.colspan]="missingColumns.length + 1" class="text-center">
-                          KMeans
-                        </th>
+                      <tr *ngIf="!kmeansFiltered || kmeansFiltered.length === 0">
+                        <td [attr.colspan]="1 + (kmeansColumns?.length || 0)" class="text-center text-muted">
+                          No Data Available
+                        </td>
                       </tr>
                       <tr>
                         <th>Row</th>
-                        <th *ngFor="let col of missingColumns">{{ col }}</th>
+                        <th *ngFor="let col of kmeansColumns ?? []">{{ col }}</th>
                       </tr>
                     </thead>
                     <tbody>
+                      <tr *ngFor="let row of kmeansFiltered ?? []; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td *ngFor="let val of row">{{ val }}</td>
+                      </tr>
                       <tr *ngFor="let row of kmeansFiltered; let i = index">
                         <td>{{ i + 1 }}</td>
                         <td *ngFor="let val of row">{{ val }}</td>
@@ -77,24 +81,28 @@
           </div>
 
           <!-- MeanShift -->
-          <div style="padding: 10px; width: 410px;" *ngIf="activeIndex === 1 || (activeIndex === 1 && fileUploaded2)">
+          <div style="padding: 10px; width: auto;" *ngIf="activeIndex === 1 || (activeIndex === 1 && fileUploaded2)">
             <div *ngIf="activeIndex === 1">
               <div *ngIf="meanshiftFiltered.length > 0" class="w-100 mb-4" style="min-width: 300px;  overflow: auto;"
                 class="scroll-table-container">
                 <div class="table-responsive">
                   <table class="table table-bordered table-striped text-center align-middle">
                     <thead class="table-secondary">
-                      <tr>
-                        <th [attr.colspan]="missingColumns.length + 1" class="text-center">
-                          MeanShift
-                        </th>
+                      <tr *ngIf="!meanshiftFiltered || meanshiftFiltered.length === 0">
+                        <td [attr.colspan]="1 + (meanshiftColumns?.length || 0)" class="text-center text-muted">
+                          No Data Available
+                        </td>
                       </tr>
                       <tr>
                         <th>Row</th>
-                        <th *ngFor="let col of missingColumns">{{ col }}</th>
+                        <th *ngFor="let col of meanshiftColumns ?? []">{{ col }}</th>
                       </tr>
                     </thead>
                     <tbody>
+                      <tr *ngFor="let row of meanshiftFiltered ?? []; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td *ngFor="let val of row">{{ val }}</td>
+                      </tr>
                       <tr *ngFor="let row of meanshiftFiltered; let i = index">
                         <td>{{ i + 1 }}</td>
                         <td *ngFor="let val of row">{{ val }}</td>
@@ -125,24 +133,28 @@
           </div>
 
           <!-- HDBSCAN -->
-          <div style="padding: 10px; width: 410px;" *ngIf="activeIndex === 2 || (activeIndex === 1 && fileUploaded2)">
+          <div style="padding: 10px; width: auto;" *ngIf="activeIndex === 2 || (activeIndex === 1 && fileUploaded2)">
             <div *ngIf="activeIndex === 2">
               <div *ngIf="hdbscanFiltered.length > 0" class="w-100 mb-4" style="min-width: 300px;  overflow: auto;"
                 class="scroll-table-container">
                 <div class="table-responsive">
                   <table class="table table-bordered table-striped text-center align-middle">
                     <thead class="table-secondary">
-                      <tr>
-                        <th [attr.colspan]="missingColumns.length + 1" class="text-center">
-                          HDBSCAN
-                        </th>
+                      <tr *ngIf="!hdbscanFiltered || hdbscanFiltered.length === 0">
+                        <td [attr.colspan]="1 + (hdbscanColumns?.length || 0)" class="text-center text-muted">
+                          No Data Available
+                        </td>
                       </tr>
                       <tr>
                         <th>Row</th>
-                        <th *ngFor="let col of missingColumns">{{ col }}</th>
+                        <th *ngFor="let col of hdbscanColumns ?? []">{{ col }}</th>
                       </tr>
                     </thead>
                     <tbody>
+                      <tr *ngFor="let row of hdbscanFiltered ?? []; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td *ngFor="let val of row">{{ val }}</td>
+                      </tr>
                       <tr *ngFor="let row of hdbscanFiltered; let i = index">
                         <td>{{ i + 1 }}</td>
                         <td *ngFor="let val of row">{{ val }}</td>
@@ -173,7 +185,8 @@
           </div>
 
           <div style="padding: 10px; width: 410px;" *ngIf="activeIndex === 3">
-            <div *ngIf="predictions.length > 0" class="w-100 mb-4" style="min-width: 300px; overflow: auto; height: 300px;">
+            <div *ngIf="predictions.length > 0" class="w-100 mb-4"
+              style="min-width: 300px; overflow: auto; height: 300px;">
               <div class="table-responsive">
                 <table class="table table-bordered table-striped text-center align-middle">
                   <thead class="table-secondary">

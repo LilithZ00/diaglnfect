@@ -476,6 +476,15 @@ export class EnsembleTechniqueComponent {
     }
   }
 
+  allowedMetrics = ['silhouette_score', 'davies_bouldin_index', 'calinski_harabasz_index', 'adjusted_rand_index', 'mutual_info_score'];
+
+  getFilteredMetrics() {
+    if (!this.metrics) return [];
+    return Object.entries(this.metrics)
+      .filter(([key]) => this.allowedMetrics.includes(key))
+      .map(([key, value]) => ({ key, value }));
+  }
+
 }
 
 //เรียก pridict
