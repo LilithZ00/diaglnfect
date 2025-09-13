@@ -61,6 +61,10 @@ export class PredictComponent {
   selectedHeader: any;
   meanshiftColumns: string[] | undefined;
   hdbscanColumns: string[] | undefined;
+  datafilled_XGBoots: any;
+  datafilled_AdaBoots: any;
+  metrics_AdaBoots: any;
+  metrics_XGBoots: any;
 
   constructor(private router: Router) {
     const nav = this.router.getCurrentNavigation();
@@ -125,6 +129,18 @@ export class PredictComponent {
         if (this.nameModel && !this.buttons.includes(this.nameModel)) {
           this.buttons.splice(insertIndex, 0, this.nameModel);
         }
+
+        this.datafilled_XGBoots = state['datafilled_XGBoots'] || [];
+        
+        this.datafilled_AdaBoots = state['datafilled_AdaBoots'] || [];
+
+        this.metrics_XGBoots = state['metrics_XGBoots'] || [];
+        this.metrics_AdaBoots = state['metrics_AdaBoots'] || [];
+
+        console.log('datafilled_XGBoots:', this.datafilled_XGBoots);
+        console.log('metrics_XGBoots:', this.metrics_XGBoots);
+        console.log('datafilled_AdaBoots:', this.datafilled_AdaBoots);
+        console.log('metrics_AdaBoots:', this.metrics_AdaBoots);
 
       } else {
         // กรณีมาจากหน้าอื่น (เช่น หน้าเดิม)
