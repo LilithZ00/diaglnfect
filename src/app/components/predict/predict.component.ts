@@ -270,12 +270,15 @@ export class PredictComponent {
   // เมื่อกดปุ่ม secondary
   onClick2(index: number, handler: Function) {
     this.activeIndex2 = index;
-    if (!this.selectedModelData || this.selectedModelData.length === 0) {
+
+    if (!this.selectedModelData?.length) {
       console.warn('No data selected from main model');
       return;
     }
+
     handler(this.selectedModelData);
   }
+
 
   async handleExtraTree(data: any[][]): Promise<any> {
     try {
@@ -285,7 +288,6 @@ export class PredictComponent {
         body: JSON.stringify({
           columns: this.headers,
           data: this.data,
-
           train_indices: this.train_indices,
           test_indices: this.test_indices,
           resultColumn: this.resultColumn,
