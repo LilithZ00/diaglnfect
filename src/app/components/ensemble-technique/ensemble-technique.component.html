@@ -25,7 +25,7 @@
             </button>
           </div>
         </div>
-        
+
         <div class="card1">
           <div class="d-flex gap-5">
             <!-- KMeans -->
@@ -277,13 +277,11 @@
                       <th>Value</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    <ng-container *ngFor="let m of selectedHeader">
-                      <tr>
-                        <td>{{ metrics.name }}</td>
-                        <td>{{ metrics.value }}</td>
-                      </tr>
-                    </ng-container>
+                  <tbody *ngIf="metrics">
+                    <tr *ngFor="let m of metrics | keyvalue">
+                      <td>{{ m.key }}</td>
+                      <td>{{ m.value }}</td>
+                    </tr>
                   </tbody>
                 </table>
               </div>

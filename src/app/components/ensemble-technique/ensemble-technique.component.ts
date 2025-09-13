@@ -407,6 +407,10 @@ export class EnsembleTechniqueComponent {
       this.status = this.result.status;
       this.datafilled = result.data_filled;
 
+      this.metrics = result.metrics || {};
+
+      console.log('metrics :', this.metrics);
+
 
       return result;
 
@@ -462,7 +466,7 @@ export class EnsembleTechniqueComponent {
 
       this.metrics = result.metrics || {};
 
-      console.error('metrics :', this.metrics);
+      console.log('metrics :', this.metrics);
 
       return result;
 
