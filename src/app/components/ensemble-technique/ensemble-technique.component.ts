@@ -72,6 +72,8 @@ export class EnsembleTechniqueComponent {
   datafilled: any;
   metricsSummary: any;
   metrics: any;
+  datafilled_XGBoots: any;
+  datafilled_AdaBoots: any;
 
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
@@ -108,29 +110,42 @@ export class EnsembleTechniqueComponent {
   }
 
   goToPredict() {
-    this.router.navigate(['/predict'], {
-      state: {
-        source: 'ensemble',
-        datafilled: this.datafilled,
-        headers: this.headers,
-        train: this.train,
-        test: this.test,
-        resultColumn: this.resultColumn,
+  const state: any = {
+    source: 'ensemble',
+    datafilled: this.datafilled,
+    headers: this.headers,
+    train: this.train,
+    test: this.test,
+    resultColumn: this.resultColumn,
 
-        kmeans: this.kmeans,
-        meanshift: this.meanshift,
-        hdbscan: this.hdbscan,
-        missingColumns: this.missingColumns,
-        metrics: {
-          kmeans: this.metricsKMeans,
-          meanshift: this.metricsMeanShift,
-          hdbscan: this.metricsHDBSCAN,
-        },
-        nameModel: this.nameModel,
-        predictions: this.predictions
-      },
-    });
+    kmeans: this.kmeans,
+    meanshift: this.meanshift,
+    hdbscan: this.hdbscan,
+    missingColumns: this.missingColumns,
+    metrics: {
+      kmeans: this.metricsKMeans,
+      meanshift: this.metricsMeanShift,
+      hdbscan: this.metricsHDBSCAN,
+    },
+    nameModel: this.nameModel,
+    predictions: this.predictions,
+  };
+
+  // ✅ ส่งเฉพาะที่มีค่าแล้ว
+  if (this.datafilled_XGBoots) {
+    state.datafilled_XGBoots = this.datafilled_XGBoots;
+    state.metrics_XGBoots = this.metrics;
   }
+
+  if (this.datafilled_AdaBoots) {
+    state.datafilled_AdaBoots = this.datafilled_AdaBoots;
+    state.metrics_AdaBoots = this.metrics;
+  }
+
+  this.router.navigate(['/predict'], { state });
+}
+
+
 
   // ฟังก์ชันเมื่อติ้ก/ติ้กออก
   onToggleModel(event: MouseEvent, model: any) {
@@ -405,7 +420,7 @@ export class EnsembleTechniqueComponent {
       // แยก predictions + status
       this.predictions = this.result.predictions?.CRP || {};
       this.status = this.result.status;
-      this.datafilled = result.data_filled;
+      this.datafilled_XGBoots = result.data_filled;
 
       this.metrics = result.metrics || {};
 
@@ -456,13 +471,13 @@ export class EnsembleTechniqueComponent {
 
       console.log('AdaBoost response:', result);
 
-      // เก็บผลลัพธ์ใน this.result เหมือน XGBoost
+      // เก็บผลลัพธ์ใน this.result 
       this.result = result;
 
       // แยก predictions + status
       this.predictions = result.predictions?.CRP || [];
       this.status = result.status;
-      this.datafilled = result.data_filled;
+      this.datafilled_AdaBoots = result.data_filled;
 
       this.metrics = result.metrics || {};
 
