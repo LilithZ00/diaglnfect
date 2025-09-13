@@ -65,6 +65,8 @@ export class PredictComponent {
   datafilled_AdaBoots: any;
   metrics_AdaBoots: any;
   metrics_XGBoots: any;
+  dataModels!: { name: string; data: any; metrics: any; }[];
+  columns!: string[];
 
   constructor(private router: Router) {
     const nav = this.router.getCurrentNavigation();
@@ -131,7 +133,7 @@ export class PredictComponent {
         }
 
         this.datafilled_XGBoots = state['datafilled_XGBoots'] || [];
-        
+
         this.datafilled_AdaBoots = state['datafilled_AdaBoots'] || [];
 
         this.metrics_XGBoots = state['metrics_XGBoots'] || [];
@@ -141,6 +143,29 @@ export class PredictComponent {
         console.log('metrics_XGBoots:', this.metrics_XGBoots);
         console.log('datafilled_AdaBoots:', this.datafilled_AdaBoots);
         console.log('metrics_AdaBoots:', this.metrics_AdaBoots);
+
+        // สมมติแต่ละ row เป็น object {col1: val1, ...}
+        this.dataModels = [
+          {
+            name: 'XGBoots',
+            data: state['datafilled_XGBoots'] || [],
+            metrics: state['metrics_XGBoots']
+              ? Object.entries(state['metrics_XGBoots']).map(([key, value]) => ({ name: key, value }))
+              : []
+          },
+          {
+            name: 'AdaBoots',
+            data: state['datafilled_AdaBoots'] || [],
+            metrics: state['metrics_AdaBoots']
+              ? Object.entries(state['metrics_AdaBoots']).map(([key, value]) => ({ name: key, value }))
+              : []
+          }
+        ];
+
+        // กำหนด columns จากโมเดลแรกที่มีข้อมูล
+        const firstModelWithData = this.dataModels.find(m => m.data.length > 0);
+        this.columns = firstModelWithData ? Object.keys(firstModelWithData.data[0]) : [];
+
 
       } else {
         // กรณีมาจากหน้าอื่น (เช่น หน้าเดิม)
@@ -157,6 +182,10 @@ export class PredictComponent {
         console.log('data:', this.data);
       }
     }
+  }
+
+  get hasData(): boolean {
+    return this.dataModels?.some(m => m.data?.length > 0) ?? false;
   }
 
   parseReportToTable() {
@@ -217,16 +246,35 @@ export class PredictComponent {
     this.rows.push(newRow);
   }
 
-  onClick1(index: number): void {
+  selectedModelData: any[][] = [];
+
+  // เมื่อกดปุ่มหลัก
+  onClick1(index: number) {
     this.activeIndex = index;
+    switch (this.buttons[index]) {
+      case 'KMeans':
+        this.selectedModelData = this.kmeansFiltered || [];
+        break;
+      case 'MeanShift':
+        this.selectedModelData = this.meanshiftFiltered || [];
+        break;
+      case 'HDBSCAN':
+        this.selectedModelData = this.hdbscanFiltered || [];
+        break;
+      case 'Upload':
+        this.selectedModelData = []; // หรือ handle upload
+        break;
+    }
   }
 
-  onClick2(index: number, handler: (data: any[][]) => Promise<any>) {
+  // เมื่อกดปุ่ม secondary
+  onClick2(index: number, handler: Function) {
     this.activeIndex2 = index;
-    this.isLoading2 = true;
-    handler(this.data as any[][]).then(() => {
-      this.isLoading2 = false;
-    });
+    if (!this.selectedModelData || this.selectedModelData.length === 0) {
+      console.warn('No data selected from main model');
+      return;
+    }
+    handler(this.selectedModelData);
   }
 
   async handleExtraTree(data: any[][]): Promise<any> {
@@ -237,9 +285,11 @@ export class PredictComponent {
         body: JSON.stringify({
           columns: this.headers,
           data: this.data,
+
           train_indices: this.train_indices,
           test_indices: this.test_indices,
           resultColumn: this.resultColumn,
+
         }),
       });
 
@@ -406,4 +456,5 @@ export class PredictComponent {
   onDragLeave(event: DragEvent) {
     event.preventDefault();
   }
+
 }

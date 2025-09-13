@@ -184,48 +184,55 @@
             </div>
           </div>
 
-          <div style="padding: 10px; width: 410px;" *ngIf="activeIndex === 3">
-            <div *ngIf="predictions.length > 0" class="w-100 mb-4"
-              style="min-width: 300px; overflow: auto; height: 300px;">
-              <div class="table-responsive">
-                <table class="table table-bordered table-striped text-center align-middle">
+          <div style="padding: 10px; width: auto;" *ngIf="activeIndex === 3 || (activeIndex === 1 && fileUploaded2)">
+            <div *ngIf="activeIndex === 3">
+              <div *ngIf="hdbscanFiltered.length > 0" class="w-100 mb-4" style="min-width: 300px;  overflow: auto;"
+                class="scroll-table-container">
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped text-center align-middle">
+                    <thead class="table-secondary">
+                      <tr>
+                        <th>Row</th>
+                        <th *ngFor="let col of columns">{{ col }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <ng-container *ngFor="let model of dataModels">
+                        <tr *ngFor="let row of model.data; let i = index">
+                          <td>{{ i + 1 }}</td>
+                          <td *ngFor="let col of columns">
+                            {{ row[col] ?? '-' }}
+                          </td>
+                        </tr>
+                      </ng-container>
+                      <tr *ngIf="!hasData">
+                        <td [attr.colspan]="2 + columns.length" class="text-center text-muted">
+                          No Data Available
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            
+            <div *ngFor="let model of dataModels">
+              <div *ngIf="model.metrics && model.metrics.length > 0">
+                <table class="table table-bordered text-center align-middle" style="width: 370px;">
                   <thead class="table-secondary">
                     <tr>
-                      <th [attr.colspan]="2" class="text-center">
-                        Predictions
-                      </th>
-                    </tr>
-                    <tr>
-                      <th>Row</th>
-                      <th>Prediction</th>
+                      <th>Metric</th>
+                      <th>Value</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr *ngFor="let pred of predictions; let i = index">
-                      <td>{{ i + 1 }}</td>
-                      <td>{{ pred }}</td>
+                    <tr *ngFor="let m of model.metrics">
+                      <td>{{ m.name }}</td>
+                      <td>{{ m.value }}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-            </div>
-            <div *ngIf="metricsHDBSCAN.length > 0">
-              <table class="table table-bordered text-center align-middle" style="width: 370px;">
-                <thead class="table-secondary">
-                  <tr>
-                    <th>Metric</th>
-                    <th>Value</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <ng-container *ngFor="let m of metricsHDBSCAN">
-                    <tr *ngIf="m.value !== null">
-                      <td>{{ m.name }}</td>
-                      <td>{{ m.value }}</td>
-                    </tr>
-                  </ng-container>
-                </tbody>
-              </table>
             </div>
           </div>
 
