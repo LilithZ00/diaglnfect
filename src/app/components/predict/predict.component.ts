@@ -67,15 +67,14 @@ export class PredictComponent {
 
       if (source === 'ensemble') {
         // กรณีมาจากหน้า Ensemble
-        this.datafilled = state['datafilled'] || [];
-        this.predictions = state['predictions'] || [];
+        this.data = state['datafilled'] || [];
         this.headers = state['headers'] || [];
         this.train = state['train'] || 0;
         this.test = state['test'] || 0;
         this.resultColumn = state['resultColumn'] || '';
         console.log('resultColumn:', this.resultColumn);
         console.log('headers:', this.headers);
-        console.log('Ensemble datafilled:', this.datafilled);
+        console.log('Ensemble datafilled:', this.data);
         console.log('Train:', this.train, 'Test:', this.test);
 
         const navigation = this.router.getCurrentNavigation();
@@ -115,6 +114,8 @@ export class PredictComponent {
 
         this.train = this.trainTestSplit;
         this.test = Math.round((1 - this.trainTestSplit) * 100) / 100;
+
+        console.log('data:', this.data);
       }
     }
   }
@@ -221,7 +222,7 @@ export class PredictComponent {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           columns: this.headers,
-          data: data,
+          data: this.data,
           train_indices: this.train_indices,
           test_indices: this.test_indices,
           resultColumn: this.resultColumn,

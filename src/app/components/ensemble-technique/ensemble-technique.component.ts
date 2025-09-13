@@ -71,6 +71,7 @@ export class EnsembleTechniqueComponent {
   status: string = '';
   datafilled: any;
   metricsSummary: any;
+  metrics: any;
 
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
@@ -458,6 +459,10 @@ export class EnsembleTechniqueComponent {
       this.predictions = result.predictions?.CRP || [];
       this.status = result.status;
       this.datafilled = result.data_filled;
+
+      this.metrics = result.metrics || {};
+
+      console.error('metrics :', this.metrics);
 
       return result;
 
