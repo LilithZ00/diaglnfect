@@ -221,7 +221,7 @@
             </div>
 
             <!-- Empty Table -->
-            <div style="display: block; padding-left: 400px;">
+            <div style="display: block; ">
               <div style="min-width: 300px; max-height: 400px; overflow: auto;">
                 <div class="table-responsive">
                   <table class="table table-bordered table-striped text-center align-middle">
@@ -277,15 +277,14 @@
                       <th>Value</th>
                     </tr>
                   </thead>
-                  <tbody *ngIf="metrics">
-                    <tr *ngFor="let m of metrics | keyvalue">
+                  <tbody>
+                    <tr *ngFor="let m of getFilteredMetrics()">
                       <td>{{ m.key }}</td>
                       <td>{{ m.value }}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-
             </div>
           </div>
         </div>
