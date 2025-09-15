@@ -38,7 +38,7 @@
                     <thead class="table-secondary">
                       <tr *ngIf="!kmeansFiltered || kmeansFiltered.length === 0">
                         <td [attr.colspan]="1 + (kmeansColumns?.length || 0)" class="text-center text-muted">
-                          No Data Available
+                          No Data Availabl
                         </td>
                       </tr>
                       <tr>
@@ -76,6 +76,11 @@
                     </ng-container>
                   </tbody>
                 </table>
+                <div class="mb-3"> Test - Train
+                  <button class="btn btn-outline-dark me-2" (click)="setSplit(0.8)">80:20</button>
+                  <button class="btn btn-outline-dark me-2" (click)="setSplit(0.7)">70:30</button>
+                  <button class="btn btn-outline-dark" (click)="setSplit(0.6)">60:40</button>
+                </div>
               </div>
             </div>
           </div>
@@ -109,6 +114,11 @@
                       </tr>
                     </tbody>
                   </table>
+                  <div class="mb-3"> Test - Train
+                    <button class="btn btn-outline-dark me-2" (click)="setSplit(0.8)">80:20</button>
+                    <button class="btn btn-outline-dark me-2" (click)="setSplit(0.7)">70:30</button>
+                    <button class="btn btn-outline-dark" (click)="setSplit(0.6)">60:40</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -129,6 +139,11 @@
                   </ng-container>
                 </tbody>
               </table>
+              <div class="mb-3"> Test - Train
+                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.8)">80:20</button>
+                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.7)">70:30</button>
+                <button class="btn btn-outline-dark" (click)="setSplit(0.6)">60:40</button>
+              </div>
             </div>
           </div>
 
@@ -161,6 +176,11 @@
                       </tr>
                     </tbody>
                   </table>
+                  <div class="mb-3"> Test - Train
+                    <button class="btn btn-outline-dark me-2" (click)="setSplit(0.8)">80:20</button>
+                    <button class="btn btn-outline-dark me-2" (click)="setSplit(0.7)">70:30</button>
+                    <button class="btn btn-outline-dark" (click)="setSplit(0.6)">60:40</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -181,12 +201,18 @@
                   </ng-container>
                 </tbody>
               </table>
+              <div class="mb-3"> Test - Train
+                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.8)">80:20</button>
+                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.7)">70:30</button>
+                <button class="btn btn-outline-dark" (click)="setSplit(0.6)">60:40</button>
+              </div>
             </div>
           </div>
 
+          <!-- XGBoots -->
           <div style="padding: 10px; width: auto;" *ngIf="activeIndex === 3 || (activeIndex === 1 && fileUploaded2)">
             <div *ngIf="activeIndex === 3">
-              <div *ngIf="hdbscanFiltered.length > 0" class="w-100 mb-4" style="min-width: 300px;  overflow: auto;"
+              <div *ngIf="datafilled_XGBoots?.length > 0" class="w-100 mb-4" style="min-width: 300px; overflow: auto;"
                 class="scroll-table-container">
                 <div class="table-responsive">
                   <table class="table table-bordered table-striped text-center align-middle">
@@ -197,60 +223,90 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <ng-container *ngFor="let model of dataModels">
-                        <tr *ngFor="let row of model.data; let i = index">
-                          <td>{{ i + 1 }}</td>
-                          <td *ngFor="let col of columns">
-                            {{ row[col] ?? '-' }}
-                          </td>
-                        </tr>
-                      </ng-container>
-                      <tr *ngIf="!hasData">
-                        <td [attr.colspan]="2 + columns.length" class="text-center text-muted">
-                          No Data Available
-                        </td>
+                      <tr *ngFor="let row of datafilled_XGBoots; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td *ngFor="let col of columns">{{ row[col] }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="metrics_XGBoots?.length > 0">
+              <table class="table table-bordered text-center align-middle" style="width: 370px;">
+                <thead class="table-secondary">
+                  <tr>
+                    <th>Metric</th>
+                    <th>Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ng-container *ngFor="let m of metrics_XGBoots">
+                    <tr *ngIf="m.value !== null">
+                      <td>{{ m.name }}</td>
+                      <td>{{ m.value }}</td>
+                    </tr>
+                  </ng-container>
+                </tbody>
+              </table>
+              <div class="mb-3"> Test - Train
+                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.8)">80:20</button>
+                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.7)">70:30</button>
+                <button class="btn btn-outline-dark" (click)="setSplit(0.6)">60:40</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- AdaBoots -->
+          <div style="padding: 10px; width: auto;" *ngIf="activeIndex === 4 || (activeIndex === 1 && fileUploaded2)">
+            <div *ngIf="activeIndex === 4">
+              <div *ngIf="datafilled_AdaBoots?.length > 0" class="w-100 mb-4" style="min-width: 300px; overflow: auto;"
+                class="scroll-table-container">
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped text-center align-middle">
+                    <thead class="table-secondary">
+                      <tr>
+                        <th>Row</th>
+                        <th *ngFor="let col of columns">{{ col }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let row of datafilled_AdaBoots; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td *ngFor="let col of columns">{{ row[col] }}</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
               </div>
             </div>
-            
-            <div *ngFor="let model of dataModels">
-              <div *ngIf="model.metrics && model.metrics.length > 0">
-                <table class="table table-bordered text-center align-middle" style="width: 370px;">
-                  <thead class="table-secondary">
-                    <tr>
-                      <th>Metric</th>
-                      <th>Value</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr *ngFor="let m of model.metrics">
+            <div *ngIf="metrics_AdaBoots?.length > 0">
+              <table class="table table-bordered text-center align-middle" style="width: 370px;">
+                <thead class="table-secondary">
+                  <tr>
+                    <th>Metric</th>
+                    <th>Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ng-container *ngFor="let m of metrics_AdaBoots">
+                    <tr *ngIf="m.value !== null">
                       <td>{{ m.name }}</td>
                       <td>{{ m.value }}</td>
                     </tr>
-                  </tbody>
-                </table>
+                  </ng-container>
+                </tbody>
+              </table>
+              <div class="mb-3"> Test - Train
+                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.8)">80:20</button>
+                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.7)">70:30</button>
+                <button class="btn btn-outline-dark" (click)="setSplit(0.6)">60:40</button>
               </div>
             </div>
           </div>
 
-
-          <div *ngIf="activeIndex === 5 && !fileUploaded2">
-            <div class="file-drop" id="drop-area" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
-              (drop)="onDrop($event)">
-              <div class="file-content">
-                <img src="assets/image/upload.png" alt="Upload Icon"
-                  style="width: 50px; margin-top: 100px; opacity: 0.3" draggable="false" /><br />
-                <label for="fileElem" class="upload-btn">เพิ่มไฟล์</label>
-                <p style="font-size: 20px; font-weight: bold; color: #80808097">
-                  วางไฟล์ที่นี่(.csv/.xls/.xlsx)
-                </p>
-                <input type="file" id="fileElem" (change)="fileSelect($event)" accept=".csv,.xls,.xlsx" hidden />
-              </div>
-            </div>
-          </div>
         </div>
       </div>
       <div class="card2" *ngIf="result?.report">
