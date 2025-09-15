@@ -149,8 +149,7 @@ export class PredictComponent {
           {
             name: 'XGBoots',
             data: state['datafilled_XGBoots'] || [],
-            metrics: state['metrics_XGBoots']
-              ? Object.entries(state['metrics_XGBoots']).map(([key, value]) => ({ name: key, value }))
+            metrics: state['metrics_XGBoots'] ? Object.entries(state['metrics_XGBoots']).map(([key, value]) => ({ name: key, value }))
               : []
           },
           {
