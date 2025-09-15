@@ -149,8 +149,7 @@ export class PredictComponent {
           {
             name: 'XGBoots',
             data: state['datafilled_XGBoots'] || [],
-            metrics: state['metrics_XGBoots']
-              ? Object.entries(state['metrics_XGBoots']).map(([key, value]) => ({ name: key, value }))
+            metrics: state['metrics_XGBoots'] ? Object.entries(state['metrics_XGBoots']).map(([key, value]) => ({ name: key, value }))
               : []
           },
           {
@@ -275,26 +274,31 @@ export class PredictComponent {
 // เมื่อกดปุ่ม secondary
 onClick2(index: number, handler: Function) {
   this.activeIndex2 = index;
-  if (!this.selectedModelData || this.selectedModelData.length === 0) {
+
+  if (!this.selectedModelData?.length) {
     console.warn('No data selected from main model');
     return;
   }
+
   handler(this.selectedModelData);
 }
 
-async handleExtraTree(data: any[][]): Promise<any> {
-  try {
-    const response = await fetch('http://localhost:8000/ExtraTree', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        columns: this.headers,
-        data: data,
-        train: this.train,
-        test: this.test,
-        resultColumn: this.resultColumn,
-      }),
-    });
+
+  async handleExtraTree(data: any[][]): Promise<any> {
+    try {
+      const response = await fetch('http://localhost:8000/ExtraTree', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          columns: this.headers,
+          data: this.data,
+
+          train_indices: this.train_indices,
+          test_indices: this.test_indices,
+          resultColumn: this.resultColumn,
+
+        }),
+      });
 
     this.result = await response.json();
     this.tableRows = [];
