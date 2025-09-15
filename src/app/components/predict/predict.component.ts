@@ -248,117 +248,133 @@ export class PredictComponent {
 
   selectedModelData: any[][] = [];
 
-  // เมื่อกดปุ่มหลัก
   onClick1(index: number) {
-    this.activeIndex = index;
-    switch (this.buttons[index]) {
-      case 'KMeans':
-        this.selectedModelData = this.kmeansFiltered || [];
-        break;
-      case 'MeanShift':
-        this.selectedModelData = this.meanshiftFiltered || [];
-        break;
-      case 'HDBSCAN':
-        this.selectedModelData = this.hdbscanFiltered || [];
-        break;
-      case 'Upload':
-        this.selectedModelData = []; // หรือ handle upload
-        break;
-    }
+  this.activeIndex = index;
+
+  switch (this.buttons[index]) {
+    case 'KMeans':
+      this.selectedModelData = this.kmeansFiltered || [];
+      break;
+    case 'MeanShift':
+      this.selectedModelData = this.meanshiftFiltered || [];
+      break;
+    case 'HDBSCAN':
+      this.selectedModelData = this.hdbscanFiltered || [];
+      break;
+    case 'Upload':
+      this.selectedModelData = []; // หรือ handle upload
+      break;
   }
 
-  // เมื่อกดปุ่ม secondary
-  onClick2(index: number, handler: Function) {
-    this.activeIndex2 = index;
-    if (!this.selectedModelData || this.selectedModelData.length === 0) {
-      console.warn('No data selected from main model');
-      return;
-    }
-    handler(this.selectedModelData);
+  // ✅ ถ้ามีการเลือกแล้ว -> ส่งไป XGBoost
+  if (this.selectedModelData && this.selectedModelData.length > 0) {
+    this.handleXGBoost(this.selectedModelData);
   }
+}
 
-  async handleExtraTree(data: any[][]): Promise<any> {
-    try {
-      const response = await fetch('http://localhost:8000/ExtraTree', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: this.data,
-
-          train_indices: this.train_indices,
-          test_indices: this.test_indices,
-          resultColumn: this.resultColumn,
-
-        }),
-      });
-
-      this.result = await response.json();
-      this.tableRows = [];
-      this.hasParsedReport = false;
-      this.parseReportToTable();
-
-      if (this.result.status === 'success') {
-        console.log(this.result.report);
-      } else {
-        console.error('API error:', this.result);
-      }
-
-      return this.result;
-    } catch (error) {
-      console.error('Error during model usage:', error);
-    }
+// เมื่อกดปุ่ม secondary
+onClick2(index: number, handler: Function) {
+  this.activeIndex2 = index;
+  if (!this.selectedModelData || this.selectedModelData.length === 0) {
+    console.warn('No data selected from main model');
+    return;
   }
+  handler(this.selectedModelData);
+}
 
-  async handleSVM(data: any[][]): Promise<any> {
-    try {
-      const response = await fetch('http://localhost:8000/SVM', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: data,
-          train_indices: this.train_indices,
-          test_indices: this.test_indices,
-          resultColumn: this.resultColumn,
-        }),
-      });
-      this.result = await response.json();
+async handleExtraTree(data: any[][]): Promise<any> {
+  try {
+    const response = await fetch('http://localhost:8000/ExtraTree', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        columns: this.headers,
+        data: data,
+        train: this.train,
+        test: this.test,
+        resultColumn: this.resultColumn,
+      }),
+    });
 
-      this.tableRows = [];
-      this.hasParsedReport = false;
-      this.parseReportToTable();
+    this.result = await response.json();
+    this.tableRows = [];
+    this.hasParsedReport = false;
+    this.parseReportToTable();
 
-      if (this.result.status === 'success') {
-        // แสดงใน console
-        console.log(this.result.report);
-      } else {
-        console.error('API error:', this.result);
-      }
-
-      return this.result;
-    } catch (error) {
-      console.error('Error during imputation:', error);
+    if (this.result.status === 'success') {
+      console.log('ExtraTree report:', this.result.report);
+    } else {
+      console.error('API error (ExtraTree):', this.result);
     }
-  }
 
-  async handleXGBoost(data: any[][]): Promise<any> {
-    try {
-      const response = await fetch('http://localhost:8000/XGBoots', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: data,
-          train: this.train,
-          test: this.test,
-          resultColumn: this.resultColumn,
-        }),
-      });
-    } catch (error) {
-      console.error('Error during imputation:', error);
-    }
+    return this.result;
+  } catch (error) {
+    console.error('Error during ExtraTree:', error);
   }
+}
+
+async handleSVM(data: any[][]): Promise<any> {
+  try {
+    const response = await fetch('http://localhost:8000/SVM', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        columns: this.headers,
+        data: data,
+        train_indices: this.train_indices,
+        test_indices: this.test_indices,
+        resultColumn: this.resultColumn,
+      }),
+    });
+
+    this.result = await response.json();
+    this.tableRows = [];
+    this.hasParsedReport = false;
+    this.parseReportToTable();
+
+    if (this.result.status === 'success') {
+      console.log('SVM report:', this.result.report);
+    } else {
+      console.error('API error (SVM):', this.result);
+    }
+
+    return this.result;
+  } catch (error) {
+    console.error('Error during SVM:', error);
+  }
+}
+
+async handleXGBoost(data: any[][]): Promise<any> {
+  try {
+    const response = await fetch('http://localhost:8000/XGBoots', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        columns: this.headers,
+        data: data,
+        train: this.train,
+        test: this.test,
+        resultColumn: this.resultColumn,
+      }),
+    });
+
+    this.result = await response.json();
+    this.tableRows = [];
+    this.hasParsedReport = false;
+    this.parseReportToTable();
+
+    if (this.result.status === 'success') {
+      console.log('XGBoost report:', this.result.report);
+    } else {
+      console.error('API error (XGBoost):', this.result);
+    }
+
+    return this.result;
+  } catch (error) {
+    console.error('Error during XGBoost:', error);
+  }
+}
+
 
   async handleAdaBoost(data: any[][]): Promise<any> {
     try {
