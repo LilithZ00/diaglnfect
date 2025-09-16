@@ -273,31 +273,14 @@ export class PredictComponent {
   }
 
   setSplit(trainRatio: number) {
-    const total = this.kmeansFiltered.length || this.meanshiftFiltered.length || this.hdbscanFiltered.length;
+  // เก็บค่า ratio ที่เลือก
+  this.train_indices = trainRatio;
+  this.test_indices = 1 - trainRatio;
 
-    if (total === 0) {
-      console.warn("⚠ ไม่มีข้อมูลสำหรับ split");
-      return;
-    }
-
-    const indices = Array.from({ length: total }, (_, i) => i);
-
-    // สุ่มลำดับ index ก่อนตัดแบ่ง
-    for (let i = indices.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [indices[i], indices[j]] = [indices[j], indices[i]];
-    }
-
-    const trainSize = Math.floor(total * trainRatio);
-
-    this.train_indices = indices.slice(0, trainSize);
-    this.test_indices = indices.slice(trainSize);
-
-    console.log(`Split ${Math.round(trainRatio * 100)}:${100 - Math.round(trainRatio * 100)}`);
-    console.log("train_indices:", this.train_indices);
-    console.log("test_indices:", this.test_indices);
-  }
-
+  console.log(`Split: ${Math.round(trainRatio * 100)}:${100 - Math.round(trainRatio * 100)}`);
+  console.log("train_indices:", this.train_indices);
+  console.log("test_indices:", this.test_indices);
+}
 
 
   async handleExtraTree(data: any[][]): Promise<any> {
