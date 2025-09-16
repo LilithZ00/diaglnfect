@@ -14,7 +14,7 @@ export class PredictComponent {
   resultColumn: string[] = [];
   headers: string[] = [];
 
-  activeIndex: number = 0;
+  activeIndex: number = -1;
   activeIndex2: number = -1;
   buttons = ['Kmeans', 'MeanShift', 'HDBSCAN', 'XGBoots', 'AdaBoots'];
   buttons2 = [
@@ -238,7 +238,7 @@ export class PredictComponent {
 
   setSelectedModelData(index: number) {
     switch (this.buttons[index]) {
-      case 'KMeans':
+      case 'Kmeans':
         this.selectedModelData = this.kmeansFiltered || [];
         break;
       case 'MeanShift':
@@ -253,8 +253,6 @@ export class PredictComponent {
       case 'AdaBoots':
         this.selectedModelData = this.datafilled_AdaBoots || [];
         break;
-      default:
-        this.selectedModelData = [this.kmeansFiltered];
     }
 
     console.log('Model:', this.buttons[index]);
@@ -340,16 +338,20 @@ export class PredictComponent {
 
   async handleSVM(data: any[][]): Promise<any> {
     try {
+      const body = {
+        columns: this.headers,
+        data: data,
+        train_indices: this.train_indices,
+        test_indices: this.test_indices,
+        resultColumn: this.resultColumn,
+      };
+
+      console.log("📤 SVM request body:", body);
+
       const response = await fetch('http://localhost:8000/SVM', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: data,
-          train_indices: this.train_indices,
-          test_indices: this.test_indices,
-          resultColumn: this.resultColumn,
-        }),
+        body: JSON.stringify(body),
       });
 
       this.result = await response.json();
@@ -365,58 +367,36 @@ export class PredictComponent {
 
       return this.result;
     } catch (error) {
-      console.error('Error during SVM:', error);
+      console.error('🔥 Error during SVM:', error);
     }
-  }
+    // try {
+    //   const response = await fetch('http://localhost:8000/SVM', {
+    //     method: 'POST',
+    //     headers: { 'Content-Type': 'application/json' },
+    //     body: JSON.stringify({
+    //       columns: this.headers,
+    //       data: data,
+    //       train_indices: this.train_indices,
+    //       test_indices: this.test_indices,
+    //       resultColumn: this.resultColumn,
+    //     }),
+    //   });
 
-  async handleXGBoost(data: any[][]): Promise<any> {
-    try {
-      const response = await fetch('http://localhost:8000/XGBoots', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: data,
-          train: this.train,
-          test: this.test,
-          resultColumn: this.resultColumn,
-        }),
-      });
+    //   this.result = await response.json();
+    //   this.tableRows = [];
+    //   this.hasParsedReport = false;
+    //   this.parseReportToTable();
 
-      this.result = await response.json();
-      this.tableRows = [];
-      this.hasParsedReport = false;
-      this.parseReportToTable();
+    //   if (this.result.status === 'success') {
+    //     console.log('SVM report:', this.result.report);
+    //   } else {
+    //     console.error('API error (SVM):', this.result);
+    //   }
 
-      if (this.result.status === 'success') {
-        console.log('XGBoost report:', this.result.report);
-      } else {
-        console.error('API error (XGBoost):', this.result);
-      }
-
-      return this.result;
-    } catch (error) {
-      console.error('Error during XGBoost:', error);
-    }
-  }
-
-
-  async handleAdaBoost(data: any[][]): Promise<any> {
-    try {
-      const response = await fetch('http://localhost:8000/AdaBoots', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: data,
-          train: this.train,
-          test: this.test,
-          resultColumn: this.resultColumn,
-        }),
-      });
-    } catch (error) {
-      console.error('Error during imputation:', error);
-    }
+    //   return this.result;
+    // } catch (error) {
+    //   console.error('Error during SVM:', error);
+    // }
   }
 
   fileUploaded = false;
