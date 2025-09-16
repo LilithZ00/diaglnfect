@@ -255,8 +255,8 @@ export class PredictComponent {
         break;
     }
 
-    console.log('Model:', this.buttons[index]);
-    console.log('Data:', this.selectedModelData);
+    // console.log('Model:', this.buttons[index]);
+    // console.log('Data:', this.selectedModelData);
   }
 
   // เมื่อกดปุ่ม secondary
@@ -275,7 +275,7 @@ export class PredictComponent {
   setSplit(trainRatio: number) {
   // เก็บค่า ratio ที่เลือก
   this.train_indices = trainRatio;
-  this.test_indices = 1 - trainRatio;
+  this.test_indices = Number((1 - trainRatio).toFixed(2));;
 
   console.log(`Split: ${Math.round(trainRatio * 100)}:${100 - Math.round(trainRatio * 100)}`);
   console.log("train_indices:", this.train_indices);
@@ -288,8 +288,8 @@ export class PredictComponent {
       const body = {
         columns: this.headers,
         data: data,
-        train_indices: this.train_indices,
-        test_indices: this.test_indices,
+        train: this.train_indices,
+        test: this.test_indices,
         resultColumn: this.resultColumn,
       };
 
@@ -320,67 +320,40 @@ export class PredictComponent {
 
 
   async handleSVM(data: any[][]): Promise<any> {
-    try {
-      const body = {
-        columns: this.headers,
-        data: data,
-        train_indices: this.train_indices,
-        test_indices: this.test_indices,
-        resultColumn: this.resultColumn,
-      };
+  try {
+    const body = {
+      columns: this.headers,
+      data: data,
+      train: this.train_indices,
+      test: this.test_indices,
+      resultColumn: this.resultColumn,
+    };
 
-      console.log("📤 SVM request body:", body);
+    // console.log("📤 SVM request body:", body);
 
-      const response = await fetch('http://localhost:8000/SVM', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
+    const response = await fetch('http://localhost:8000/SVM', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
 
-      this.result = await response.json();
-      this.tableRows = [];
-      this.hasParsedReport = false;
-      this.parseReportToTable();
+    this.result = await response.json();
+    this.tableRows = [];
+    this.hasParsedReport = false;
+    this.parseReportToTable();
 
-      if (this.result.status === 'success') {
-        console.log('SVM report:', this.result.report);
-      } else {
-        console.error('API error (SVM):', this.result);
-      }
-
-      return this.result;
-    } catch (error) {
-      console.error('🔥 Error during SVM:', error);
+    if (this.result.status === 'success') {
+      console.log('SVM report:', this.result.report);
+    } else {
+      console.error('API error (SVM):', this.result);
     }
-    // try {
-    //   const response = await fetch('http://localhost:8000/SVM', {
-    //     method: 'POST',
-    //     headers: { 'Content-Type': 'application/json' },
-    //     body: JSON.stringify({
-    //       columns: this.headers,
-    //       data: data,
-    //       train_indices: this.train_indices,
-    //       test_indices: this.test_indices,
-    //       resultColumn: this.resultColumn,
-    //     }),
-    //   });
 
-    //   this.result = await response.json();
-    //   this.tableRows = [];
-    //   this.hasParsedReport = false;
-    //   this.parseReportToTable();
-
-    //   if (this.result.status === 'success') {
-    //     console.log('SVM report:', this.result.report);
-    //   } else {
-    //     console.error('API error (SVM):', this.result);
-    //   }
-
-    //   return this.result;
-    // } catch (error) {
-    //   console.error('Error during SVM:', error);
-    // }
+    return this.result;
+  } catch (error) {
+    console.error('🔥 Error during SVM:', error);
   }
+}
+
 
   fileUploaded = false;
   fileData: any[] = [];
