@@ -17,12 +17,13 @@
             </button>
           </div>
           <div>
-            <button class="tab-button" *ngFor="let btn of buttons2; let i = index" [ngStyle]="{
-                backgroundColor: activeIndex2 === i ? 'white' : 'transparent',
-                border: activeIndex2 === i ? 'none' : '1px solid gray',
-                padding: '10px',
-                fontSize: '18px'
-              }" (click)="onClick2(i, btn.handler)">
+            <button class="tab-button" *ngFor="let btn of buttons2; let i = index" [disabled]="!hasSelectedSplit"
+              [ngStyle]="{
+            backgroundColor: activeIndex2 === i ? 'white' : 'transparent',
+            border: activeIndex2 === i ? 'none' : '1px solid gray',
+            padding: '10px',
+            fontSize: '18px'
+          }" (click)="onClick2(i, btn.handler)">
               {{ btn.label }}
             </button>
           </div>
@@ -59,7 +60,7 @@
                   </table>
                 </div>
               </div>
-              <div *ngIf="metricsKMeans.length > 0">
+              <div *ngIf="metricsKMeans.length > 0" style="display: flex; align-content: center;">
                 <table class="table table-bordered text-center align-middle" style="width: 370px;">
                   <thead class="table-secondary">
                     <tr>
@@ -76,10 +77,16 @@
                     </ng-container>
                   </tbody>
                 </table>
-                <div class="mb-3"> Test - Train
-                  <button class="btn btn-outline-dark me-2" (click)="setSplit(0.8)">80:20</button>
-                  <button class="btn btn-outline-dark me-2" (click)="setSplit(0.7)">70:30</button>
-                  <button class="btn btn-outline-dark" (click)="setSplit(0.6)">60:40</button>
+                <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
+                  <div>Train - Test</div>
+                  <button class="btn btn-lg fs-4 me-2"
+                    [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
+                    (click)="setSplit(0.8)">80:20</button>
+                  <button class="btn btn-lg fs-4 me-2"
+                    [ngClass]="selectedSplit === 0.7 ? 'btn-dark' : 'btn-outline-dark'"
+                    (click)="setSplit(0.7)">70:30</button>
+                  <button class="btn btn-lg fs-4" [ngClass]="selectedSplit === 0.6 ? 'btn-dark' : 'btn-outline-dark'"
+                    (click)="setSplit(0.6)">60:40</button>
                 </div>
               </div>
             </div>
@@ -114,15 +121,10 @@
                       </tr>
                     </tbody>
                   </table>
-                  <div class="mb-3"> Test - Train
-                    <button class="btn btn-outline-dark me-2" (click)="setSplit(0.8)">80:20</button>
-                    <button class="btn btn-outline-dark me-2" (click)="setSplit(0.7)">70:30</button>
-                    <button class="btn btn-outline-dark" (click)="setSplit(0.6)">60:40</button>
-                  </div>
                 </div>
               </div>
             </div>
-            <div *ngIf="metricsMeanShift.length > 0">
+            <div *ngIf="metricsMeanShift.length > 0" style="display: flex; align-content: center;">
               <table class="table table-bordered text-center align-middle" style="width: 370px;">
                 <thead class="table-secondary">
                   <tr>
@@ -139,10 +141,14 @@
                   </ng-container>
                 </tbody>
               </table>
-              <div class="mb-3"> Test - Train
-                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.8)">80:20</button>
-                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.7)">70:30</button>
-                <button class="btn btn-outline-dark" (click)="setSplit(0.6)">60:40</button>
+              <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
+                <div>Train - Test</div>
+                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.8)">80:20</button>
+                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.7 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.7)">70:30</button>
+                <button class="btn btn-lg fs-4" [ngClass]="selectedSplit === 0.6 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.6)">60:40</button>
               </div>
             </div>
           </div>
@@ -176,15 +182,10 @@
                       </tr>
                     </tbody>
                   </table>
-                  <div class="mb-3"> Test - Train
-                    <button class="btn btn-outline-dark me-2" (click)="setSplit(0.8)">80:20</button>
-                    <button class="btn btn-outline-dark me-2" (click)="setSplit(0.7)">70:30</button>
-                    <button class="btn btn-outline-dark" (click)="setSplit(0.6)">60:40</button>
-                  </div>
                 </div>
               </div>
             </div>
-            <div *ngIf="metricsHDBSCAN.length > 0">
+            <div *ngIf="metricsHDBSCAN.length > 0" style="display: flex; align-content: center;">
               <table class="table table-bordered text-center align-middle" style="width: 370px;">
                 <thead class="table-secondary">
                   <tr>
@@ -201,10 +202,14 @@
                   </ng-container>
                 </tbody>
               </table>
-              <div class="mb-3"> Test - Train
-                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.8)">80:20</button>
-                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.7)">70:30</button>
-                <button class="btn btn-outline-dark" (click)="setSplit(0.6)">60:40</button>
+              <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
+                <div>Train - Test</div>
+                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.8)">80:20</button>
+                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.7 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.7)">70:30</button>
+                <button class="btn btn-lg fs-4" [ngClass]="selectedSplit === 0.6 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.6)">60:40</button>
               </div>
             </div>
           </div>
@@ -229,12 +234,11 @@
                       </tr>
                     </tbody>
                   </table>
-
                 </div>
               </div>
             </div>
 
-            <div *ngIf="metrics_XGBoots?.length > 0">
+            <div *ngIf="metrics_XGBoots?.length > 0" style="display: flex; align-content: center;">
               <table class="table table-bordered text-center align-middle" style="width: 370px;">
                 <thead class="table-secondary">
                   <tr>
@@ -251,10 +255,14 @@
                   </ng-container>
                 </tbody>
               </table>
-              <div class="mb-3"> Test - Train
-                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.8)">80:20</button>
-                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.7)">70:30</button>
-                <button class="btn btn-outline-dark" (click)="setSplit(0.6)">60:40</button>
+              <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
+                <div>Train - Test</div>
+                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.8)">80:20</button>
+                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.7 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.7)">70:30</button>
+                <button class="btn btn-lg fs-4" [ngClass]="selectedSplit === 0.6 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.6)">60:40</button>
               </div>
             </div>
           </div>
@@ -282,7 +290,7 @@
                 </div>
               </div>
             </div>
-            <div *ngIf="metrics_AdaBoots?.length > 0">
+            <div *ngIf="metrics_AdaBoots?.length > 0" style="display: flex; align-content: center;">
               <table class="table table-bordered text-center align-middle" style="width: 370px;">
                 <thead class="table-secondary">
                   <tr>
@@ -299,40 +307,47 @@
                   </ng-container>
                 </tbody>
               </table>
-              <div class="mb-3"> Test - Train
-                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.8)">80:20</button>
-                <button class="btn btn-outline-dark me-2" (click)="setSplit(0.7)">70:30</button>
-                <button class="btn btn-outline-dark" (click)="setSplit(0.6)">60:40</button>
+              <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
+                <div>Train - Test</div>
+                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.8)">80:20</button>
+                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.7 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.7)">70:30</button>
+                <button class="btn btn-lg fs-4" [ngClass]="selectedSplit === 0.6 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.6)">60:40</button>
               </div>
             </div>
           </div>
+        </div>
+      </div>
+      <div class="card2" *ngIf="showCard2">
+  <div class="card p-3">
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped table-hover text-center align-middle">
+        <thead class="table-secondary">
+          <tr>
+            <th scope="col">Label</th> 
+            <th scope="col">Precision</th> 
+            <th scope="col">Recall</th>
+            <th scope="col">F1-score</th>
+            <th scope="col">Support</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of tableRows">
+            <td>{{ row.label }}</td>  <!-- ใช้ label จาก row -->
+            <td>{{ row.precision }}</td>
+            <td>{{ row.recall }}</td>
+            <td>{{ row.f1 }}</td>
+            <td>{{ row.support }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
 
-        </div>
-      </div>
-      <div class="card2" *ngIf="result?.report">
-        <div style="padding: 20px;">
-          <table class="report-table" *ngIf="tableRows.length > 0">
-            <thead>
-              <tr>
-                <th></th>
-                <th>Precision</th>
-                <th>Recall</th>
-                <th>F1-score</th>
-                <th>Support</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let row of tableRows">
-                <td>{{ row.label }}</td>
-                <td>{{ row.precision }}</td>
-                <td>{{ row.recall }}</td>
-                <td>{{ row.f1 }}</td>
-                <td>{{ row.support }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+
     </div>
   </div>
 </div>

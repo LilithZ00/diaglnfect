@@ -65,6 +65,9 @@ export class PredictComponent {
   metrics_XGBoots: any;
   dataModels!: { name: string; data: any; metrics: any; }[];
   columns!: string[];
+  selectedSplit: number | null = null;
+  hasSelectedSplit: boolean = false;
+  showCard2: boolean | undefined;
 
   constructor(private router: Router) {
     const nav = this.router.getCurrentNavigation();
@@ -234,6 +237,12 @@ export class PredictComponent {
   onClick1(index: number) {
     this.activeIndex = index;
     this.setSelectedModelData(index);
+
+    // กลับเหมือนเดิม
+    this.activeIndex2 = -1;
+    this.hasSelectedSplit = false;
+    this.selectedSplit = null;
+    this.showCard2 = false;
   }
 
   setSelectedModelData(index: number) {
@@ -254,13 +263,19 @@ export class PredictComponent {
         this.selectedModelData = this.datafilled_AdaBoots || [];
         break;
     }
-
+     this.showCard2 = false;
     // console.log('Model:', this.buttons[index]);
     // console.log('Data:', this.selectedModelData);
   }
 
   // เมื่อกดปุ่ม secondary
   onClick2(index: number, handler: Function) {
+
+    if (!this.hasSelectedSplit) {
+      alert("⚠ กรุณาเลือก Train/Test Split ก่อน");
+      return;
+    }
+
     this.activeIndex2 = index;
 
     if (!this.selectedModelData?.length) {
@@ -268,19 +283,24 @@ export class PredictComponent {
       return;
     }
 
+    this.showCard2 = true;
     // ส่ง data ล่าสุดไป handler
     handler(this.selectedModelData);
   }
 
   setSplit(trainRatio: number) {
-  // เก็บค่า ratio ที่เลือก
-  this.train_indices = trainRatio;
-  this.test_indices = Number((1 - trainRatio).toFixed(2));;
 
-  console.log(`Split: ${Math.round(trainRatio * 100)}:${100 - Math.round(trainRatio * 100)}`);
-  console.log("train_indices:", this.train_indices);
-  console.log("test_indices:", this.test_indices);
-}
+    this.selectedSplit = trainRatio;
+    // เก็บค่า ratio ที่เลือก
+    this.train_indices = trainRatio;
+    this.test_indices = Number((1 - trainRatio).toFixed(2));;
+
+    this.hasSelectedSplit = true;
+
+    console.log(`Split: ${Math.round(trainRatio * 100)}:${100 - Math.round(trainRatio * 100)}`);
+    console.log("train_indices:", this.train_indices);
+    console.log("test_indices:", this.test_indices);
+  }
 
 
   async handleExtraTree(data: any[][]): Promise<any> {
@@ -320,39 +340,39 @@ export class PredictComponent {
 
 
   async handleSVM(data: any[][]): Promise<any> {
-  try {
-    const body = {
-      columns: this.headers,
-      data: data,
-      train: this.train_indices,
-      test: this.test_indices,
-      resultColumn: this.resultColumn,
-    };
+    try {
+      const body = {
+        columns: this.headers,
+        data: data,
+        train: this.train_indices,
+        test: this.test_indices,
+        resultColumn: this.resultColumn,
+      };
 
-    // console.log("📤 SVM request body:", body);
+      // console.log("📤 SVM request body:", body);
 
-    const response = await fetch('http://localhost:8000/SVM', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+      const response = await fetch('http://localhost:8000/SVM', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
 
-    this.result = await response.json();
-    this.tableRows = [];
-    this.hasParsedReport = false;
-    this.parseReportToTable();
+      this.result = await response.json();
+      this.tableRows = [];
+      this.hasParsedReport = false;
+      this.parseReportToTable();
 
-    if (this.result.status === 'success') {
-      console.log('SVM report:', this.result.report);
-    } else {
-      console.error('API error (SVM):', this.result);
+      if (this.result.status === 'success') {
+        console.log('SVM report:', this.result.report);
+      } else {
+        console.error('API error (SVM):', this.result);
+      }
+
+      return this.result;
+    } catch (error) {
+      console.error('🔥 Error during SVM:', error);
     }
-
-    return this.result;
-  } catch (error) {
-    console.error('🔥 Error during SVM:', error);
   }
-}
 
 
   fileUploaded = false;
