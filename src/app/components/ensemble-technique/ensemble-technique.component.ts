@@ -359,9 +359,8 @@ if (this.datafilled_AdaBoots) {
   // XGBoots
   getXGBootsSummary(): { key: string, count: number }[] {
     const counts: { [key: string]: number } = {};
-
-    if (this.predictions && this.predictions.length > 0) {
-      this.predictions.forEach(pred => {
+    if (this.xgbPredictions) {
+      this.xgbPredictions.forEach(pred => {
         const key = String(pred); // แปลงเป็น string เผื่อเป็นตัวเลข
         counts[key] = (counts[key] || 0) + 1;
       });
