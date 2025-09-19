@@ -6,13 +6,14 @@
         <div style="display: flex; justify-content: space-between">
           <div>
             <button class="tab-button" *ngFor="let btn of buttons; let i = index" [ngStyle]="{
-                backgroundColor: activeIndex === i ? 'white' : 'transparent',
-                border: activeIndex === i ? 'none' : '1px solid gray',
-                padding: '10px',
-                fontSize: '18px',
-                width: '150px',
-                height: '49px'
-              }" (click)="onClick1(i)">
+    backgroundColor: activeIndex === i ? 'white' : 'transparent',
+    border: activeIndex === i ? 'none' : '1px solid gray',
+    padding: '10px',
+    fontSize: '18px',
+    width: '150px',
+    height: '49px',
+    marginLeft: i === 3 ? '350px' : '0px',
+  }" (click)="onClick1(i)">
               {{ btn }}
             </button>
           </div>
@@ -29,6 +30,15 @@
           </div>
         </div>
         <div class="card1">
+          <ng-container *ngIf="activeIndex === 3 || activeIndex === 4">
+            <div *ngFor="let model of selectedModel" style="margin-bottom: 10px;">
+              <label>
+                <input type="checkbox" [(ngModel)]="checkedModels[model]" (change)="onCheckboxChange(model)">
+                {{ model }}
+              </label>
+            </div>
+
+          </ng-container>
           <!-- KMeans -->
           <div style="padding: 10px; width: auto;" *ngIf="activeIndex === 0 || (activeIndex === 1 && fileUploaded2)">
             <div *ngIf="activeIndex === 0">
@@ -49,10 +59,6 @@
                     </thead>
                     <tbody>
                       <tr *ngFor="let row of kmeansFiltered ?? []; let i = index">
-                        <td>{{ i + 1 }}</td>
-                        <td *ngFor="let val of row">{{ val }}</td>
-                      </tr>
-                      <tr *ngFor="let row of kmeansFiltered; let i = index">
                         <td>{{ i + 1 }}</td>
                         <td *ngFor="let val of row">{{ val }}</td>
                       </tr>
@@ -80,13 +86,13 @@
                 <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
                   <div>Train - Test</div>
                   <button class="btn btn-lg fs-4 me-2"
+                    [ngClass]="selectedSplit === 0.9 ? 'btn-dark' : 'btn-outline-dark'"
+                    (click)="setSplit(0.9)">90:10</button>
+                  <button class="btn btn-lg fs-4 me-2"
                     [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
                     (click)="setSplit(0.8)">80:20</button>
-                  <button class="btn btn-lg fs-4 me-2"
-                    [ngClass]="selectedSplit === 0.7 ? 'btn-dark' : 'btn-outline-dark'"
+                  <button class="btn btn-lg fs-4" [ngClass]="selectedSplit === 0.7 ? 'btn-dark' : 'btn-outline-dark'"
                     (click)="setSplit(0.7)">70:30</button>
-                  <button class="btn btn-lg fs-4" [ngClass]="selectedSplit === 0.6 ? 'btn-dark' : 'btn-outline-dark'"
-                    (click)="setSplit(0.6)">60:40</button>
                 </div>
               </div>
             </div>
@@ -115,10 +121,6 @@
                         <td>{{ i + 1 }}</td>
                         <td *ngFor="let val of row">{{ val }}</td>
                       </tr>
-                      <tr *ngFor="let row of meanshiftFiltered; let i = index">
-                        <td>{{ i + 1 }}</td>
-                        <td *ngFor="let val of row">{{ val }}</td>
-                      </tr>
                     </tbody>
                   </table>
                 </div>
@@ -143,12 +145,12 @@
               </table>
               <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
                 <div>Train - Test</div>
+                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.9 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.9)">90:10</button>
                 <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
                   (click)="setSplit(0.8)">80:20</button>
-                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.7 ? 'btn-dark' : 'btn-outline-dark'"
+                <button class="btn btn-lg fs-4" [ngClass]="selectedSplit === 0.7 ? 'btn-dark' : 'btn-outline-dark'"
                   (click)="setSplit(0.7)">70:30</button>
-                <button class="btn btn-lg fs-4" [ngClass]="selectedSplit === 0.6 ? 'btn-dark' : 'btn-outline-dark'"
-                  (click)="setSplit(0.6)">60:40</button>
               </div>
             </div>
           </div>
@@ -176,10 +178,6 @@
                         <td>{{ i + 1 }}</td>
                         <td *ngFor="let val of row">{{ val }}</td>
                       </tr>
-                      <tr *ngFor="let row of hdbscanFiltered; let i = index">
-                        <td>{{ i + 1 }}</td>
-                        <td *ngFor="let val of row">{{ val }}</td>
-                      </tr>
                     </tbody>
                   </table>
                 </div>
@@ -204,12 +202,12 @@
               </table>
               <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
                 <div>Train - Test</div>
+                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.9 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.9)">90:10</button>
                 <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
                   (click)="setSplit(0.8)">80:20</button>
-                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.7 ? 'btn-dark' : 'btn-outline-dark'"
+                <button class="btn btn-lg fs-4" [ngClass]="selectedSplit === 0.7 ? 'btn-dark' : 'btn-outline-dark'"
                   (click)="setSplit(0.7)">70:30</button>
-                <button class="btn btn-lg fs-4" [ngClass]="selectedSplit === 0.6 ? 'btn-dark' : 'btn-outline-dark'"
-                  (click)="setSplit(0.6)">60:40</button>
               </div>
             </div>
           </div>
@@ -257,12 +255,12 @@
               </table>
               <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
                 <div>Train - Test</div>
+                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.9 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.9)">90:10</button>
                 <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
                   (click)="setSplit(0.8)">80:20</button>
-                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.7 ? 'btn-dark' : 'btn-outline-dark'"
+                <button class="btn btn-lg fs-4" [ngClass]="selectedSplit === 0.7 ? 'btn-dark' : 'btn-outline-dark'"
                   (click)="setSplit(0.7)">70:30</button>
-                <button class="btn btn-lg fs-4" [ngClass]="selectedSplit === 0.6 ? 'btn-dark' : 'btn-outline-dark'"
-                  (click)="setSplit(0.6)">60:40</button>
               </div>
             </div>
           </div>
@@ -309,45 +307,46 @@
               </table>
               <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
                 <div>Train - Test</div>
+                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.9 ? 'btn-dark' : 'btn-outline-dark'"
+                  (click)="setSplit(0.9)">90:10</button>
                 <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
                   (click)="setSplit(0.8)">80:20</button>
-                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.7 ? 'btn-dark' : 'btn-outline-dark'"
+                <button class="btn btn-lg fs-4" [ngClass]="selectedSplit === 0.7 ? 'btn-dark' : 'btn-outline-dark'"
                   (click)="setSplit(0.7)">70:30</button>
-                <button class="btn btn-lg fs-4" [ngClass]="selectedSplit === 0.6 ? 'btn-dark' : 'btn-outline-dark'"
-                  (click)="setSplit(0.6)">60:40</button>
               </div>
             </div>
           </div>
         </div>
       </div>
       <div class="card2" *ngIf="showCard2">
-  <div class="card p-3">
-    <div class="table-responsive">
-      <table class="table table-bordered table-striped table-hover text-center align-middle">
-        <thead class="table-secondary">
-          <tr>
-            <th scope="col">Label</th> 
-            <th scope="col">Precision</th> 
-            <th scope="col">Recall</th>
-            <th scope="col">F1-score</th>
-            <th scope="col">Support</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of tableRows">
-            <td>{{ row.label }}</td>  <!-- ใช้ label จาก row -->
-            <td>{{ row.precision }}</td>
-            <td>{{ row.recall }}</td>
-            <td>{{ row.f1 }}</td>
-            <td>{{ row.support }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
-
+        <div class="card p-3">
+          <div class="table-responsive">
+            <table class="table table-bordered table-striped table-hover text-center align-middle">
+              <thead class="table-secondary">
+                <tr>
+                  <th scope="col">Label</th>
+                  <th scope="col">Precision</th>
+                  <th scope="col">Recall</th>
+                  <th scope="col">F1-score</th>
+                  <th scope="col">Support</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of tableRows">
+                  <td>{{ row.label }}</td> <!-- ใช้ label จาก row -->
+                  <td>{{ row.precision }}</td>
+                  <td>{{ row.recall }}</td>
+                  <td>{{ row.f1 }}</td>
+                  <td>{{ row.support }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <button class="btn btn-dark mb-1" (click)="downloadCurrentTable()">
+            Download data
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </div>

@@ -21,6 +21,8 @@ export class PredictComponent {
     { label: 'ExtraTree', handler: (data: any[][]) => this.handleExtraTree(data) },
     { label: 'SVM', handler: (data: any[][]) => this.handleSVM(data) },
   ];
+  selectedModel = ['Kmeans', 'MeanShift', 'HDBSCAN'];
+  checkedModels: { [key: string]: boolean } = {};
   rows: any[] = [];
   trainTestSplit: any;
   data: any[] = [];
@@ -68,6 +70,8 @@ export class PredictComponent {
   selectedSplit: number | null = null;
   hasSelectedSplit: boolean = false;
   showCard2: boolean | undefined;
+
+  isLoading: boolean = false;
 
   constructor(private router: Router) {
     const nav = this.router.getCurrentNavigation();
@@ -230,11 +234,39 @@ export class PredictComponent {
 
   ngOnInit() {
     this.setSelectedModelData(this.activeIndex);
+    // เริ่มต้นให้ติ๊กทุกโมเดล
+    this.selectedModel.forEach(m => this.checkedModels[m] = true);
+
+    // log ข้อมูลของโมเดลที่ถูกเลือกตั้งแต่แรก
+    this.logSelectedModels();
+  }
+
+  logSelectedModels() {
+    this.selectedModel.forEach(model => {
+      if (this.checkedModels[model]) {
+        switch(model) {
+          case 'Kmeans':
+            //console.log('Kmeans data:', this.kmeansFiltered);
+            break;
+          case 'MeanShift':
+            //console.log('MeanShift data:', this.meanshiftFiltered);
+            break;
+          case 'HDBSCAN':
+            //console.log('HDBSCAN data:', this.hdbscanFiltered);
+            break;
+        }
+      }
+    });
+  }
+
+  onCheckboxChange(model: string) {
+    this.logSelectedModels(); // log ทุกครั้งที่เปลี่ยน checkbox
   }
 
   selectedModelData: any[][] = [];
 
   onClick1(index: number) {
+     this.isLoading = true;
     this.activeIndex = index;
     this.setSelectedModelData(index);
 
@@ -243,6 +275,10 @@ export class PredictComponent {
     this.hasSelectedSplit = false;
     this.selectedSplit = null;
     this.showCard2 = false;
+
+    setTimeout(() => {
+    this.isLoading = false; // โหลดเสร็จ
+  }, 500);
   }
 
   setSelectedModelData(index: number) {
@@ -263,7 +299,7 @@ export class PredictComponent {
         this.selectedModelData = this.datafilled_AdaBoots || [];
         break;
     }
-     this.showCard2 = false;
+    this.showCard2 = false;
     // console.log('Model:', this.buttons[index]);
     // console.log('Data:', this.selectedModelData);
   }
@@ -284,6 +320,7 @@ export class PredictComponent {
     }
 
     this.showCard2 = true;
+
     // ส่ง data ล่าสุดไป handler
     handler(this.selectedModelData);
   }
@@ -453,5 +490,67 @@ export class PredictComponent {
   onDragLeave(event: DragEvent) {
     event.preventDefault();
   }
+
+  downloadCurrentTable() {
+  let dataToExport: any[] = [];
+  let columns: string[] = [];
+  let fileName = 'data.xlsx';
+
+  switch (this.activeIndex) {
+    case 0: // KMeans
+      dataToExport = this.kmeansFiltered.map(row => {
+        return this.kmeansColumns!.reduce((acc, col, i) => {
+          acc[col] = row[i];
+          return acc;
+        }, {} as any);
+      });
+      columns = this.kmeansColumns!;
+      fileName = 'KMeans.xlsx';
+      break;
+    case 1: // MeanShift
+      dataToExport = this.meanshiftFiltered.map(row => {
+        return this.meanshiftColumns!.reduce((acc, col, i) => {
+          acc[col] = row[i];
+          return acc;
+        }, {} as any);
+      });
+      columns = this.meanshiftColumns!;
+      fileName = 'MeanShift.xlsx';
+      break;
+    case 2: // HDBSCAN
+      dataToExport = this.hdbscanFiltered.map(row => {
+        return this.hdbscanColumns!.reduce((acc, col, i) => {
+          acc[col] = row[i];
+          return acc;
+        }, {} as any);
+      });
+      columns = this.hdbscanColumns!;
+      fileName = 'HDBSCAN.xlsx';
+      break;
+    case 3: // XGBoots
+      dataToExport = this.datafilled_XGBoots;
+      columns = this.columns;
+      fileName = 'XGBoots.xlsx';
+      break;
+    case 4: // AdaBoots
+      dataToExport = this.datafilled_AdaBoots;
+      columns = this.columns;
+      fileName = 'AdaBoots.xlsx';
+      break;
+    default:
+      console.warn('No table selected to export');
+      return;
+  }
+
+  // สร้าง worksheet
+  const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(dataToExport);
+
+  // สร้าง workbook และเพิ่ม worksheet
+  const wb: XLSX.WorkBook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+
+  // ดาวน์โหลดไฟล์
+  XLSX.writeFile(wb, fileName);
+}
 
 }
