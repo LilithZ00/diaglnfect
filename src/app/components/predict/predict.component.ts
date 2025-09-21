@@ -276,9 +276,6 @@ export class PredictComponent {
     this.selectedSplit = null;
     this.showCard2 = false;
 
-    setTimeout(() => {
-    this.isLoading = false; // โหลดเสร็จ
-  }, 500);
   }
 
   setSelectedModelData(index: number) {
@@ -375,8 +372,7 @@ export class PredictComponent {
     }
   }
 
-
-  async handleSVM(data: any[][]): Promise<any> {
+    async handleSVM(data: any[][]): Promise<any> {
     try {
       const body = {
         columns: this.headers,
@@ -386,7 +382,7 @@ export class PredictComponent {
         resultColumn: this.resultColumn,
       };
 
-      // console.log("📤 SVM request body:", body);
+      console.log("📤 SVM request body:", body);
 
       const response = await fetch('http://localhost:8000/SVM', {
         method: 'POST',
@@ -410,7 +406,6 @@ export class PredictComponent {
       console.error('🔥 Error during SVM:', error);
     }
   }
-
 
   fileUploaded = false;
   fileData: any[] = [];
