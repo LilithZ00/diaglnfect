@@ -54,13 +54,14 @@ export class PredictComponent {
         // กรณีมาจากหน้า Ensemble
         this.datafilled = state['datafilled'] || [];
         this.headers = state['headers'] || [];
-        this.train = state['train'] || 0;
-        this.test = state['test'] || 0;
-        this.resultColumn = state['resultColumn'] || '';
-        console.log('resultColumn:', this.resultColumn);
-        console.log('headers:', this.headers);
-        console.log('Ensemble datafilled:', this.datafilled);
-        console.log('Train:', this.train, 'Test:', this.test);
+        this.train = state['train'];
+        this.test = state['test'];
+        this.resultColumn = state['resultColumn'];
+        
+        // console.log('headers:', this.headers);
+        // console.log('Ensemble datafilled:', this.datafilled);
+        // console.log('Train:', this.train, 'Test:', this.test);
+        // console.log('resultColumn:', this.resultColumn);
       } else {
         // กรณีมาจากหน้าอื่น (เช่น หน้าเดิม)
         this.test_indices = state['test_indices'];
@@ -153,9 +154,9 @@ export class PredictComponent {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           columns: this.headers,
-          data: data,
-          train_indices: this.train_indices,
-          test_indices: this.test_indices,
+          data: this.datafilled,
+          test: this.test,
+          train: this.train,
           resultColumn: this.resultColumn,
         }),
       });
