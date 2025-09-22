@@ -73,6 +73,8 @@ export class PredictComponent {
   showCard2: boolean | undefined;
 
   isLoading: boolean = false;
+  metrics: any;
+  status: any;
 
   constructor(private router: Router) {
     const nav = this.router.getCurrentNavigation();
@@ -243,22 +245,28 @@ export class PredictComponent {
   }
 
   logSelectedModels() {
-    this.selectedModel.forEach(model => {
-      if (this.checkedModels[model]) {
+    const selectedData = this.selectedModel
+      .filter(model => this.checkedModels[model])
+      .map(model => {
+        let data: any[] = [];
         switch (model) {
           case 'Kmeans':
-            //console.log('Kmeans data:', this.kmeansFiltered);
+            data = this.kmeansFiltered;
             break;
           case 'MeanShift':
-            //console.log('MeanShift data:', this.meanshiftFiltered);
+            data = this.meanshiftFiltered;
             break;
           case 'HDBSCAN':
-            //console.log('HDBSCAN data:', this.hdbscanFiltered);
+            data = this.hdbscanFiltered;
             break;
         }
-      }
-    });
+        return { name: model, data };
+      });
+
+    console.log('Selected Models Data:', selectedData);
+    return selectedData;
   }
+
 
   onCheckboxChange(model: string) {
     this.logSelectedModels(); // log ทุกครั้งที่เปลี่ยน checkbox
@@ -514,4 +522,147 @@ export class PredictComponent {
     XLSX.writeFile(wb, fileName);
   }
 
+  async handleXGBoost() {
+    try {
+      // เลือกเฉพาะโมเดลที่ติ๊ก
+      const selectedData = this.selectedModel
+        .filter(model => this.checkedModels[model])
+        .map(model => {
+          let data: any[] = [];
+          switch (model) {
+            case 'Kmeans':
+              data = this.kmeansFiltered;
+              break;
+            case 'MeanShift':
+              data = this.meanshiftFiltered;
+              break;
+            case 'HDBSCAN':
+              data = this.hdbscanFiltered;
+              break;
+          }
+          return { name: model, data };
+        });
+
+      console.log('Selected Models Data:', selectedData);
+
+      // เตรียม body เริ่มต้น
+      const body: any = {
+        missingColumns: this.missingColumns,
+        train: this.train,
+        test: this.test,
+        resultColumn: this.resultColumn,
+      };
+
+      // ใส่เฉพาะโมเดลที่เลือก
+      selectedData.forEach(m => {
+        switch (m.name) {
+          case 'HDBSCAN':
+            body.hdbscan = { columns: this.hdbscanColumns || [], data: this.hdbscanFiltered || [] };
+            break;
+          case 'Kmeans':
+            body.kmeans = { columns: this.kmeansColumns || [], data: this.kmeansFiltered || [] };
+            break;
+          case 'MeanShift':
+            body.meanshift = { columns: this.meanshiftColumns || [], data: this.meanshiftFiltered || [] };
+            break;
+        }
+      });
+
+      // ส่งไป backend
+      const response = await fetch('http://localhost:8000/XGBoots', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      const result = await response.json();
+      console.log('XGBoost response:', result);
+
+      this.result = result;
+      this.predictions = result.predictions?.CRP || [];
+      this.status = result.status;
+      this.datafilled_XGBoots = result.data_filled;
+      this.metrics_XGBoots = result.metrics
+        ? Object.entries(result.metrics).map(([name, value]) => ({ name, value }))
+        : [];
+
+      return result;
+
+    } catch (error) {
+      console.error('Error during XGBoost ensemble:', error);
+      throw error;
+    }
+  }
+
+  async handleAdaBoost() {
+    try {
+      // เลือกเฉพาะโมเดลที่ติ๊ก
+      const selectedData = this.selectedModel
+        .filter(model => this.checkedModels[model])
+        .map(model => {
+          let data: any[] = [];
+          switch (model) {
+            case 'Kmeans':
+              data = this.kmeansFiltered;
+              break;
+            case 'MeanShift':
+              data = this.meanshiftFiltered;
+              break;
+            case 'HDBSCAN':
+              data = this.hdbscanFiltered;
+              break;
+          }
+          return { name: model, data };
+        });
+
+      console.log('Selected Models Data:', selectedData);
+
+      // เตรียม body เริ่มต้น
+      const body: any = {
+        missingColumns: this.missingColumns,
+        train: this.train,
+        test: this.test,
+        resultColumn: this.resultColumn,
+      };
+
+      // ใส่เฉพาะโมเดลที่เลือก
+      selectedData.forEach(m => {
+        switch (m.name) {
+          case 'HDBSCAN':
+            body.hdbscan = { columns: this.hdbscanColumns || [], data: this.hdbscanFiltered || [] };
+            break;
+          case 'Kmeans':
+            body.kmeans = { columns: this.kmeansColumns || [], data: this.kmeansFiltered || [] };
+            break;
+          case 'MeanShift':
+            body.meanshift = { columns: this.meanshiftColumns || [], data: this.meanshiftFiltered || [] };
+            break;
+        }
+      });
+
+      // ส่งไป backend
+      const response = await fetch('http://localhost:8000/AdaBoots', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      const result = await response.json();
+      console.log('XGBoost response:', result);
+
+      this.result = result;
+      this.predictions = result.predictions?.CRP || [];
+      this.status = result.status;
+      this.datafilled_AdaBoots = result.data_filled;
+      this.metrics_AdaBoots = result.metrics
+        ? Object.entries(result.metrics).map(([name, value]) => ({ name, value }))
+        : [];
+
+      return result;
+
+    } catch (error) {
+      console.error('Error during AdaBoost ensemble:', error);
+      throw error;
+    }
+  }
 }
