@@ -18,9 +18,10 @@ export class PredictComponent {
   activeIndex2: number = -1;
   buttons = ['Kmeans', 'MeanShift', 'HDBSCAN', 'XGBoots', 'AdaBoots'];
   buttons2 = [
-    { label: 'ExtraTree', handler: (data: any[][]) => this.handleExtraTree(data) },
-    { label: 'SVM', handler: (data: any[][]) => this.handleSVM(data) },
+    { label: 'ExtraTree', handler: (data: any[][]) => this.handleModel('ExtraTree', data) },
+    { label: 'SVM', handler: (data: any[][]) => this.handleModel('SVM', data) },
   ];
+
   selectedModel = ['Kmeans', 'MeanShift', 'HDBSCAN'];
   checkedModels: { [key: string]: boolean } = {};
   rows: any[] = [];
@@ -244,7 +245,7 @@ export class PredictComponent {
   logSelectedModels() {
     this.selectedModel.forEach(model => {
       if (this.checkedModels[model]) {
-        switch(model) {
+        switch (model) {
           case 'Kmeans':
             //console.log('Kmeans data:', this.kmeansFiltered);
             break;
@@ -266,7 +267,7 @@ export class PredictComponent {
   selectedModelData: any[][] = [];
 
   onClick1(index: number) {
-     this.isLoading = true;
+    this.isLoading = true;
     this.activeIndex = index;
     this.setSelectedModelData(index);
 
@@ -336,8 +337,7 @@ export class PredictComponent {
     console.log("test_indices:", this.test_indices);
   }
 
-
-  async handleExtraTree(data: any[][]): Promise<any> {
+  async handleModel(model: 'ExtraTree' | 'SVM', data: any[][]): Promise<any> {
     try {
       const body = {
         columns: this.headers,
@@ -347,9 +347,9 @@ export class PredictComponent {
         resultColumn: this.resultColumn,
       };
 
-      console.log("📤 ExtraTree request body:", body);
+      console.log(`${model} request body:`, body);
 
-      const response = await fetch('http://localhost:8000/ExtraTree', {
+      const response = await fetch(`http://localhost:8000/${model}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
@@ -361,49 +361,15 @@ export class PredictComponent {
       this.parseReportToTable();
 
       if (this.result.status === 'success') {
-        console.log('ExtraTree report:', this.result.report);
+        console.log(`${model} report:`, this.result.report);
       } else {
-        console.error('API error (ExtraTree):', this.result);
+        console.error(`API error (${model}):`, this.result);
       }
 
       return this.result;
     } catch (error) {
-      console.error('🔥 Error during ExtraTree:', error);
-    }
-  }
-
-    async handleSVM(data: any[][]): Promise<any> {
-    try {
-      const body = {
-        columns: this.headers,
-        data: data,
-        train: this.train_indices,
-        test: this.test_indices,
-        resultColumn: this.resultColumn,
-      };
-
-      console.log("📤 SVM request body:", body);
-
-      const response = await fetch('http://localhost:8000/SVM', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-
-      this.result = await response.json();
-      this.tableRows = [];
-      this.hasParsedReport = false;
-      this.parseReportToTable();
-
-      if (this.result.status === 'success') {
-        console.log('SVM report:', this.result.report);
-      } else {
-        console.error('API error (SVM):', this.result);
-      }
-
-      return this.result;
-    } catch (error) {
-      console.error('🔥 Error during SVM:', error);
+      console.error(`Error during ${model}:`, error);
+      throw error;
     }
   }
 
@@ -487,65 +453,65 @@ export class PredictComponent {
   }
 
   downloadCurrentTable() {
-  let dataToExport: any[] = [];
-  let columns: string[] = [];
-  let fileName = 'data.xlsx';
+    let dataToExport: any[] = [];
+    let columns: string[] = [];
+    let fileName = 'data.xlsx';
 
-  switch (this.activeIndex) {
-    case 0: // KMeans
-      dataToExport = this.kmeansFiltered.map(row => {
-        return this.kmeansColumns!.reduce((acc, col, i) => {
-          acc[col] = row[i];
-          return acc;
-        }, {} as any);
-      });
-      columns = this.kmeansColumns!;
-      fileName = 'KMeans.xlsx';
-      break;
-    case 1: // MeanShift
-      dataToExport = this.meanshiftFiltered.map(row => {
-        return this.meanshiftColumns!.reduce((acc, col, i) => {
-          acc[col] = row[i];
-          return acc;
-        }, {} as any);
-      });
-      columns = this.meanshiftColumns!;
-      fileName = 'MeanShift.xlsx';
-      break;
-    case 2: // HDBSCAN
-      dataToExport = this.hdbscanFiltered.map(row => {
-        return this.hdbscanColumns!.reduce((acc, col, i) => {
-          acc[col] = row[i];
-          return acc;
-        }, {} as any);
-      });
-      columns = this.hdbscanColumns!;
-      fileName = 'HDBSCAN.xlsx';
-      break;
-    case 3: // XGBoots
-      dataToExport = this.datafilled_XGBoots;
-      columns = this.columns;
-      fileName = 'XGBoots.xlsx';
-      break;
-    case 4: // AdaBoots
-      dataToExport = this.datafilled_AdaBoots;
-      columns = this.columns;
-      fileName = 'AdaBoots.xlsx';
-      break;
-    default:
-      console.warn('No table selected to export');
-      return;
+    switch (this.activeIndex) {
+      case 0: // KMeans
+        dataToExport = this.kmeansFiltered.map(row => {
+          return this.kmeansColumns!.reduce((acc, col, i) => {
+            acc[col] = row[i];
+            return acc;
+          }, {} as any);
+        });
+        columns = this.kmeansColumns!;
+        fileName = 'KMeans.xlsx';
+        break;
+      case 1: // MeanShift
+        dataToExport = this.meanshiftFiltered.map(row => {
+          return this.meanshiftColumns!.reduce((acc, col, i) => {
+            acc[col] = row[i];
+            return acc;
+          }, {} as any);
+        });
+        columns = this.meanshiftColumns!;
+        fileName = 'MeanShift.xlsx';
+        break;
+      case 2: // HDBSCAN
+        dataToExport = this.hdbscanFiltered.map(row => {
+          return this.hdbscanColumns!.reduce((acc, col, i) => {
+            acc[col] = row[i];
+            return acc;
+          }, {} as any);
+        });
+        columns = this.hdbscanColumns!;
+        fileName = 'HDBSCAN.xlsx';
+        break;
+      case 3: // XGBoots
+        dataToExport = this.datafilled_XGBoots;
+        columns = this.columns;
+        fileName = 'XGBoots.xlsx';
+        break;
+      case 4: // AdaBoots
+        dataToExport = this.datafilled_AdaBoots;
+        columns = this.columns;
+        fileName = 'AdaBoots.xlsx';
+        break;
+      default:
+        console.warn('No table selected to export');
+        return;
+    }
+
+    // สร้าง worksheet
+    const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(dataToExport);
+
+    // สร้าง workbook และเพิ่ม worksheet
+    const wb: XLSX.WorkBook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+
+    // ดาวน์โหลดไฟล์
+    XLSX.writeFile(wb, fileName);
   }
-
-  // สร้าง worksheet
-  const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(dataToExport);
-
-  // สร้าง workbook และเพิ่ม worksheet
-  const wb: XLSX.WorkBook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
-
-  // ดาวน์โหลดไฟล์
-  XLSX.writeFile(wb, fileName);
-}
 
 }
