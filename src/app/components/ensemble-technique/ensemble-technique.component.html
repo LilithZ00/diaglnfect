@@ -2,7 +2,6 @@
 <div style="padding: 50px">
   <div class="holdcard">
     <div class="card-container">
-
       <div>
         <div style="display: flex; justify-content: flex-end; padding-right: 10px;">
           <div>
@@ -157,7 +156,7 @@
             </div>
             <!-- HDBSCAN -->
             <div style="display: block;">
-              <div *ngIf="meanshiftFiltered?.length! > 0"
+              <div *ngIf="hdbscanFiltered?.length! > 0"
                 style="flex: 1; min-width: 300px; max-height: 400px; overflow: auto;" class="mb-4">
                 <div class="table-responsive">
                   <table class="table table-bordered table-striped text-center align-middle">
@@ -175,7 +174,7 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr *ngFor="let row of meanshiftFiltered; let i = index">
+                      <tr *ngFor="let row of hdbscanFiltered; let i = index">
                         <td>{{ i + 1 }}</td>
                         <td *ngFor="let val of row">{{ val }}</td>
                       </tr>
@@ -183,7 +182,6 @@
                   </table>
                 </div>
               </div>
-
               <div class="w-100 mb-5">
                 <table class="table table-sm table-bordered text-center align-middle">
                   <thead class="table-light">
@@ -220,15 +218,15 @@
               </div>
             </div>
 
-            <!-- Empty Table -->
-            <div style="display: block; ">
-              <div style="min-width: 300px; max-height: 400px; overflow: auto;">
+            <!-- XGBoost Table -->
+            <div *ngIf="xgbPredictions?.length" style="display: block;">
+              <div class="w-100 mb-4" style="min-width: 300px; max-height: 400px; overflow: auto;">
                 <div class="table-responsive">
                   <table class="table table-bordered table-striped text-center align-middle">
                     <thead class="table-secondary">
                       <tr>
-                        <th [attr.colspan]="1 + missingColumns.length" class="text-center">
-                          {{ selectedHeader || 'Predictions Table' }}
+                        <th [attr.colspan]="2" class="text-center">
+                          XGBoost
                         </th>
                       </tr>
                       <tr>
@@ -237,12 +235,7 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr *ngIf="predictions.length === 0">
-                        <td [attr.colspan]="1 + missingColumns.length + 1" class="text-center text-muted">
-                          No Data Available
-                        </td>
-                      </tr>
-                      <tr *ngFor="let pred of predictions; let i = index">
+                      <tr *ngFor="let pred of xgbPredictions; let i = index">
                         <td>{{ i + 1 }}</td>
                         <td>{{ pred }}</td>
                       </tr>
@@ -250,11 +243,11 @@
                   </table>
                 </div>
               </div>
-              <div class="w-100" style="padding-top: 25px;">
+              <div class="w-100 mb-5">
                 <table class="table table-sm table-bordered text-center align-middle">
                   <thead class="table-light">
                     <tr>
-                      <th>Prediction</th>
+                      <th>Cluster</th>
                       <th>Count</th>
                     </tr>
                   </thead>
@@ -266,19 +259,75 @@
                   </tbody>
                 </table>
               </div>
-              <div *ngIf="selectedHeader.length > 0">
-                <th [attr.colspan]="1 + missingColumns.length" class="text-center">
-                  {{ selectedHeader || 'Predictions Table' }}
-                </th>
-                <table class="table table-bordered text-center align-middle">
-                  <thead class="table-secondary">
+              <div class="w-100 mb-5">
+                <table class="table table-sm table-bordered text-center align-middle">
+                  <thead class="table-light">
                     <tr>
                       <th>Metric</th>
                       <th>Value</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr *ngFor="let m of getFilteredMetrics()">
+                    <tr *ngFor="let m of xgbMetrics">
+                      <td>{{ m.key }}</td>
+                      <td>{{ m.value }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- AdaBoost Table -->
+            <div *ngIf="adaPredictions?.length" style="display: block;">
+              <div class="w-100 mb-4" style="min-width: 300px; max-height: 400px; overflow: auto;">
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped text-center align-middle">
+                    <thead class="table-secondary">
+                      <tr>
+                        <th [attr.colspan]="2" class="text-center">
+                          AdaBoost
+                        </th>
+                      </tr>
+                      <tr>
+                        <th>Row</th>
+                        <th>CRP</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let pred of adaPredictions; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td>{{ pred }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="w-100 mb-5">
+                <table class="table table-sm table-bordered text-center align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Cluster</th>
+                      <th>Count</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of getAdaSummary()">
+                      <td>{{ item.key }}</td>
+                      <td>{{ item.count }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="w-100 mb-5">
+                <table class="table table-sm table-bordered text-center align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Metric</th>
+                      <th>Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let m of adaMetrics">
                       <td>{{ m.key }}</td>
                       <td>{{ m.value }}</td>
                     </tr>

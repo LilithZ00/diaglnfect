@@ -17,11 +17,7 @@ export class EnsembleTechniqueComponent {
   activeIndex: number = 0;
   activeIndex2: number = -1;
   buttons2 = [
-    // { label: 'ExtraTree', handler: this.handleExtraTree.bind(this) },
-    // { label: 'SVM', handler: this.handleSVM.bind(this) },
-    { label: 'XGBoots', handler: this.handleXGBoost.bind(this) },
-    { label: 'AdaBoots', handler: this.handleAdaBoost.bind(this) },
-
+    { label: 'Run Models', handler: this.runBothModels.bind(this) },
   ];
   nameModel: string = '';
 
@@ -74,6 +70,18 @@ export class EnsembleTechniqueComponent {
   metrics: any;
   datafilled_XGBoots: any;
   datafilled_AdaBoots: any;
+  selectedModelData: any[][] = [];
+
+
+  xgbPredictions: any[] = [];
+  adaPredictions: any[] = [];
+  xgbMetrics: any[] = [];
+  adaMetrics: any[] = [];
+  selectedHeaderXGB: string = '';
+  selectedHeaderAda: string = '';
+  metrics_XGBoots: any;
+  metrics_AdaBoots: any;
+  metricsAda: any;
 
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
@@ -110,42 +118,38 @@ export class EnsembleTechniqueComponent {
   }
 
   goToPredict() {
-  const state: any = {
-    source: 'ensemble',
-    datafilled: this.datafilled,
-    headers: this.headers,
-    train: this.train,
-    test: this.test,
-    resultColumn: this.resultColumn,
+    const state: any = {
+      source: 'ensemble',
+      datafilled: this.datafilled,
+      headers: this.headers,
+      train: this.train,
+      test: this.test,
+      resultColumn: this.resultColumn,
 
-    kmeans: this.kmeans,
-    meanshift: this.meanshift,
-    hdbscan: this.hdbscan,
-    missingColumns: this.missingColumns,
-    metrics: {
-      kmeans: this.metricsKMeans,
-      meanshift: this.metricsMeanShift,
-      hdbscan: this.metricsHDBSCAN,
-    },
-    nameModel: this.nameModel,
-    predictions: this.predictions,
-  };
+      kmeans: this.kmeans,
+      meanshift: this.meanshift,
+      hdbscan: this.hdbscan,
+      missingColumns: this.missingColumns,
+      metrics: {
+        kmeans: this.metricsKMeans,
+        meanshift: this.metricsMeanShift,
+        hdbscan: this.metricsHDBSCAN,
+      },
+      predictions: this.predictions,
+    };
 
-  // ✅ ส่งเฉพาะที่มีค่าแล้ว
-  if (this.datafilled_XGBoots) {
-    state.datafilled_XGBoots = this.datafilled_XGBoots;
-    state.metrics_XGBoots = this.metrics;
-  }
-
-  if (this.datafilled_AdaBoots) {
-    state.datafilled_AdaBoots = this.datafilled_AdaBoots;
-    state.metrics_AdaBoots = this.metrics;
-  }
-
-  this.router.navigate(['/predict'], { state });
+    if (this.datafilled_XGBoots) {
+  state.datafilled_XGBoots = this.datafilled_XGBoots;
+  state.metrics_XGBoots = this.metrics_XGBoots;
 }
 
+if (this.datafilled_AdaBoots) {
+  state.datafilled_AdaBoots = this.datafilled_AdaBoots;
+  state.metrics_AdaBoots = this.metrics_AdaBoots;
+}
 
+    this.router.navigate(['/predict'], { state });
+  }
 
   // ฟังก์ชันเมื่อติ้ก/ติ้กออก
   onToggleModel(event: MouseEvent, model: any) {
@@ -257,9 +261,9 @@ export class EnsembleTechniqueComponent {
     const AdaBoots = hdbStr ? JSON.parse(hdbStr) : null;
 
     // log metrics ของแต่ละโมเดล
-    console.log('KMeans metrics:', kmeans?.metrics || {});
-    console.log('MeanShift metrics:', meanshift?.metrics || {});
-    console.log('HDBSCAN metrics:', hdb?.metrics || {});
+    // console.log('KMeans metrics:', kmeans?.metrics || {});
+    // console.log('MeanShift metrics:', meanshift?.metrics || {});
+    // console.log('HDBSCAN metrics:', hdb?.metrics || {});
 
     if (kmeans?.metrics) {
       this.metricsKMeans = Object.entries(kmeans.metrics).map(([name, value]) => ({ name, value }));
@@ -277,9 +281,9 @@ export class EnsembleTechniqueComponent {
       this.metricsAdaBoots = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
     }
 
-    console.log("KMeans metrics array:", this.metricsKMeans);
-    console.log("MeanShift metrics array:", this.metricsMeanShift);
-    console.log("HDBSCAN metrics array:", this.metricsHDBSCAN);
+    // console.log("KMeans metrics array:", this.metricsKMeans);
+    // console.log("MeanShift metrics array:", this.metricsMeanShift);
+    // console.log("HDBSCAN metrics array:", this.metricsHDBSCAN);
   }
 
 
@@ -355,19 +359,29 @@ export class EnsembleTechniqueComponent {
   // XGBoots
   getXGBootsSummary(): { key: string, count: number }[] {
     const counts: { [key: string]: number } = {};
-
-    if (this.predictions && this.predictions.length > 0) {
-      this.predictions.forEach(pred => {
+    if (this.xgbPredictions) {
+      this.xgbPredictions.forEach(pred => {
         const key = String(pred); // แปลงเป็น string เผื่อเป็นตัวเลข
         counts[key] = (counts[key] || 0) + 1;
       });
     }
-
     // แปลงเป็น array ของ object
     return Object.keys(counts).map(key => ({ key, count: counts[key] }));
   }
 
-  async handleXGBoost(): Promise<any> {
+  // AdaBoost summary
+  getAdaSummary(): { key: string, count: number }[] {
+    const counts: { [key: string]: number } = {};
+    if (this.adaPredictions) {
+      this.adaPredictions.forEach(pred => {
+        const key = String(pred);
+        counts[key] = (counts[key] || 0) + 1;
+      });
+    }
+    return Object.keys(counts).map(key => ({ key, count: counts[key] }));
+  }
+
+  async handleXGBoost(modelData: any[][]): Promise<any> {
     try {
       // เลือกเฉพาะที่ถูกติ้ก
       const selectedData = this.models
@@ -410,23 +424,21 @@ export class EnsembleTechniqueComponent {
       });
 
       const result = await response.json();
-
-      // log ผลลัพธ์
       console.log('XGBoost response:', result);
 
-      // กำหนด this.result ก่อน
       this.result = result;
 
-      // แยก predictions + status
       this.predictions = this.result.predictions?.CRP || {};
       this.status = this.result.status;
       this.datafilled_XGBoots = result.data_filled;
-
       this.metrics = result.metrics || {};
 
-      console.log('metrics :', this.metrics);
+      // เก็บ metrics แยกตัว
+    this.metrics_XGBoots = result.metrics
+      ? Object.entries(result.metrics).map(([name, value]) => ({ name, value }))
+      : [];
 
-
+      console.log('metrics XGBoost:', this.metrics);
       return result;
 
     } catch (error) {
@@ -435,7 +447,7 @@ export class EnsembleTechniqueComponent {
     }
   }
 
-  async handleAdaBoost(): Promise<any> {
+  async handleAdaBoost(modelData: any[][]): Promise<any> {
     try {
       // เลือกเฉพาะโมเดลที่ถูกติ้ก
       const selectedData = this.models
@@ -479,9 +491,13 @@ export class EnsembleTechniqueComponent {
       this.status = result.status;
       this.datafilled_AdaBoots = result.data_filled;
 
-      this.metrics = result.metrics || {};
+      // เก็บ metrics แยกตัว
+    this.metrics_AdaBoots = result.metrics
+      ? Object.entries(result.metrics).map(([name, value]) => ({ name, value }))
+      : [];
 
-      console.log('metrics :', this.metrics);
+      this.metrics = result.metrics || {};
+      console.log('metrics AdaBoost:', this.metrics);
 
       return result;
 
@@ -500,7 +516,25 @@ export class EnsembleTechniqueComponent {
       .map(([key, value]) => ({ key, value }));
   }
 
+  async runBothModels(data: any[][]): Promise<any> {
+    const modelData = data || this.selectedModelData;
+
+    // เรียก XGBoost และ AdaBoost พร้อมกัน
+    const [xgbRes, adaRes] = await Promise.all([
+      this.handleXGBoost(modelData),
+      this.handleAdaBoost(modelData)
+    ]);
+
+    // แยก predictions ให้เป็น array
+    this.xgbPredictions = xgbRes.predictions?.CRP || [];
+    this.adaPredictions = adaRes.predictions?.CRP || [];
+
+    // แปลง metrics เป็น array { key, value }
+    this.xgbMetrics = Object.entries(xgbRes.metrics || {}).map(([key, value]) => ({ key, value }));
+    this.adaMetrics = Object.entries(adaRes.metrics || {}).map(([key, value]) => ({ key, value }));
+
+    this.selectedHeaderXGB = 'XGBoost Predictions';
+    this.selectedHeaderAda = 'AdaBoost Predictions';
+  }
 }
 
-//เรียก pridict
-//ส่ง dataflie
