@@ -19,7 +19,7 @@ export class PredictComponent {
   buttons = ['Kmeans', 'MeanShift', 'HDBSCAN', 'XGBoots', 'AdaBoots'];
   buttons2 = [
     { label: 'ExtraTree', handler: (data: any[][]) => this.handleExtraTree(data) },
-    { label: 'SVM', handler: (data: any[][]) => this.handleSVM(data) },
+    // { label: 'SVM', handler: (data: any[][]) => this.handleSVM(data) },
   ];
   selectedModel = ['Kmeans', 'MeanShift', 'HDBSCAN'];
   checkedModels: { [key: string]: boolean } = {};
@@ -72,6 +72,9 @@ export class PredictComponent {
   showCard2: boolean | undefined;
 
   isLoading: boolean = false;
+  metrics: any;
+  status: any;
+  report: any;
 
   constructor(private router: Router) {
     const nav = this.router.getCurrentNavigation();
@@ -84,12 +87,12 @@ export class PredictComponent {
         // กรณีมาจากหน้า Ensemble
         this.data = state['datafilled'] || [];
         this.headers = state['headers'] || [];
-        this.train = state['train'];
-        this.test = state['test'];
-        this.resultColumn = state['resultColumn'];
-        //
-        // // console.log('headers:', this.headers);
-        // // console.log('Ensemble datafilled:', this.data);
+        this.train = state['train'] || 0;
+        this.test = state['test'] || 0;
+        this.resultColumn = state['resultColumn'] || '';
+        //console.log('resultColumn:', this.resultColumn);
+        // console.log('headers:', this.headers);
+        // console.log('Ensemble datafilled:', this.data);
         // console.log('Train:', this.train, 'Test:', this.test);
 
         const navigation = this.router.getCurrentNavigation();
@@ -130,7 +133,7 @@ export class PredictComponent {
         this.metricsHDBSCAN = state['metrics'].hdbscan || [];
 
         // console.log("missingColumns:", this.missingColumns);
-        // // console.log("KMeans:", this.kmeans);
+        // console.log("KMeans:", this.kmeans);
         // console.log("MeanShift:", this.meanshift);
         // console.log("HDBSCAN:", this.hdbscan);
         // console.log("metricsKMeans:", this.metricsKMeans);
@@ -173,13 +176,11 @@ export class PredictComponent {
         ];
 
         // กำหนด columns จากโมเดลแรกที่มีข้อมูล
-        const firstModelWithData = this.dataModels.find(
-          (m) => m.data.length > 0
-        );
+        const firstModelWithData = this.dataModels.find(m => m.data.length > 0);
         // console.log('resultColumn:', this.resultColumn);
-        this.columns = firstModelWithData
-          ? Object.keys(firstModelWithData.data[0])
-          : [];
+        this.columns = firstModelWithData ? Object.keys(firstModelWithData.data[0]) : [];
+
+
       } else {
         // กรณีมาจากหน้าอื่น (เช่น หน้าเดิม)
         this.test_indices = state['test_indices'];
@@ -255,22 +256,26 @@ export class PredictComponent {
   }
 
   logSelectedModels() {
-    this.selectedModel.forEach((model) => {
+    this.selectedModel.forEach(model => {
       if (this.checkedModels[model]) {
-        switch (model) {
+        switch(model) {
           case 'Kmeans':
-            console.log('Kmeans data:', this.kmeansFiltered);
+            //console.log('Kmeans data:', this.kmeansFiltered);
             break;
           case 'MeanShift':
-            console.log('MeanShift data:', this.meanshiftFiltered);
+            //console.log('MeanShift data:', this.meanshiftFiltered);
             break;
           case 'HDBSCAN':
-            console.log('HDBSCAN data:', this.hdbscanFiltered);
+            //console.log('HDBSCAN data:', this.hdbscanFiltered);
             break;
         }
-      }
-    });
+        return { name: model, data };
+      });
+
+    console.log('Selected Models Data:', selectedData);
+    return selectedData;
   }
+
 
   onCheckboxChange(model: string) {
     // this.logSelectedModels(); // log ทุกครั้งที่เปลี่ยน checkbox
@@ -365,13 +370,7 @@ export class PredictComponent {
       const response = await fetch('http://localhost:8000/ExtraTree', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          columns: this.headers,
-          data: data,
-          train_indices: this.train_indices,
-          test_indices: this.test_indices,
-          resultColumn: this.resultColumn,
-        }),
+        body: JSON.stringify(body),
       });
 
       this.result = await response.json();
@@ -563,7 +562,8 @@ export class PredictComponent {
     const wb: XLSX.WorkBook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
 
-    // ดาวน์โหลดไฟล์
-    XLSX.writeFile(wb, fileName);
-  }
+  // ดาวน์โหลดไฟล์
+  XLSX.writeFile(wb, fileName);
+}
+
 }
