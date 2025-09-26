@@ -19,7 +19,7 @@ export class PredictComponent {
   buttons = ['Kmeans', 'MeanShift', 'HDBSCAN', 'XGBoots', 'AdaBoots'];
   buttons2 = [
     { label: 'ExtraTree', handler: (data: any[][]) => this.handleExtraTree(data) },
-    { label: 'SVM', handler: (data: any[][]) => this.handleSVM(data) },
+    // { label: 'SVM', handler: (data: any[][]) => this.handleSVM(data) },
   ];
   selectedModel = ['Kmeans', 'MeanShift', 'HDBSCAN'];
   checkedModels: { [key: string]: boolean } = {};
@@ -74,6 +74,7 @@ export class PredictComponent {
   isLoading: boolean = false;
   metrics: any;
   status: any;
+  report: any;
 
   constructor(private router: Router) {
     const nav = this.router.getCurrentNavigation();
@@ -619,6 +620,7 @@ export class PredictComponent {
       this.metrics_XGBoots = result.metrics
         ? Object.entries(result.metrics).map(([name, value]) => ({ name, value }))
         : [];
+      this.report = result.report;
 
       return result;
 
@@ -682,7 +684,7 @@ export class PredictComponent {
       });
 
       const result = await response.json();
-      console.log('XGBoost response:', result);
+      console.log('AdaBoost response:', result);
 
       this.result = result;
       this.predictions = result.predictions?.CRP || [];
@@ -692,6 +694,15 @@ export class PredictComponent {
         ? Object.entries(result.metrics).map(([name, value]) => ({ name, value }))
         : [];
 
+      // --- Step 2: ส่ง data_filled ไปให้ ExtraTree / SVM ---
+      if (this.checkedModels['ExtraTree']) {
+        await this.handleModel('ExtraTree', this.datafilled_AdaBoots);
+      }
+
+      if (this.checkedModels['SVM']) {
+        await this.handleModel('SVM', this.datafilled_AdaBoots);
+      }
+
       return result;
 
     } catch (error) {
@@ -699,4 +710,57 @@ export class PredictComponent {
       throw error;
     }
   }
+
+  async collectAllResults() {
+  const splits = [0.9, 0.8, 0.7]; // train ratios
+  const allResults: any[] = [];
+
+  const clusteringModels = [
+    { name: 'KMeans', columns: this.kmeansColumns, data: this.kmeansFiltered },
+    { name: 'MeanShift', columns: this.meanshiftColumns, data: this.meanshiftFiltered },
+    { name: 'HDBSCAN', columns: this.hdbscanColumns, data: this.hdbscanFiltered },
+  ];
+
+  const ensembleModels = [
+    { name: 'XGBoots', data: this.datafilled_XGBoots },
+    { name: 'AdaBoots', data: this.datafilled_AdaBoots },
+  ];
+
+  // รวมทุกโมเดล
+  const allModels = [...clusteringModels, ...ensembleModels];
+
+  for (const split of splits) {
+    const train = split;
+    const test = Number((1 - split).toFixed(2));
+
+    for (const model of allModels) {
+      if (!model.data?.length) continue;
+
+      // ส่งไป ExtraTree
+      const extraTreeResult = await this.handleModel('ExtraTree', model.data);
+      allResults.push({
+        modelName: model.name,
+        train,
+        test,
+        predictModel: 'ExtraTree',
+        result: extraTreeResult,
+      });
+
+      // ส่งไป SVM
+      const svmResult = await this.handleModel('SVM', model.data);
+      allResults.push({
+        modelName: model.name,
+        train,
+        test,
+        predictModel: 'SVM',
+        result: svmResult,
+      });
+    }
+  }
+
+  console.log('All results with multiple splits:', allResults);
+  return allResults;
+}
+
+
 }
