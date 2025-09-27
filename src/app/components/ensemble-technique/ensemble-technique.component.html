@@ -218,6 +218,70 @@
               </div>
             </div>
 
+            <!-- RandomForest -->
+            <div style="display: block;">
+              <div *ngIf="randomforestFiltered?.length! > 0"
+                style="flex: 1; min-width: 300px; max-height: 400px; overflow: auto;" class="mb-4">
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped text-center align-middle">
+                    <thead class="table-secondary">
+                      <tr>
+                        <th [attr.colspan]="missingColumns.length + 1" class="text-center">
+                          RandomForest
+                          <input type="checkbox" [checked]="models[2].checked"
+                            (click)="onToggleModel($event, models[2])">
+                        </th>
+                      </tr>
+                      <tr>
+                        <th>Row</th>
+                        <th *ngFor="let col of missingColumns">{{ col }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let row of randomforestFiltered; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td *ngFor="let val of row">{{ val }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="w-100 mb-5">
+                <table class="table table-sm table-bordered text-center align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Cluster</th>
+                      <th>Count</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of getRandomForestSummary()">
+                      <td>{{ item.key }}</td>
+                      <td>{{ item.count }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div *ngIf="metricsMeanShift.length > 0">
+                <table class="table table-bordered text-center align-middle">
+                  <thead class="table-secondary">
+                    <tr>
+                      <th>Metric</th>
+                      <th>Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <ng-container *ngFor="let m of metricsRandomForest">
+                      <tr *ngIf="m.value !== null">
+                        <td>{{ m.name }}</td>
+                        <td>{{ m.value }}</td>
+                      </tr>
+                    </ng-container>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
             <!-- XGBoost Table -->
             <div *ngIf="xgbPredictions?.length" style="display: block;">
               <div class="w-100 mb-4" style="min-width: 300px; max-height: 400px; overflow: auto;">

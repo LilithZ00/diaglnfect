@@ -38,10 +38,12 @@ export class EnsembleTechniqueComponent {
   hdbscan: any;
   kmeans: any;
   meanshift: any;
+  randomforest: any;
 
   metricsKMeans: { name: string; value: any }[] = [];
   metricsMeanShift: { name: string; value: any }[] = [];
   metricsHDBSCAN: { name: string; value: any }[] = [];
+  metricsRandomForest: { name: string; value: any }[] = [];
   metricsXGBoots: { name: string; value: any }[] = [];
   metricsAdaBoots: { name: string; value: any }[] = [];
 
@@ -62,7 +64,7 @@ export class EnsembleTechniqueComponent {
   models = [
     { name: 'KMeans', checked: true, data: () => this.kmeansFiltered },
     { name: 'MeanShift', checked: true, data: () => this.meanshiftFiltered },
-    { name: 'HDBSCAN', checked: true, data: () => this.hdbscanFiltered },
+    { name: 'HDBSCAN', checked: true, data: () => this.hdbscanFiltered }
   ];
 
   //เก็บค่า respon จากรวมโมเดล
@@ -92,6 +94,7 @@ export class EnsembleTechniqueComponent {
       this.hdbscan = navigation.extras.state['hdbscan'] || null;
       this.kmeans = navigation.extras.state['kmeans'] || null;
       this.meanshift = navigation.extras.state['meanshift'] || null;
+      this.randomforest = navigation.extras.state['randomforest'] || null;
 
       this.headers = navigation.extras.state['headers'];
       this.resultColumn = navigation.extras.state['resultColumn'];
@@ -100,32 +103,15 @@ export class EnsembleTechniqueComponent {
 
       this.missingColumns = navigation.extras.state['missingColumns'];
 
-      this.hdbscanFiltered = this.filterColumns(
-        this.hdbscan.filled_data,
-        this.hdbscan.columns
-      );
-      this.kmeansFiltered = this.filterColumns(
-        this.kmeans.filled_data,
-        this.kmeans.columns
-      );
-      this.meanshiftFiltered = this.filterColumns(
-        this.meanshift.filled_data,
-        this.meanshift.columns
-      );
+      this.hdbscanFiltered = this.filterColumns(this.hdbscan.filled_data, this.hdbscan.columns);
+      this.kmeansFiltered = this.filterColumns(this.kmeans.filled_data, this.kmeans.columns);
+      this.meanshiftFiltered = this.filterColumns(this.meanshift.filled_data, this.meanshift.columns);
+
 
       // สร้าง stats สำหรับแต่ละโมเดล
-      this.hdbscanStats = this.calculateStats(
-        this.hdbscanFiltered,
-        this.missingColumns
-      );
-      this.kmeansStats = this.calculateStats(
-        this.kmeansFiltered,
-        this.missingColumns
-      );
-      this.meanshiftStats = this.calculateStats(
-        this.meanshiftFiltered,
-        this.missingColumns
-      );
+      this.hdbscanStats = this.calculateStats(this.hdbscanFiltered, this.missingColumns);
+      this.kmeansStats = this.calculateStats(this.kmeansFiltered, this.missingColumns);
+      this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingColumns);
 
       this.metricsSummary = history.state.metricsSummary || [];
 
@@ -147,11 +133,13 @@ export class EnsembleTechniqueComponent {
       kmeans: this.kmeans,
       meanshift: this.meanshift,
       hdbscan: this.hdbscan,
+      randomforest: this.randomforest,
       missingColumns: this.missingColumns,
       metrics: {
         kmeans: this.metricsKMeans,
         meanshift: this.metricsMeanShift,
         hdbscan: this.metricsHDBSCAN,
+        randomforest: this.metricsRandomForest,
       },
       predictions: this.predictions,
     };
@@ -273,11 +261,13 @@ export class EnsembleTechniqueComponent {
     const kmeansStr = localStorage.getItem('kmeanResult');
     const meanShiftStr = localStorage.getItem('meanShiftResult');
     const hdbStr = localStorage.getItem('HDBSCANSResult');
+    const randomforestStr = localStorage.getItem('RandomForestResult');
 
     // แปลงเป็น object
     const kmeans = kmeansStr ? JSON.parse(kmeansStr) : null;
     const meanshift = meanShiftStr ? JSON.parse(meanShiftStr) : null;
     const hdb = hdbStr ? JSON.parse(hdbStr) : null;
+    const randomforest = randomforestStr ? JSON.parse(randomforestStr) : null;
     const XGBoots = meanShiftStr ? JSON.parse(meanShiftStr) : null;
     const AdaBoots = hdbStr ? JSON.parse(hdbStr) : null;
 
@@ -300,6 +290,9 @@ export class EnsembleTechniqueComponent {
       this.metricsHDBSCAN = Object.entries(hdb.metrics).map(
         ([name, value]) => ({ name, value })
       );
+    }
+    if (randomforest?.metrics) {
+      this.metricsRandomForest = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
     }
     if (XGBoots?.metrics) {
       this.metricsXGBoots = Object.entries(hdb.metrics).map(
@@ -386,6 +379,18 @@ export class EnsembleTechniqueComponent {
     return Object.keys(counts).map((key) => ({ key, count: counts[key] }));
   }
 
+  // RandomForest
+  getRandomForestSummary(): { key: string, count: number }[] {
+    const counts: { [key: string]: number } = {};
+    if (this.randomforestFiltered) {
+      this.randomforestFiltered.forEach(row => {
+        const cluster = row[row.length - 1]; // สมมติค่า cluster อยู่คอลัมน์สุดท้าย
+        counts[cluster] = (counts[cluster] || 0) + 1;
+      });
+    }
+    return Object.keys(counts).map((key) => ({ key, count: counts[key] }));
+  }
+
   // XGBoots
   getXGBootsSummary(): { key: string; count: number }[] {
     const counts: { [key: string]: number } = {};
@@ -443,6 +448,12 @@ export class EnsembleTechniqueComponent {
         body.meanshift = {
           columns: this.meanshift?.columns || [],
           data: this.meanshift?.filled_data || [],
+        };
+      }
+      if (selectedData.find(m => m.name === 'RandomForest')) {
+        body.randomforest = {
+          columns: this.randomforest?.columns || [],
+          data: this.randomforest?.filled_data || []
         };
       }
 
@@ -510,6 +521,12 @@ export class EnsembleTechniqueComponent {
         body.meanshift = {
           columns: this.meanshift?.columns || [],
           data: this.meanshift?.filled_data || [],
+        };
+      }
+      if (selectedData.find(m => m.name === 'RandomForest')) {
+        body.randomforest = {
+          columns: this.randomforest?.columns || [],
+          data: this.randomforest?.filled_data || []
         };
       }
 

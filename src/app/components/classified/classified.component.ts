@@ -82,6 +82,7 @@ export class ClassifiedComponent {
     { label: 'K-mean', handler: (i: number) => this.onKMean(i) },
     { label: 'Mean shift', handler: (i: number) => this.onMeanShift(i) },
     { label: 'HDBSCAN', handler: (i: number) => this.onHDBSCAN(i) },
+    { label: 'RandomForest', handler: (i: number) => this.onRandomForest(i) },
   ];
 
   onImpute(i: number) {
@@ -286,6 +287,70 @@ export class ClassifiedComponent {
     }
   }
 
+  async onRandomForest(index: number) {
+    this.activeIndex = index;
+    this.isLoading = true;
+
+    const columns = this.headers;
+    const formattedData = this.data.map((row) =>
+      columns.map((col) => row[col])
+    );
+
+    this.imputedFlags = formattedData.map((row) =>
+      row.map((cell) =>
+        cell === null || cell === undefined || cell === '' ? true : false
+      )
+    );
+
+    try {
+      const result = await this.imputationWithRandomForest(formattedData);
+
+      if (result) {
+        this.imputedData = result.filled_data;
+        this.imputedColumns = result.columns;
+        this.result = result;
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  async imputationWithRandomForest(data: any[][]): Promise<any> {
+    try {
+      // ถ้ามี cache อยู่แล้ว → return ทันที
+      const cache = localStorage.getItem('RandomForestResult');
+      if (cache) {
+        return JSON.parse(cache);
+      }
+
+      // ถ้าไม่มี cache → เรียก backend
+      const response = await fetch('http://localhost:8000/RandomForest1', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          columns: this.headers,
+          data: data,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+
+      const result = await response.json();
+
+      // ✅ เก็บ cache ไว้
+      localStorage.setItem('RandomForestResult', JSON.stringify(result));
+
+      return result;
+    } catch (error) {
+      console.error('Error during imputation:', error);
+      return null;
+    }
+  }
+
   //คำนวณเฉพาะตัวเลข
   identifyNumericHeaders() {
     if (!this.data.length) return;
@@ -359,6 +424,7 @@ export class ClassifiedComponent {
       const result1 = await this.imputationWithHDBSCAN(formattedData);
       const result2 = await this.imputationWithKmean(formattedData);
       const result3 = await this.imputationWithMeanShift(formattedData);
+      const result4 = await this.imputationWithRandomForest(formattedData);
 
       this.router.navigate(['/ensemble'], {
         state: {
@@ -366,6 +432,7 @@ export class ClassifiedComponent {
           hdbscan: result1,
           kmeans: result2,
           meanshift: result3,
+          randomforest: result4,
           train: this.train,
           test: this.test,
           headers: this.headers,
