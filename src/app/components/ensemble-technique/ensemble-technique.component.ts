@@ -16,7 +16,9 @@ export class EnsembleTechniqueComponent {
 
   activeIndex: number = 0;
   activeIndex2: number = -1;
-  buttons2 = [{ label: 'Run Models', handler: this.runBothModels.bind(this) }];
+  buttons2 = [
+    { label: 'Run Models', handler: this.runBothModels.bind(this) },
+  ];
   nameModel: string = '';
 
   rows: any[] = [];
@@ -27,7 +29,7 @@ export class EnsembleTechniqueComponent {
   test: number = 0;
 
   result: any;
-  selectedHeader: string = '';
+  selectedHeader: string = "";
 
   tableRows: any[] = [];
   hasParsedReport: boolean = false;
@@ -51,20 +53,17 @@ export class EnsembleTechniqueComponent {
   hdbscanFiltered: any[] = [];
   kmeansFiltered: any[] = [];
   meanshiftFiltered: any[] = [];
-  hdbscanStats:
-    | { column: string; min: number; max: number; avg: number; sd: number }[]
-    | undefined;
-  kmeansStats:
-    | { column: string; min: number; max: number; avg: number; sd: number }[]
-    | undefined;
-  meanshiftStats:
-    | { column: string; min: number; max: number; avg: number; sd: number }[]
-    | undefined;
+  randomforestFiltered: any[] = [];
+  hdbscanStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
+  kmeansStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
+  meanshiftStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
+  randomforestStats: { column: string; min: number; max: number; avg: number; sd: number; }[] | undefined;
 
   models = [
     { name: 'KMeans', checked: true, data: () => this.kmeansFiltered },
     { name: 'MeanShift', checked: true, data: () => this.meanshiftFiltered },
-    { name: 'HDBSCAN', checked: true, data: () => this.hdbscanFiltered }
+    { name: 'HDBSCAN', checked: true, data: () => this.hdbscanFiltered },
+    { name: 'RandomForest', checked: true, data: () => this.randomforestFiltered }
   ];
 
   //เก็บค่า respon จากรวมโมเดล
@@ -76,6 +75,7 @@ export class EnsembleTechniqueComponent {
   datafilled_XGBoots: any;
   datafilled_AdaBoots: any;
   selectedModelData: any[][] = [];
+
 
   xgbPredictions: any[] = [];
   adaPredictions: any[] = [];
@@ -91,6 +91,7 @@ export class EnsembleTechniqueComponent {
     // รับข้อมูลจาก Router State
     const navigation = this.router.getCurrentNavigation();
     if (navigation?.extras.state) {
+
       this.hdbscan = navigation.extras.state['hdbscan'] || null;
       this.kmeans = navigation.extras.state['kmeans'] || null;
       this.meanshift = navigation.extras.state['meanshift'] || null;
@@ -106,12 +107,14 @@ export class EnsembleTechniqueComponent {
       this.hdbscanFiltered = this.filterColumns(this.hdbscan.filled_data, this.hdbscan.columns);
       this.kmeansFiltered = this.filterColumns(this.kmeans.filled_data, this.kmeans.columns);
       this.meanshiftFiltered = this.filterColumns(this.meanshift.filled_data, this.meanshift.columns);
+      this.randomforestFiltered = this.filterColumns(this.randomforest.filled_data, this.randomforest.columns);
 
 
       // สร้าง stats สำหรับแต่ละโมเดล
       this.hdbscanStats = this.calculateStats(this.hdbscanFiltered, this.missingColumns);
       this.kmeansStats = this.calculateStats(this.kmeansFiltered, this.missingColumns);
       this.meanshiftStats = this.calculateStats(this.meanshiftFiltered, this.missingColumns);
+      this.randomforestStats = this.calculateStats(this.randomforestFiltered, this.missingColumns);
 
       this.metricsSummary = history.state.metricsSummary || [];
 
@@ -145,21 +148,21 @@ export class EnsembleTechniqueComponent {
     };
 
     if (this.datafilled_XGBoots) {
-      state.datafilled_XGBoots = this.datafilled_XGBoots;
-      state.metrics_XGBoots = this.metrics_XGBoots;
-    }
+  state.datafilled_XGBoots = this.datafilled_XGBoots;
+  state.metrics_XGBoots = this.metrics_XGBoots;
+}
 
-    if (this.datafilled_AdaBoots) {
-      state.datafilled_AdaBoots = this.datafilled_AdaBoots;
-      state.metrics_AdaBoots = this.metrics_AdaBoots;
-    }
+if (this.datafilled_AdaBoots) {
+  state.datafilled_AdaBoots = this.datafilled_AdaBoots;
+  state.metrics_AdaBoots = this.metrics_AdaBoots;
+}
 
     this.router.navigate(['/predict'], { state });
   }
 
   // ฟังก์ชันเมื่อติ้ก/ติ้กออก
   onToggleModel(event: MouseEvent, model: any) {
-    const checkedModels = this.models.filter((m) => m.checked);
+    const checkedModels = this.models.filter(m => m.checked);
     const isUnchecking = model.checked;
 
     if (isUnchecking && checkedModels.length <= 2) {
@@ -173,8 +176,8 @@ export class EnsembleTechniqueComponent {
 
     // log ข้อมูลโมเดลที่ถูกติ้กอยู่
     const selectedData = this.models
-      .filter((m) => m.checked)
-      .map((m) => ({ name: m.name, data: m.data() }));
+      .filter(m => m.checked)
+      .map(m => ({ name: m.name, data: m.data() }));
     console.log('Selected Models Data:', selectedData);
   }
 
@@ -182,14 +185,12 @@ export class EnsembleTechniqueComponent {
     if (!data || data.length === 0) return [];
 
     return columns.map((col, colIdx) => {
-      const values = data.map((row) => row[colIdx]);
+      const values = data.map(row => row[colIdx]);
       const sum = values.reduce((a, b) => a + b, 0);
       const avg = sum / values.length;
       const min = Math.min(...values);
       const max = Math.max(...values);
-      const sd = Math.sqrt(
-        values.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / values.length
-      );
+      const sd = Math.sqrt(values.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / values.length);
 
       return { column: col, min, max, avg, sd };
     });
@@ -199,13 +200,12 @@ export class EnsembleTechniqueComponent {
     if (!data || !columns) return [];
 
     // หา index ของคอลัมน์ที่ missing
-    const indexes = this.missingColumns
-      .map((col: string) => columns.indexOf(col))
-      .filter((idx: number) => idx !== -1);
+    const indexes = this.missingColumns.map((col: string) => columns.indexOf(col)).filter((idx: number) => idx !== -1);
 
     // สร้าง array ใหม่เฉพาะคอลัมน์ missing
-    return data.map((row) => indexes.map((i: any) => row[i]));
+    return data.map(row => indexes.map((i: any) => row[i]));
   }
+
 
   parseReportToTable() {
     if (!this.result?.report || this.hasParsedReport) return;
@@ -277,32 +277,22 @@ export class EnsembleTechniqueComponent {
     // console.log('HDBSCAN metrics:', hdb?.metrics || {});
 
     if (kmeans?.metrics) {
-      this.metricsKMeans = Object.entries(kmeans.metrics).map(
-        ([name, value]) => ({ name, value })
-      );
+      this.metricsKMeans = Object.entries(kmeans.metrics).map(([name, value]) => ({ name, value }));
     }
     if (meanshift?.metrics) {
-      this.metricsMeanShift = Object.entries(meanshift.metrics).map(
-        ([name, value]) => ({ name, value })
-      );
+      this.metricsMeanShift = Object.entries(meanshift.metrics).map(([name, value]) => ({ name, value }));
     }
     if (hdb?.metrics) {
-      this.metricsHDBSCAN = Object.entries(hdb.metrics).map(
-        ([name, value]) => ({ name, value })
-      );
+      this.metricsHDBSCAN = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
     }
     if (randomforest?.metrics) {
       this.metricsRandomForest = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
     }
     if (XGBoots?.metrics) {
-      this.metricsXGBoots = Object.entries(hdb.metrics).map(
-        ([name, value]) => ({ name, value })
-      );
+      this.metricsXGBoots = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
     }
     if (AdaBoots?.metrics) {
-      this.metricsAdaBoots = Object.entries(hdb.metrics).map(
-        ([name, value]) => ({ name, value })
-      );
+      this.metricsAdaBoots = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
     }
 
     // console.log("KMeans metrics array:", this.metricsKMeans);
@@ -310,10 +300,11 @@ export class EnsembleTechniqueComponent {
     // console.log("HDBSCAN metrics array:", this.metricsHDBSCAN);
   }
 
+
   logSelectedModelsall() {
     const selectedData = this.models
-      .filter((m) => m.checked)
-      .map((m) => ({ name: m.name, data: m.data() }));
+      .filter(m => m.checked)
+      .map(m => ({ name: m.name, data: m.data() }));
 
     console.log('Selected Models Data:', selectedData);
   }
@@ -344,39 +335,39 @@ export class EnsembleTechniqueComponent {
   }
 
   // KMeans
-  getKMeansSummary(): { key: string; count: number }[] {
+  getKMeansSummary(): { key: string, count: number }[] {
     const counts: { [key: string]: number } = {};
     if (this.kmeansFiltered) {
-      this.kmeansFiltered.forEach((row) => {
+      this.kmeansFiltered.forEach(row => {
         const cluster = row[row.length - 1];
         counts[cluster] = (counts[cluster] || 0) + 1;
       });
     }
-    return Object.keys(counts).map((key) => ({ key, count: counts[key] }));
+    return Object.keys(counts).map(key => ({ key, count: counts[key] }));
   }
 
   // MeanShift
-  getMeanShiftSummary(): { key: string; count: number }[] {
+  getMeanShiftSummary(): { key: string, count: number }[] {
     const counts: { [key: string]: number } = {};
     if (this.meanshiftFiltered) {
-      this.meanshiftFiltered.forEach((row) => {
+      this.meanshiftFiltered.forEach(row => {
         const cluster = row[row.length - 1];
         counts[cluster] = (counts[cluster] || 0) + 1;
       });
     }
-    return Object.keys(counts).map((key) => ({ key, count: counts[key] }));
+    return Object.keys(counts).map(key => ({ key, count: counts[key] }));
   }
 
   // HDBSCAN
-  getHDBSCANSummary(): { key: string; count: number }[] {
+  getHDBSCANSummary(): { key: string, count: number }[] {
     const counts: { [key: string]: number } = {};
     if (this.hdbscanFiltered) {
-      this.hdbscanFiltered.forEach((row) => {
+      this.hdbscanFiltered.forEach(row => {
         const cluster = row[row.length - 1]; // สมมติค่า cluster อยู่คอลัมน์สุดท้าย
         counts[cluster] = (counts[cluster] || 0) + 1;
       });
     }
-    return Object.keys(counts).map((key) => ({ key, count: counts[key] }));
+    return Object.keys(counts).map(key => ({ key, count: counts[key] }));
   }
 
   // RandomForest
@@ -388,40 +379,40 @@ export class EnsembleTechniqueComponent {
         counts[cluster] = (counts[cluster] || 0) + 1;
       });
     }
-    return Object.keys(counts).map((key) => ({ key, count: counts[key] }));
+    return Object.keys(counts).map(key => ({ key, count: counts[key] }));
   }
 
   // XGBoots
-  getXGBootsSummary(): { key: string; count: number }[] {
+  getXGBootsSummary(): { key: string, count: number }[] {
     const counts: { [key: string]: number } = {};
     if (this.xgbPredictions) {
-      this.xgbPredictions.forEach((pred) => {
+      this.xgbPredictions.forEach(pred => {
         const key = String(pred); // แปลงเป็น string เผื่อเป็นตัวเลข
         counts[key] = (counts[key] || 0) + 1;
       });
     }
     // แปลงเป็น array ของ object
-    return Object.keys(counts).map((key) => ({ key, count: counts[key] }));
+    return Object.keys(counts).map(key => ({ key, count: counts[key] }));
   }
 
   // AdaBoost summary
-  getAdaSummary(): { key: string; count: number }[] {
+  getAdaSummary(): { key: string, count: number }[] {
     const counts: { [key: string]: number } = {};
     if (this.adaPredictions) {
-      this.adaPredictions.forEach((pred) => {
+      this.adaPredictions.forEach(pred => {
         const key = String(pred);
         counts[key] = (counts[key] || 0) + 1;
       });
     }
-    return Object.keys(counts).map((key) => ({ key, count: counts[key] }));
+    return Object.keys(counts).map(key => ({ key, count: counts[key] }));
   }
 
   async handleXGBoost(modelData: any[][]): Promise<any> {
     try {
       // เลือกเฉพาะที่ถูกติ้ก
       const selectedData = this.models
-        .filter((m) => m.checked)
-        .map((m) => ({ name: m.name, data: m.data() }));
+        .filter(m => m.checked)
+        .map(m => ({ name: m.name, data: m.data() }));
 
       // เตรียม body เริ่มต้น
       const body: any = {
@@ -432,22 +423,22 @@ export class EnsembleTechniqueComponent {
       };
 
       // ใส่เฉพาะโมเดลที่เลือก
-      if (selectedData.find((m) => m.name === 'HDBSCAN')) {
+      if (selectedData.find(m => m.name === 'HDBSCAN')) {
         body.hdbscan = {
           columns: this.hdbscan?.columns || [],
-          data: this.hdbscan?.filled_data || [],
+          data: this.hdbscan?.filled_data || []
         };
       }
-      if (selectedData.find((m) => m.name === 'KMeans')) {
+      if (selectedData.find(m => m.name === 'KMeans')) {
         body.kmeans = {
           columns: this.kmeans?.columns || [],
-          data: this.kmeans?.filled_data || [],
+          data: this.kmeans?.filled_data || []
         };
       }
-      if (selectedData.find((m) => m.name === 'MeanShift')) {
+      if (selectedData.find(m => m.name === 'MeanShift')) {
         body.meanshift = {
           columns: this.meanshift?.columns || [],
-          data: this.meanshift?.filled_data || [],
+          data: this.meanshift?.filled_data || []
         };
       }
       if (selectedData.find(m => m.name === 'RandomForest')) {
@@ -475,15 +466,13 @@ export class EnsembleTechniqueComponent {
       this.metrics = result.metrics || {};
 
       // เก็บ metrics แยกตัว
-      this.metrics_XGBoots = result.metrics
-        ? Object.entries(result.metrics).map(([name, value]) => ({
-            name,
-            value,
-          }))
-        : [];
+    this.metrics_XGBoots = result.metrics
+      ? Object.entries(result.metrics).map(([name, value]) => ({ name, value }))
+      : [];
 
       console.log('metrics XGBoost:', this.metrics);
       return result;
+
     } catch (error) {
       console.error('Error during XGBoost ensemble:', error);
       throw error;
@@ -494,8 +483,8 @@ export class EnsembleTechniqueComponent {
     try {
       // เลือกเฉพาะโมเดลที่ถูกติ้ก
       const selectedData = this.models
-        .filter((m) => m.checked)
-        .map((m) => ({ name: m.name, data: m.data() }));
+        .filter(m => m.checked)
+        .map(m => ({ name: m.name, data: m.data() }));
 
       // เตรียม body
       const body: any = {
@@ -505,23 +494,14 @@ export class EnsembleTechniqueComponent {
         resultColumn: this.resultColumn,
       };
 
-      if (selectedData.find((m) => m.name === 'HDBSCAN')) {
-        body.hdbscan = {
-          columns: this.hdbscan?.columns || [],
-          data: this.hdbscan?.filled_data || [],
-        };
+      if (selectedData.find(m => m.name === 'HDBSCAN')) {
+        body.hdbscan = { columns: this.hdbscan?.columns || [], data: this.hdbscan?.filled_data || [] };
       }
-      if (selectedData.find((m) => m.name === 'KMeans')) {
-        body.kmeans = {
-          columns: this.kmeans?.columns || [],
-          data: this.kmeans?.filled_data || [],
-        };
+      if (selectedData.find(m => m.name === 'KMeans')) {
+        body.kmeans = { columns: this.kmeans?.columns || [], data: this.kmeans?.filled_data || [] };
       }
-      if (selectedData.find((m) => m.name === 'MeanShift')) {
-        body.meanshift = {
-          columns: this.meanshift?.columns || [],
-          data: this.meanshift?.filled_data || [],
-        };
+      if (selectedData.find(m => m.name === 'MeanShift')) {
+        body.meanshift = { columns: this.meanshift?.columns || [], data: this.meanshift?.filled_data || [] };
       }
       if (selectedData.find(m => m.name === 'RandomForest')) {
         body.randomforest = {
@@ -541,7 +521,7 @@ export class EnsembleTechniqueComponent {
 
       console.log('AdaBoost response:', result);
 
-      // เก็บผลลัพธ์ใน this.result
+      // เก็บผลลัพธ์ใน this.result 
       this.result = result;
 
       // แยก predictions + status
@@ -550,30 +530,22 @@ export class EnsembleTechniqueComponent {
       this.datafilled_AdaBoots = result.data_filled;
 
       // เก็บ metrics แยกตัว
-      this.metrics_AdaBoots = result.metrics
-        ? Object.entries(result.metrics).map(([name, value]) => ({
-            name,
-            value,
-          }))
-        : [];
+    this.metrics_AdaBoots = result.metrics
+      ? Object.entries(result.metrics).map(([name, value]) => ({ name, value }))
+      : [];
 
       this.metrics = result.metrics || {};
       console.log('metrics AdaBoost:', this.metrics);
 
       return result;
+
     } catch (error) {
       console.error('Error during AdaBoost ensemble:', error);
       throw error;
     }
   }
 
-  allowedMetrics = [
-    'silhouette_score',
-    'davies_bouldin_index',
-    'calinski_harabasz_index',
-    'adjusted_rand_index',
-    'mutual_info_score',
-  ];
+  allowedMetrics = ['silhouette_score', 'davies_bouldin_index', 'calinski_harabasz_index', 'adjusted_rand_index', 'mutual_info_score'];
 
   getFilteredMetrics() {
     if (!this.metrics) return [];
@@ -586,10 +558,9 @@ export class EnsembleTechniqueComponent {
     const modelData = data || this.selectedModelData;
 
     // เรียก XGBoost และ AdaBoost พร้อมกัน
-    // const [xgbRes] = await Promise.all([
     const [xgbRes, adaRes] = await Promise.all([
       this.handleXGBoost(modelData),
-      this.handleAdaBoost(modelData),
+      this.handleAdaBoost(modelData)
     ]);
 
     // แยก predictions ให้เป็น array
@@ -597,12 +568,8 @@ export class EnsembleTechniqueComponent {
     this.adaPredictions = adaRes.predictions?.CRP || [];
 
     // แปลง metrics เป็น array { key, value }
-    this.xgbMetrics = Object.entries(xgbRes.metrics || {}).map(
-      ([key, value]) => ({ key, value })
-    );
-    // this.adaMetrics = Object.entries(adaRes.metrics || {}).map(
-    //   ([key, value]) => ({ key, value })
-    // );
+    this.xgbMetrics = Object.entries(xgbRes.metrics || {}).map(([key, value]) => ({ key, value }));
+    this.adaMetrics = Object.entries(adaRes.metrics || {}).map(([key, value]) => ({ key, value }));
 
     this.selectedHeaderXGB = 'XGBoost Predictions';
     this.selectedHeaderAda = 'AdaBoost Predictions';
