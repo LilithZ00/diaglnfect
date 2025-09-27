@@ -569,6 +569,7 @@ export class EnsembleTechniqueComponent {
     const modelData = data || this.selectedModelData;
 
     // เรียก XGBoost และ AdaBoost พร้อมกัน
+    // const [xgbRes] = await Promise.all([
     const [xgbRes, adaRes] = await Promise.all([
       this.handleXGBoost(modelData),
       this.handleAdaBoost(modelData),
@@ -582,9 +583,9 @@ export class EnsembleTechniqueComponent {
     this.xgbMetrics = Object.entries(xgbRes.metrics || {}).map(
       ([key, value]) => ({ key, value })
     );
-    this.adaMetrics = Object.entries(adaRes.metrics || {}).map(
-      ([key, value]) => ({ key, value })
-    );
+    // this.adaMetrics = Object.entries(adaRes.metrics || {}).map(
+    //   ([key, value]) => ({ key, value })
+    // );
 
     this.selectedHeaderXGB = 'XGBoost Predictions';
     this.selectedHeaderAda = 'AdaBoost Predictions';

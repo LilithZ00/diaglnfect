@@ -18,9 +18,10 @@ export class PredictComponent {
   activeIndex2: number = -1;
   buttons = ['Kmeans', 'MeanShift', 'HDBSCAN', 'XGBoots', 'AdaBoots'];
   buttons2 = [
-    { label: 'ExtraTree', handler: (data: any[][]) => this.handleExtraTree(data) },
-    // { label: 'SVM', handler: (data: any[][]) => this.handleSVM(data) },
+    { label: 'ExtraTree', handler: (data: any[][]) => this.handleModel('ExtraTree', data) },
+    // { label: 'SVM', handler: (data: any[][]) => this.handleModel('SVM', data) },
   ];
+
   selectedModel = ['Kmeans', 'MeanShift', 'HDBSCAN'];
   checkedModels: { [key: string]: boolean } = {};
   rows: any[] = [];
@@ -90,7 +91,7 @@ export class PredictComponent {
         this.train = state['train'] || 0;
         this.test = state['test'] || 0;
         this.resultColumn = state['resultColumn'] || '';
-        //console.log('resultColumn:', this.resultColumn);
+        // console.log('resultColumn:', this.resultColumn);
         // console.log('headers:', this.headers);
         // console.log('Ensemble datafilled:', this.data);
         // console.log('Train:', this.train, 'Test:', this.test);
@@ -111,19 +112,13 @@ export class PredictComponent {
 
           // meanshift
           this.meanshift = navigation.extras.state['meanshift'] || null;
-          const meanshift = this.meanshift as unknown as {
-            columns: string[];
-            filled_data: any[][];
-          };
+          const meanshift = this.meanshift as unknown as { columns: string[]; filled_data: any[][] };
           this.meanshiftColumns = meanshift.columns;
           this.meanshiftFiltered = meanshift.filled_data;
 
           // hdbscan
           this.hdbscan = navigation.extras.state['hdbscan'] || null;
-          const hdbscan = this.hdbscan as unknown as {
-            columns: string[];
-            filled_data: any[][];
-          };
+          const hdbscan = this.hdbscan as unknown as { columns: string[]; filled_data: any[][] };
           this.hdbscanColumns = hdbscan.columns;
           this.hdbscanFiltered = hdbscan.filled_data;
         }
@@ -139,6 +134,7 @@ export class PredictComponent {
         // console.log("metricsKMeans:", this.metricsKMeans);
         // console.log("metricsMeanShift:", this.metricsMeanShift);
         // console.log("metricsHDBSCAN:", this.metricsHDBSCAN);
+
 
         // XGBoots
         this.datafilled_XGBoots = state['datafilled_XGBoots'] || [];
@@ -158,26 +154,20 @@ export class PredictComponent {
           {
             name: 'XGBoots',
             data: state['datafilled_XGBoots'] || [],
-            metrics: state['metrics_XGBoots']
-              ? Object.entries(state['metrics_XGBoots']).map(
-                  ([key, value]) => ({ name: key, value })
-                )
-              : [],
+            metrics: state['metrics_XGBoots'] ? Object.entries(state['metrics_XGBoots']).map(([key, value]) => ({ name: key, value }))
+              : []
           },
           {
             name: 'AdaBoots',
             data: state['datafilled_AdaBoots'] || [],
             metrics: state['metrics_AdaBoots']
-              ? Object.entries(state['metrics_AdaBoots']).map(
-                  ([key, value]) => ({ name: key, value })
-                )
-              : [],
-          },
+              ? Object.entries(state['metrics_AdaBoots']).map(([key, value]) => ({ name: key, value }))
+              : []
+          }
         ];
 
         // กำหนด columns จากโมเดลแรกที่มีข้อมูล
         const firstModelWithData = this.dataModels.find(m => m.data.length > 0);
-        // console.log('resultColumn:', this.resultColumn);
         this.columns = firstModelWithData ? Object.keys(firstModelWithData.data[0]) : [];
 
 
@@ -199,7 +189,7 @@ export class PredictComponent {
   }
 
   get hasData(): boolean {
-    return this.dataModels?.some((m) => m.data?.length > 0) ?? false;
+    return this.dataModels?.some(m => m.data?.length > 0) ?? false;
   }
 
   parseReportToTable() {
@@ -249,24 +239,26 @@ export class PredictComponent {
   ngOnInit() {
     this.setSelectedModelData(this.activeIndex);
     // เริ่มต้นให้ติ๊กทุกโมเดล
-    this.selectedModel.forEach((m) => (this.checkedModels[m] = true));
+    this.selectedModel.forEach(m => this.checkedModels[m] = true);
 
     // log ข้อมูลของโมเดลที่ถูกเลือกตั้งแต่แรก
     this.logSelectedModels();
   }
 
   logSelectedModels() {
-    this.selectedModel.forEach(model => {
-      if (this.checkedModels[model]) {
-        switch(model) {
+    const selectedData = this.selectedModel
+      .filter(model => this.checkedModels[model])
+      .map(model => {
+        let data: any[] = [];
+        switch (model) {
           case 'Kmeans':
-            //console.log('Kmeans data:', this.kmeansFiltered);
+            data = this.kmeansFiltered;
             break;
           case 'MeanShift':
-            //console.log('MeanShift data:', this.meanshiftFiltered);
+            data = this.meanshiftFiltered;
             break;
           case 'HDBSCAN':
-            //console.log('HDBSCAN data:', this.hdbscanFiltered);
+            data = this.hdbscanFiltered;
             break;
         }
         return { name: model, data };
@@ -278,7 +270,7 @@ export class PredictComponent {
 
 
   onCheckboxChange(model: string) {
-    // this.logSelectedModels(); // log ทุกครั้งที่เปลี่ยน checkbox
+    this.logSelectedModels(); // log ทุกครั้งที่เปลี่ยน checkbox
   }
 
   selectedModelData: any[][] = [];
@@ -293,6 +285,7 @@ export class PredictComponent {
     this.hasSelectedSplit = false;
     this.selectedSplit = null;
     this.showCard2 = false;
+
   }
 
   setSelectedModelData(index: number) {
@@ -314,14 +307,15 @@ export class PredictComponent {
         break;
     }
     this.showCard2 = false;
-    console.log('Model:', this.buttons[index]);
-    console.log('Data:', this.selectedModelData);
+    // console.log('Model:', this.buttons[index]);
+    // console.log('Data:', this.selectedModelData);
   }
 
   // เมื่อกดปุ่ม secondary
   onClick2(index: number, handler: Function) {
+
     if (!this.hasSelectedSplit) {
-      alert('⚠ กรุณาเลือก Train/Test Split ก่อน');
+      alert("⚠ กรุณาเลือก Train/Test Split ก่อน");
       return;
     }
 
@@ -339,23 +333,20 @@ export class PredictComponent {
   }
 
   setSplit(trainRatio: number) {
+
     this.selectedSplit = trainRatio;
     // เก็บค่า ratio ที่เลือก
     this.train_indices = trainRatio;
-    this.test_indices = Number((1 - trainRatio).toFixed(2));
+    this.test_indices = Number((1 - trainRatio).toFixed(2));;
 
     this.hasSelectedSplit = true;
 
-    console.log(
-      `Split: ${Math.round(trainRatio * 100)}:${
-        100 - Math.round(trainRatio * 100)
-      }`
-    );
-    console.log('train_indices:', this.train_indices);
-    console.log('test_indices:', this.test_indices);
+    console.log(`Split: ${Math.round(trainRatio * 100)}:${100 - Math.round(trainRatio * 100)}`);
+    console.log("train_indices:", this.train_indices);
+    console.log("test_indices:", this.test_indices);
   }
 
-  async handleExtraTree(data: any[][]): Promise<any> {
+  async handleModel(model: 'ExtraTree' | 'SVM', data: any[][]): Promise<any> {
     try {
       const body = {
         columns: this.headers,
@@ -365,9 +356,9 @@ export class PredictComponent {
         resultColumn: this.resultColumn,
       };
 
-      console.log('📤 ExtraTree request body:', body);
+      console.log(`${model} request body:`, body);
 
-      const response = await fetch('http://localhost:8000/ExtraTree', {
+      const response = await fetch(`http://localhost:8000/${model}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
@@ -379,51 +370,17 @@ export class PredictComponent {
       this.parseReportToTable();
 
       if (this.result.status === 'success') {
-        console.log('ExtraTree report:', this.result.report);
+        console.log(`${model} report:`, this.result.report);
       } else {
-        console.error('API error (ExtraTree):', this.result);
+        console.error(`API error (${model}):`, this.result);
       }
 
       return this.result;
     } catch (error) {
-      console.error('🔥 Error during ExtraTree:', error);
+      console.error(`Error during ${model}:`, error);
+      throw error;
     }
   }
-
-  // async handleSVM(data: any[][]): Promise<any> {
-  //   try {
-  //     const body = {
-  //       columns: this.headers,
-  //       data: data,
-  //       train: this.train_indices,
-  //       test: this.test_indices,
-  //       resultColumn: this.resultColumn,
-  //     };
-
-  //     console.log('📤 SVM request body:', body);
-
-  //     const response = await fetch('http://localhost:8000/SVM', {
-  //       method: 'POST',
-  //       headers: { 'Content-Type': 'application/json' },
-  //       body: JSON.stringify(body),
-  //     });
-
-  //     this.result = await response.json();
-  //     this.tableRows = [];
-  //     this.hasParsedReport = false;
-  //     this.parseReportToTable();
-
-  //     if (this.result.status === 'success') {
-  //       console.log('SVM report:', this.result.report);
-  //     } else {
-  //       console.error('API error (SVM):', this.result);
-  //     }
-
-  //     return this.result;
-  //   } catch (error) {
-  //     console.error('🔥 Error during SVM:', error);
-  //   }
-  // }
 
   fileUploaded = false;
   fileData: any[] = [];
@@ -511,7 +468,7 @@ export class PredictComponent {
 
     switch (this.activeIndex) {
       case 0: // KMeans
-        dataToExport = this.kmeansFiltered.map((row) => {
+        dataToExport = this.kmeansFiltered.map(row => {
           return this.kmeansColumns!.reduce((acc, col, i) => {
             acc[col] = row[i];
             return acc;
@@ -521,7 +478,7 @@ export class PredictComponent {
         fileName = 'KMeans.xlsx';
         break;
       case 1: // MeanShift
-        dataToExport = this.meanshiftFiltered.map((row) => {
+        dataToExport = this.meanshiftFiltered.map(row => {
           return this.meanshiftColumns!.reduce((acc, col, i) => {
             acc[col] = row[i];
             return acc;
@@ -531,7 +488,7 @@ export class PredictComponent {
         fileName = 'MeanShift.xlsx';
         break;
       case 2: // HDBSCAN
-        dataToExport = this.hdbscanFiltered.map((row) => {
+        dataToExport = this.hdbscanFiltered.map(row => {
           return this.hdbscanColumns!.reduce((acc, col, i) => {
             acc[col] = row[i];
             return acc;
@@ -562,8 +519,214 @@ export class PredictComponent {
     const wb: XLSX.WorkBook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
 
-  // ดาวน์โหลดไฟล์
-  XLSX.writeFile(wb, fileName);
+    // ดาวน์โหลดไฟล์
+    XLSX.writeFile(wb, fileName);
+  }
+
+  async handleXGBoost() {
+    try {
+      // เลือกเฉพาะโมเดลที่ติ๊ก
+      const selectedData = this.selectedModel
+        .filter(model => this.checkedModels[model])
+        .map(model => {
+          let data: any[] = [];
+          switch (model) {
+            case 'Kmeans':
+              data = this.kmeansFiltered;
+              break;
+            case 'MeanShift':
+              data = this.meanshiftFiltered;
+              break;
+            case 'HDBSCAN':
+              data = this.hdbscanFiltered;
+              break;
+          }
+          return { name: model, data };
+        });
+
+      console.log('Selected Models Data:', selectedData);
+
+      // เตรียม body เริ่มต้น
+      const body: any = {
+        missingColumns: this.missingColumns,
+        train: this.train,
+        test: this.test,
+        resultColumn: this.resultColumn,
+      };
+
+      // ใส่เฉพาะโมเดลที่เลือก
+      selectedData.forEach(m => {
+        switch (m.name) {
+          case 'HDBSCAN':
+            body.hdbscan = { columns: this.hdbscanColumns || [], data: this.hdbscanFiltered || [] };
+            break;
+          case 'Kmeans':
+            body.kmeans = { columns: this.kmeansColumns || [], data: this.kmeansFiltered || [] };
+            break;
+          case 'MeanShift':
+            body.meanshift = { columns: this.meanshiftColumns || [], data: this.meanshiftFiltered || [] };
+            break;
+        }
+      });
+
+      // ส่งไป backend
+      const response = await fetch('http://localhost:8000/XGBoots', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      const result = await response.json();
+      console.log('XGBoost response:', result);
+
+      this.result = result;
+      this.predictions = result.predictions?.CRP || [];
+      this.status = result.status;
+      this.datafilled_XGBoots = result.data_filled;
+      this.metrics_XGBoots = result.metrics
+        ? Object.entries(result.metrics).map(([name, value]) => ({ name, value }))
+        : [];
+      this.report = result.report;
+
+      return result;
+
+    } catch (error) {
+      console.error('Error during XGBoost ensemble:', error);
+      throw error;
+    }
+  }
+
+  async handleAdaBoost() {
+    try {
+      // เลือกเฉพาะโมเดลที่ติ๊ก
+      const selectedData = this.selectedModel
+        .filter(model => this.checkedModels[model])
+        .map(model => {
+          let data: any[] = [];
+          switch (model) {
+            case 'Kmeans':
+              data = this.kmeansFiltered;
+              break;
+            case 'MeanShift':
+              data = this.meanshiftFiltered;
+              break;
+            case 'HDBSCAN':
+              data = this.hdbscanFiltered;
+              break;
+          }
+          return { name: model, data };
+        });
+
+      console.log('Selected Models Data:', selectedData);
+
+      // เตรียม body เริ่มต้น
+      const body: any = {
+        missingColumns: this.missingColumns,
+        train: this.train,
+        test: this.test,
+        resultColumn: this.resultColumn,
+      };
+
+      // ใส่เฉพาะโมเดลที่เลือก
+      selectedData.forEach(m => {
+        switch (m.name) {
+          case 'HDBSCAN':
+            body.hdbscan = { columns: this.hdbscanColumns || [], data: this.hdbscanFiltered || [] };
+            break;
+          case 'Kmeans':
+            body.kmeans = { columns: this.kmeansColumns || [], data: this.kmeansFiltered || [] };
+            break;
+          case 'MeanShift':
+            body.meanshift = { columns: this.meanshiftColumns || [], data: this.meanshiftFiltered || [] };
+            break;
+        }
+      });
+
+      // ส่งไป backend
+      const response = await fetch('http://localhost:8000/AdaBoots', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      const result = await response.json();
+      console.log('AdaBoost response:', result);
+
+      this.result = result;
+      this.predictions = result.predictions?.CRP || [];
+      this.status = result.status;
+      this.datafilled_AdaBoots = result.data_filled;
+      this.metrics_AdaBoots = result.metrics
+        ? Object.entries(result.metrics).map(([name, value]) => ({ name, value }))
+        : [];
+
+      // --- Step 2: ส่ง data_filled ไปให้ ExtraTree / SVM ---
+      if (this.checkedModels['ExtraTree']) {
+        await this.handleModel('ExtraTree', this.datafilled_AdaBoots);
+      }
+
+      if (this.checkedModels['SVM']) {
+        await this.handleModel('SVM', this.datafilled_AdaBoots);
+      }
+
+      return result;
+
+    } catch (error) {
+      console.error('Error during AdaBoost ensemble:', error);
+      throw error;
+    }
+  }
+
+  async collectAllResults() {
+  const splits = [0.9, 0.8, 0.7]; // train ratios
+  const allResults: any[] = [];
+
+  const clusteringModels = [
+    { name: 'KMeans', columns: this.kmeansColumns, data: this.kmeansFiltered },
+    { name: 'MeanShift', columns: this.meanshiftColumns, data: this.meanshiftFiltered },
+    { name: 'HDBSCAN', columns: this.hdbscanColumns, data: this.hdbscanFiltered },
+  ];
+
+  const ensembleModels = [
+    { name: 'XGBoots', data: this.datafilled_XGBoots },
+    { name: 'AdaBoots', data: this.datafilled_AdaBoots },
+  ];
+
+  // รวมทุกโมเดล
+  const allModels = [...clusteringModels, ...ensembleModels];
+
+  for (const split of splits) {
+    const train = split;
+    const test = Number((1 - split).toFixed(2));
+
+    for (const model of allModels) {
+      if (!model.data?.length) continue;
+
+      // ส่งไป ExtraTree
+      const extraTreeResult = await this.handleModel('ExtraTree', model.data);
+      allResults.push({
+        modelName: model.name,
+        train,
+        test,
+        predictModel: 'ExtraTree',
+        result: extraTreeResult,
+      });
+
+      // ส่งไป SVM
+      const svmResult = await this.handleModel('SVM', model.data);
+      allResults.push({
+        modelName: model.name,
+        train,
+        test,
+        predictModel: 'SVM',
+        result: svmResult,
+      });
+    }
+  }
+
+  console.log('All results with multiple splits:', allResults);
+  return allResults;
 }
+
 
 }
