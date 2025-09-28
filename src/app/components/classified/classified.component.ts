@@ -88,6 +88,7 @@ export class ClassifiedComponent {
   onImpute(i: number) {
     this.activeIndex = i;
   }
+  
   onClick(index: number, handler: (i: number) => void) {
     if (this.activeIndex === index && !this.isLoading) {
       // กดปุ่มเดิมซ้ำ ให้ยังเรียก handler
