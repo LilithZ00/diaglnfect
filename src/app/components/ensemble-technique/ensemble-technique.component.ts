@@ -286,13 +286,13 @@ if (this.datafilled_AdaBoots) {
       this.metricsHDBSCAN = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
     }
     if (randomforest?.metrics) {
-      this.metricsRandomForest = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
+      this.metricsRandomForest = Object.entries(randomforest.metrics).map(([name, value]) => ({ name, value }));
     }
     if (XGBoots?.metrics) {
-      this.metricsXGBoots = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
+      this.metricsXGBoots = Object.entries(XGBoots.metrics).map(([name, value]) => ({ name, value }));
     }
     if (AdaBoots?.metrics) {
-      this.metricsAdaBoots = Object.entries(hdb.metrics).map(([name, value]) => ({ name, value }));
+      this.metricsAdaBoots = Object.entries(AdaBoots.metrics).map(([name, value]) => ({ name, value }));
     }
 
     // console.log("KMeans metrics array:", this.metricsKMeans);
