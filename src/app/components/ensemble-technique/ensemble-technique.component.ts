@@ -575,4 +575,3 @@ if (this.datafilled_AdaBoots) {
     this.selectedHeaderAda = 'AdaBoost Predictions';
   }
 }
-
