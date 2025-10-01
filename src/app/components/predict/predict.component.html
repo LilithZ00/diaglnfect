@@ -6,13 +6,24 @@
         <div style="display: flex; justify-content: space-between">
           <div>
             <button class="tab-button" *ngFor="let btn of buttons; let i = index" [ngStyle]="{
-    backgroundColor: activeIndex === i ? 'white' : 'transparent',
-    border: activeIndex === i ? 'none' : '1px solid gray',
+    backgroundColor: selectedModels.includes(btn) ? 'white' : 'transparent',
+    border: selectedModels.includes(btn) ? 'none' : '1px solid gray',
     padding: '10px',
     fontSize: '18px',
     width: '150px',
     height: '49px',
-    marginLeft: i === 4 ? '350px' : '0px',
+    marginRight: i === 3 ? '100px' : '0px'
+  }" (click)="toggleSelection(i)">
+              {{ btn }}
+            </button>
+            <button class="tab-button" *ngFor="let btn of buttons1; let i = index" [ngStyle]="{
+    backgroundColor: activeIndex === i ? 'white' : 'transparent',
+    border: activeIndex === i ? 'none' : '1px solid gray',
+    padding: '10px',
+    fontSize: '18px',
+    width: 'auto',
+    height: '49px',
+    
   }" (click)="onClick1(i)">
               {{ btn }}
             </button>
@@ -23,7 +34,7 @@
             backgroundColor: activeIndex2 === i ? 'white' : 'transparent',
             border: activeIndex2 === i ? 'none' : '1px solid gray',
             padding: '10px',
-            fontSize: '18px'
+            fontSize: '18px',
           }" (click)="onClick2(i, btn.handler)">
               {{ btn.label }}
             </button>
@@ -31,366 +42,51 @@
         </div>
         <div class="card1">
           <div style="display: flex; align-items: center; gap: 20px; padding: 10px;">
-          <ng-container *ngIf="activeIndex === 4 || activeIndex === 5">
-            <div *ngFor="let model of selectedModel" class="form-check mb-2">
-              <input class="form-check-input" type="checkbox" [(ngModel)]="checkedModels[model]"
-                (change)="onCheckboxChange(model)" [id]="model">
-              <label class="form-check-label" [for]="model">
-                {{ model }}
-              </label>
-            </div>
-            <ng-container *ngIf="activeIndex === 5">
-              <button class="btn btn-lg fs-4 me-2 btn-outline-dark" (click)="handleAdaBoost()">
-                Select</button>
+            <ng-container *ngIf="activeIndex === 0 || activeIndex === 1">
+              <div *ngFor="let model of selectedModel" class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" [(ngModel)]="checkedModels[model]"
+                  (change)="onCheckboxChange(model)" [id]="model">
+                <label class="form-check-label" [for]="model">
+                  {{ model }}
+                </label>
+              </div>
+              <ng-container *ngIf="activeIndex === 0">
+                <button class="btn btn-lg fs-4 me-2 btn-outline-dark" (click)="handleEnsemble()">
+                  Select</button>
+              </ng-container>
             </ng-container>
-            <ng-container *ngIf="activeIndex === 4">
-              <button class="btn btn-lg fs-4 me-2 btn-outline-dark" (click)="handleXGBoost()">
-                Select
-              </button>
-            </ng-container>
-          </ng-container>
-        </div>
-          <!-- KMeans -->
-          <div style="padding: 10px; width: auto;" *ngIf="activeIndex === 0 || (activeIndex === 1 && fileUploaded2)">
-            <div *ngIf="activeIndex === 0">
-              <div *ngIf="kmeansFiltered.length > 0" class="w-100 mb-4" style="min-width: 300px;  overflow: auto;"
-                class="scroll-table-container">
-                <div class="table-responsive">
-                  <table class="table table-bordered table-striped text-center align-middle">
-                    <thead class="table-secondary">
-                      <tr *ngIf="!kmeansFiltered || kmeansFiltered.length === 0">
-                        <td [attr.colspan]="1 + (kmeansColumns?.length || 0)" class="text-center text-muted">
-                          No Data Availabl
-                        </td>
-                      </tr>
-                      <tr>
-                        <th>Row</th>
-                        <th *ngFor="let col of kmeansColumns ?? []">{{ col }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr *ngFor="let row of kmeansFiltered ?? []; let i = index">
-                        <td>{{ i + 1 }}</td>
-                        <td *ngFor="let val of row">{{ val }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              <div *ngIf="metricsKMeans.length > 0" style="display: flex; align-content: center;">
-                <table class="table table-bordered text-center align-middle" style="width: 370px;">
-                  <thead class="table-secondary">
-                    <tr>
-                      <th>Metric</th>
-                      <th>Value</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <ng-container *ngFor="let m of metricsKMeans">
-                      <tr *ngIf="m.value !== null">
-                        <td>{{ m.name }}</td>
-                        <td>{{ m.value }}</td>
-                      </tr>
-                    </ng-container>
-                  </tbody>
-                </table>
-                <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
-                  <div>Train - Test</div>
-                  <button class="btn btn-lg fs-4 me-2"
-                    [ngClass]="selectedSplit === 0.9 ? 'btn-dark' : 'btn-outline-dark'"
-                    (click)="setSplit(0.9)">90:10</button>
-                  <button class="btn btn-lg fs-4 me-2"
-                    [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
-                    (click)="setSplit(0.8)">80:20</button>
-                </div>
-
-              </div>
-            </div>
           </div>
 
-          <!-- MeanShift -->
-          <div style="padding: 10px; width: auto;" *ngIf="activeIndex === 1 || (activeIndex === 1 && fileUploaded2)">
-            <div *ngIf="activeIndex === 1">
-              <div *ngIf="meanshiftFiltered.length > 0" class="w-100 mb-4" style="min-width: 300px;  overflow: auto;"
-                class="scroll-table-container">
-                <div class="table-responsive">
-                  <table class="table table-bordered table-striped text-center align-middle">
-                    <thead class="table-secondary">
-                      <tr *ngIf="!meanshiftFiltered || meanshiftFiltered.length === 0">
-                        <td [attr.colspan]="1 + (meanshiftColumns?.length || 0)" class="text-center text-muted">
-                          No Data Available
-                        </td>
-                      </tr>
-                      <tr>
-                        <th>Row</th>
-                        <th *ngFor="let col of meanshiftColumns ?? []">{{ col }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr *ngFor="let row of meanshiftFiltered ?? []; let i = index">
-                        <td>{{ i + 1 }}</td>
-                        <td *ngFor="let val of row">{{ val }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-            <div *ngIf="metricsMeanShift.length > 0" style="display: flex; align-content: center;">
-              <table class="table table-bordered text-center align-middle" style="width: 370px;">
-                <thead class="table-secondary">
-                  <tr>
-                    <th>Metric</th>
-                    <th>Value</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <ng-container *ngFor="let m of metricsMeanShift">
-                    <tr *ngIf="m.value !== null">
-                      <td>{{ m.name }}</td>
-                      <td>{{ m.value }}</td>
-                    </tr>
-                  </ng-container>
-                </tbody>
-              </table>
-              <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
+          <div style="width: auto;">
+            <div *ngIf="metricsKMeans.length > 0" style="display: flex; align-content: center;">
+              <div class="mb-3" style="align-content: center; font-size: 28px; padding: 10px;">
                 <div>Train - Test</div>
                 <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.9 ? 'btn-dark' : 'btn-outline-dark'"
                   (click)="setSplit(0.9)">90:10</button>
                 <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
-                  (click)="setSplit(0.8)">80:20</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- HDBSCAN -->
-          <div style="padding: 10px; width: auto;" *ngIf="activeIndex === 2 || (activeIndex === 1 && fileUploaded2)">
-            <div *ngIf="activeIndex === 2">
-              <div *ngIf="hdbscanFiltered.length > 0" class="w-100 mb-4" style="min-width: 300px;  overflow: auto;"
-                class="scroll-table-container">
-                <div class="table-responsive">
-                  <table class="table table-bordered table-striped text-center align-middle">
-                    <thead class="table-secondary">
-                      <tr *ngIf="!hdbscanFiltered || hdbscanFiltered.length === 0">
-                        <td [attr.colspan]="1 + (hdbscanColumns?.length || 0)" class="text-center text-muted">
-                          No Data Available
-                        </td>
-                      </tr>
-                      <tr>
-                        <th>Row</th>
-                        <th *ngFor="let col of hdbscanColumns ?? []">{{ col }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr *ngFor="let row of hdbscanFiltered ?? []; let i = index">
-                        <td>{{ i + 1 }}</td>
-                        <td *ngFor="let val of row">{{ val }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-            <div *ngIf="metricsHDBSCAN.length > 0" style="display: flex; align-content: center;">
-              <table class="table table-bordered text-center align-middle" style="width: 370px;">
-                <thead class="table-secondary">
-                  <tr>
-                    <th>Metric</th>
-                    <th>Value</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <ng-container *ngFor="let m of metricsHDBSCAN">
-                    <tr *ngIf="m.value !== null">
-                      <td>{{ m.name }}</td>
-                      <td>{{ m.value }}</td>
-                    </tr>
-                  </ng-container>
-                </tbody>
-              </table>
-              <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
-                <div>Train - Test</div>
-                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.9 ? 'btn-dark' : 'btn-outline-dark'"
-                  (click)="setSplit(0.9)">90:10</button>
-                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
-                  (click)="setSplit(0.8)">80:20</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- RandomForest -->
-          <div style="padding: 10px; width: auto;" *ngIf="activeIndex === 3 || (activeIndex === 1 && fileUploaded2)">
-            <div *ngIf="activeIndex === 3">
-              <div *ngIf="randomforestFiltered.length > 0" class="w-100 mb-4" style="min-width: 300px;  overflow: auto;"
-                class="scroll-table-container">
-                <div class="table-responsive">
-                  <table class="table table-bordered table-striped text-center align-middle">
-                    <thead class="table-secondary">
-                      <tr *ngIf="!randomforestFiltered || randomforestFiltered.length === 0">
-                        <td [attr.colspan]="1 + (randomforestColumns?.length || 0)" class="text-center text-muted">
-                          No Data Available
-                        </td>
-                      </tr>
-                      <tr>
-                        <th>Row</th>
-                        <th *ngFor="let col of randomforestColumns ?? []">{{ col }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr *ngFor="let row of randomforestFiltered ?? []; let i = index">
-                        <td>{{ i + 1 }}</td>
-                        <td *ngFor="let val of row">{{ val }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-            <div *ngIf="metricsRandomForest.length > 0" style="display: flex; align-content: center;">
-              <table class="table table-bordered text-center align-middle" style="width: 370px;">
-                <thead class="table-secondary">
-                  <tr>
-                    <th>Metric</th>
-                    <th>Value</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <ng-container *ngFor="let m of metricsRandomForest">
-                    <tr *ngIf="m.value !== null">
-                      <td>{{ m.name }}</td>
-                      <td>{{ m.value }}</td>
-                    </tr>
-                  </ng-container>
-                </tbody>
-              </table>
-              <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
-                <div>Train - Test</div>
-                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.9 ? 'btn-dark' : 'btn-outline-dark'"
-                  (click)="setSplit(0.9)">90:10</button>
-                <button class="btn btn-lg fs-4 me-2" [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
-                  (click)="setSplit(0.8)">80:20</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- XGBoots -->
-          <div style="padding: 10px; width: auto;" *ngIf="activeIndex === 4 || (activeIndex === 1 && fileUploaded2)">
-            <div *ngIf="activeIndex === 4">
-              <div *ngIf="datafilled_XGBoots?.length > 0" class="w-100 mb-4" style="min-width: 300px; overflow: auto;"
-                class="scroll-table-container">
-                <div class="table-responsive">
-                  <table class="table table-bordered table-striped text-center align-middle">
-                    <thead class="table-secondary">
-                      <tr>
-                        <th>Row</th>
-                        <th *ngFor="let col of columns">{{ col }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr *ngFor="let row of datafilled_XGBoots; let i = index">
-                        <td>{{ i + 1 }}</td>
-                        <td *ngFor="let col of columns">{{ row[col] }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            <div *ngIf="metrics_XGBoots?.length > 0" style="display: flex; align-content: center;">
-              <table class="table table-bordered text-center align-middle" style="width: 370px;">
-                <thead class="table-secondary">
-                  <tr>
-                    <th>Metric</th>
-                    <th>Value</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <ng-container *ngFor="let m of metrics_XGBoots">
-                    <tr *ngIf="m.value !== null">
-                      <td>{{ m.name }}</td>
-                      <td>{{ m.value }}</td>
-                    </tr>
-                  </ng-container>
-                </tbody>
-              </table>
-              <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
-                <div>Train - Test</div>
-                <button class="btn btn-lg fs-4 me-2" [disabled]="!isSelected" [ngClass]="selectedSplit === 0.9 ? 'btn-dark' : 'btn-outline-dark'"
-                  (click)="setSplit(0.9)">90:10</button>
-                <button class="btn btn-lg fs-4 me-2" [disabled]="!isSelected" [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
-                  (click)="setSplit(0.8)">80:20</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- AdaBoots -->
-          <div style="padding: 10px; width: auto;" *ngIf="activeIndex === 5 || (activeIndex === 1 && fileUploaded2)">
-            <div *ngIf="activeIndex === 5">
-              <div *ngIf="datafilled_AdaBoots?.length > 0" class="w-100 mb-4" style="min-width: 300px; overflow: auto;"
-                class="scroll-table-container">
-                <div class="table-responsive">
-                  <table class="table table-bordered table-striped text-center align-middle">
-                    <thead class="table-secondary">
-                      <tr>
-                        <th>Row</th>
-                        <th *ngFor="let col of columns">{{ col }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr *ngFor="let row of datafilled_AdaBoots; let i = index">
-                        <td>{{ i + 1 }}</td>
-                        <td *ngFor="let col of columns">{{ row[col] }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-            <div *ngIf="metrics_AdaBoots?.length > 0" style="display: flex; align-content: center;">
-              <table class="table table-bordered text-center align-middle" style="width: 370px;">
-                <thead class="table-secondary">
-                  <tr>
-                    <th>Metric</th>
-                    <th>Value</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <ng-container *ngFor="let m of metrics_AdaBoots">
-                    <tr *ngIf="m.value !== null">
-                      <td>{{ m.name }}</td>
-                      <td>{{ m.value }}</td>
-                    </tr>
-                  </ng-container>
-                </tbody>
-              </table>
-              <div class="mb-3" style="align-content: center; font-size: 28px; padding: 20px;">
-                <div>Train - Test</div>
-                <button class="btn btn-lg fs-4 me-2" [disabled]="!isSelected" [ngClass]="selectedSplit === 0.9 ? 'btn-dark' : 'btn-outline-dark'"
-                  (click)="setSplit(0.9)">90:10</button>
-                <button class="btn btn-lg fs-4 me-2" [disabled]="!isSelected" [ngClass]="selectedSplit === 0.8 ? 'btn-dark' : 'btn-outline-dark'"
                   (click)="setSplit(0.8)">80:20</button>
               </div>
             </div>
           </div>
         </div>
       </div>
-      <div class="card2" *ngIf="showCard2">
-        <div class="card p-3">
+      <div *ngIf="showCard2">
+        <div *ngFor="let table of tableResults" class="card p-3 mb-3">
+          <h4>{{ table.model }}</h4>
           <div class="table-responsive">
             <table class="table table-bordered table-striped table-hover text-center align-middle">
               <thead class="table-secondary">
                 <tr>
-                  <th scope="col">Label</th>
-                  <th scope="col">Precision</th>
-                  <th scope="col">Recall</th>
-                  <th scope="col">F1-score</th>
-                  <th scope="col">Support</th>
+                  <th>Label</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1-score</th>
+                  <th>Support</th>
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let row of tableRows">
-                  <td>{{ row.label }}</td> <!-- ใช้ label จาก row -->
+                <tr *ngFor="let row of table.rows">
+                  <td>{{ row.label }}</td>
                   <td>{{ row.precision }}</td>
                   <td>{{ row.recall }}</td>
                   <td>{{ row.f1 }}</td>
@@ -399,11 +95,9 @@
               </tbody>
             </table>
           </div>
-          <button class="btn btn-dark mb-1" (click)="downloadCurrentTable()">
-            Download data
-          </button>
         </div>
       </div>
+
     </div>
   </div>
 </div>
@@ -411,3 +105,6 @@
 <!-- <div>
   <button (click)="collectAllResults()">Collect All Results</button>
 </div> -->
+<!-- <button class="btn btn-dark mb-1" (click)="downloadCurrentTable()">
+      Download data
+    </button> -->
