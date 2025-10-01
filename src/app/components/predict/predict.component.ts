@@ -16,7 +16,12 @@ export class PredictComponent {
 
   activeIndex: number = -1;
   activeIndex2: number = -1;
-  buttons = ['Kmeans', 'MeanShift', 'HDBSCAN', 'RandomForest', 'XGBoots', 'AdaBoots'];
+  buttons = ['Kmeans', 'MeanShift', 'HDBSCAN', 'RandomForest'];
+  buttons1 = ['XGBoots/AdaBoots'];
+  selectedModels: string[] = [];   // เก็บชื่อโมเดลที่เลือก
+  reportData: any[] = []; // เก็บข้อมูล report ที่ได้มา
+  tableResults: { model: string; rows: any[] }[] = [];
+
   buttons2 = [
     { label: 'ExtraTree', handler: (data: any[][]) => this.handleModel('ExtraTree', data) },
     // { label: 'SVM', handler: (data: any[][]) => this.handleModel('SVM', data) },
@@ -62,8 +67,8 @@ export class PredictComponent {
   missingColumns: any;
   nameModel: any;
   datafilledFiltered: any;
-   selectedHeader: any;
-   
+  selectedHeader: any;
+
   kmeansColumns: string[] | undefined;
   meanshiftColumns: string[] | undefined;
   hdbscanColumns: string[] | undefined;
@@ -190,6 +195,22 @@ export class PredictComponent {
     }
   }
 
+  selectedIndices: number[] = [];  // เก็บ index ที่เลือก
+
+  toggleSelection(i: number) {
+    const model = this.buttons[i];
+    if (this.selectedModels.includes(model)) {
+      // ถ้าเลือกแล้ว → คลิกซ้ำเป็นยกเลิก
+      this.selectedModels = this.selectedModels.filter(m => m !== model);
+    } else {
+      this.selectedModels.push(model);
+    }
+    console.log("Selected Models:", this.selectedModels);
+    this.activeIndex = -1;
+  }
+
+
+
   get hasData(): boolean {
     return this.dataModels?.some(m => m.data?.length > 0) ?? false;
   }
@@ -266,7 +287,7 @@ export class PredictComponent {
             data = this.randomforestFiltered;
             break;
         }
-        
+
         return { name: model, data };
       });
 
@@ -292,7 +313,7 @@ export class PredictComponent {
     this.selectedSplit = null;
     this.showCard2 = false;
     this.isSelected = false;
-
+    this.selectedModels = [];
   }
 
   setSelectedModelData(index: number) {
@@ -322,25 +343,42 @@ export class PredictComponent {
   }
 
   // เมื่อกดปุ่ม secondary
-  onClick2(index: number, handler: Function) {
+  async onClick2(index: number, handler: Function) {
+  this.activeIndex2 = index;
+  this.showCard2 = true;
+  this.tableResults = []; // เคลียร์ของเก่า
 
-    if (!this.hasSelectedSplit) {
-      alert("⚠ กรุณาเลือก Train/Test Split ก่อน");
-      return;
-    }
+  let allSelectedModels: string[] = [];
 
-    this.activeIndex2 = index;
-
-    if (!this.selectedModelData?.length) {
-      console.warn('No data selected from main model');
-      return;
-    }
-
-    this.showCard2 = true;
-
-    // ส่ง data ล่าสุดไป handler
-    handler(this.selectedModelData);
+  if (this.activeIndex === -1) {
+    // ไม่ได้เลือกปุ่ม XGB/Ada → รวมเฉพาะ clustering
+    allSelectedModels = [...this.selectedModels];
+  } else if (this.activeIndex === 0) {
+    // ปุ่ม XGBoots/AdaBoots ถูกกด
+    allSelectedModels = ['XGBoots', 'AdaBoots'];
+  } else {
+    // ปุ่มอื่น ๆ ถ้ามี
+    allSelectedModels = [...this.selectedModels];
   }
+
+  for (const model of allSelectedModels) {
+    let data: any[][] = [];
+
+    switch (model) {
+      case 'Kmeans': data = this.kmeansFiltered; break;
+      case 'MeanShift': data = this.meanshiftFiltered; break;
+      case 'HDBSCAN': data = this.hdbscanFiltered; break;
+      case 'RandomForest': data = this.randomforestFiltered; break;
+      case 'XGBoots': data = this.datafilled_XGBoots; break;
+      case 'AdaBoots': data = this.datafilled_AdaBoots; break;
+    }
+
+    if (data?.length) {
+      const result = await handler(data);
+      this.tableResults.push({ model, rows: result });
+    }
+  }
+}
 
   setSplit(trainRatio: number) {
 
@@ -356,40 +394,55 @@ export class PredictComponent {
     console.log("test_indices:", this.test_indices);
   }
 
-  async handleModel(model: 'ExtraTree', data: any[][]): Promise<any> {
-    try {
-      const body = {
-        columns: this.headers,
-        data: data,
-        train: this.train_indices,
-        test: this.test_indices,
-        resultColumn: this.resultColumn,
-      };
+  async handleModel(model: 'ExtraTree' | 'SVM', data: any[][]): Promise<any[]> {
+    const body = {
+      columns: this.headers,
+      data,
+      train: this.train_indices,
+      test: this.test_indices,
+      resultColumn: this.resultColumn,
+    };
 
-      console.log(`${model} request body:`, body);
+    const response = await fetch(`http://localhost:8000/${model}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
 
-      const response = await fetch(`http://localhost:8000/${model}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
+    const result = await response.json();
 
-      this.result = await response.json();
-      this.tableRows = [];
-      this.hasParsedReport = false;
-      this.parseReportToTable();
+    // แปลง report เป็น tableRows
+    const tableRows: any[] = this.parseReport(result.report);
 
-      if (this.result.status === 'success') {
-        console.log(`${model} report:`, this.result.report);
+    return tableRows;
+  }
+
+  // แยกฟังก์ชัน parse
+  parseReport(report: string): any[] {
+    const lines = report.trim().split('\n').filter(line => line.trim());
+    const dataLines = lines.filter(line => line.match(/\d+\.\d+/));
+
+    return dataLines.map(line => {
+      const parts = line.trim().split(/\s+/);
+      let label = '', precision = '', recall = '', f1 = '', support = '';
+
+      if (parts[0].toLowerCase() === 'accuracy') {
+        label = parts[0];
+        precision = recall = '';
+        f1 = parts[1];
+        support = parts[2];
+      } else if (parts.length === 5) {
+        [label, precision, recall, f1, support] = parts;
+      } else if (parts.length === 6) {
+        label = parts[0] + ' ' + parts[1];
+        [precision, recall, f1, support] = parts.slice(2);
       } else {
-        console.error(`API error (${model}):`, this.result);
+        label = parts[0];
+        [precision, recall, f1, support] = parts.slice(1);
       }
 
-      return this.result;
-    } catch (error) {
-      console.error(`Error during ${model}:`, error);
-      throw error;
-    }
+      return { label, precision, recall, f1, support };
+    });
   }
 
   fileUploaded = false;
@@ -707,45 +760,71 @@ export class PredictComponent {
     }
   }
 
-  async collectAllResults() {
-  const splits = [0.9, 0.8, 0.7]; // train ratios
-  const allResults: any[] = [];
+  async handleEnsemble() {
+  this.isSelected = true;
 
-  const clusteringModels = [
-    { name: 'KMeans', columns: this.kmeansColumns, data: this.kmeansFiltered },
-    { name: 'MeanShift', columns: this.meanshiftColumns, data: this.meanshiftFiltered },
-    { name: 'HDBSCAN', columns: this.hdbscanColumns, data: this.hdbscanFiltered },
-  ];
+  try {
+    // เรียกทั้งสองโมเดลพร้อมกัน
+    const [xgbResult, adaResult] = await Promise.all([
+      this.handleXGBoost(),
+      this.handleAdaBoost()
+    ]);
 
-  const ensembleModels = [
-    { name: 'XGBoots', data: this.datafilled_XGBoots },
-    { name: 'AdaBoots', data: this.datafilled_AdaBoots },
-  ];
+    console.log('XGBoots Result:', xgbResult);
+    console.log('AdaBoots Result:', adaResult);
 
-  // รวมทุกโมเดล
-  const allModels = [...clusteringModels, ...ensembleModels];
+    // รวม report ของทั้งสอง
+    this.report = {
+      XGBoots: xgbResult.report,
+      AdaBoots: adaResult.report
+    };
 
-  for (const split of splits) {
-    const train = split;
-    const test = Number((1 - split).toFixed(2));
-
-    for (const model of allModels) {
-      if (!model.data?.length) continue;
-
-      // ส่งไป ExtraTree
-      const extraTreeResult = await this.handleModel('ExtraTree', model.data);
-      allResults.push({
-        modelName: model.name,
-        train,
-        test,
-        predictModel: 'ExtraTree',
-        result: extraTreeResult,
-      });
-
-    }
+  } catch (error) {
+    console.error('Error during ensemble:', error);
   }
-
-  console.log('All results with multiple splits:', allResults);
-  return allResults;
 }
+
+
+  async collectAllResults() {
+    const splits = [0.9, 0.8]; // train ratios
+    const allResults: any[] = [];
+
+    const clusteringModels = [
+      { name: 'KMeans', columns: this.kmeansColumns, data: this.kmeansFiltered },
+      { name: 'MeanShift', columns: this.meanshiftColumns, data: this.meanshiftFiltered },
+      { name: 'HDBSCAN', columns: this.hdbscanColumns, data: this.hdbscanFiltered },
+      { name: 'HDBSCAN', columns: this.hdbscanColumns, data: this.hdbscanFiltered },
+    ];
+
+    const ensembleModels = [
+      { name: 'XGBoots', data: this.datafilled_XGBoots },
+      { name: 'AdaBoots', data: this.datafilled_AdaBoots },
+    ];
+
+    // รวมทุกโมเดล
+    const allModels = [...clusteringModels, ...ensembleModels];
+
+    for (const split of splits) {
+      const train = split;
+      const test = Number((1 - split).toFixed(2));
+
+      for (const model of allModels) {
+        if (!model.data?.length) continue;
+
+        // ส่งไป ExtraTree
+        const extraTreeResult = await this.handleModel('ExtraTree', model.data);
+        allResults.push({
+          modelName: model.name,
+          train,
+          test,
+          predictModel: 'ExtraTree',
+          result: extraTreeResult,
+        });
+
+      }
+    }
+
+    console.log('All results with multiple splits:', allResults);
+    return allResults;
+  }
 }
