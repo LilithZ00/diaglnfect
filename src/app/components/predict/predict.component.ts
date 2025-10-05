@@ -857,7 +857,8 @@ export class PredictComponent {
     state: {
       model,
       columns,
-      filled_data
+      filled_data,
+      resultColumn: this.resultColumn
     }
   });
 }

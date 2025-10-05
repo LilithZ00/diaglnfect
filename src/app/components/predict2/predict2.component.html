@@ -1,1 +1,49 @@
-<p>predict2 works!</p>
+<div style="padding: 50px;">
+  <div class="holdcard">
+    <div class="card-container">
+      <div class="card1">
+        <div class="scroll-table-container" style="padding: 10px;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr>
+                <!-- header ของ input -->
+                <th *ngFor="let header of headers" style="padding-right: 20px; width: 100px;">
+                  {{ header }}
+                </th>
+                <!-- header ผลลัพธ์ -->
+                <th style="width: 150px; text-align: center; padding: 0px 50px;">
+                  ผลลัพธ์
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of rows; let rowIndex = index">
+                <!-- ช่องกรอก input -->
+                <td *ngFor="let header of headers" style="padding-right: 20px;">
+                  <input type="text"
+                         [(ngModel)]="row[header]"
+                         placeholder="{{ header }}"
+                         style="width: 100px; padding: 6px; font-size: 14px;" />
+                </td>
+                <!-- ช่องผลลัพธ์ -->
+                <td style="text-align: center; font-size: 14px; padding: 6px;">
+                  {{ getResultText() }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- ปุ่มเพิ่มแถว -->
+          <div style="margin-top: 10px;">
+            <button (click)="addRow()" class="btn btn-outline-dark btn-sm">
+              เพิ่มข้อมูล
+            </button>
+          </div>
+        </div>
+        <div>
+          <button (click)="predict()">ส่ง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
