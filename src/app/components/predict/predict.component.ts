@@ -17,7 +17,7 @@ export class PredictComponent {
   activeIndex: number = -1;
   activeIndex2: number = -1;
   buttons = ['Kmeans', 'MeanShift', 'HDBSCAN', 'RandomForest'];
-  buttons1 = ['XGBoots/AdaBoots'];
+  buttons1 = ['XGBoots'];
   selectedModels: string[] = [];   // เก็บชื่อโมเดลที่เลือก
   reportData: any[] = []; // เก็บข้อมูล report ที่ได้มา
   tableResults: { model: string; rows: any[] }[] = [];
@@ -89,6 +89,7 @@ export class PredictComponent {
   status: any;
   report: any;
   isSelected!: boolean;
+  downloadModel: string | null = null;
 
   constructor(private router: Router) {
     const nav = this.router.getCurrentNavigation();
@@ -525,76 +526,73 @@ export class PredictComponent {
   }
 
   downloadCurrentTable() {
-    let dataToExport: any[] = [];
-    let columns: string[] = [];
-    let fileName = 'data.xlsx';
-
-    switch (this.activeIndex) {
-      case 0: // KMeans
-        dataToExport = this.kmeansFiltered.map(row => {
-          return this.kmeansColumns!.reduce((acc, col, i) => {
-            acc[col] = row[i];
-            return acc;
-          }, {} as any);
-        });
-        columns = this.kmeansColumns!;
-        fileName = 'KMeans.xlsx';
-        break;
-      case 1: // MeanShift
-        dataToExport = this.meanshiftFiltered.map(row => {
-          return this.meanshiftColumns!.reduce((acc, col, i) => {
-            acc[col] = row[i];
-            return acc;
-          }, {} as any);
-        });
-        columns = this.meanshiftColumns!;
-        fileName = 'MeanShift.xlsx';
-        break;
-      case 2: // HDBSCAN
-        dataToExport = this.hdbscanFiltered.map(row => {
-          return this.hdbscanColumns!.reduce((acc, col, i) => {
-            acc[col] = row[i];
-            return acc;
-          }, {} as any);
-        });
-        columns = this.hdbscanColumns!;
-        fileName = 'HDBSCAN.xlsx';
-        break;
-      case 3: // RandomForest
-        dataToExport = this.randomforestFiltered.map(row => {
-          return this.randomforestColumns!.reduce((acc, col, i) => {
-            acc[col] = row[i];
-            return acc;
-          }, {} as any);
-        });
-        columns = this.randomforestColumns!;
-        fileName = 'RandomForest.xlsx';
-        break;
-      case 4: // XGBoots
-        dataToExport = this.datafilled_XGBoots;
-        columns = this.columns;
-        fileName = 'XGBoots.xlsx';
-        break;
-      case 5: // AdaBoots
-        dataToExport = this.datafilled_AdaBoots;
-        columns = this.columns;
-        fileName = 'AdaBoots.xlsx';
-        break;
-      default:
-        console.warn('No table selected to export');
-        return;
-    }
-
-    // สร้าง worksheet
-    const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(dataToExport);
-
-    // สร้าง workbook และเพิ่ม worksheet
-    const wb: XLSX.WorkBook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
-
-    // ดาวน์โหลดไฟล์
-    XLSX.writeFile(wb, fileName);
+  if (!this.downloadModel) {
+    console.warn("No model selected for export");
+    return;
   }
+
+  let dataToExport: any[] = [];
+  let columns: string[] = [];
+  let fileName = `${this.downloadModel}.xlsx`;
+
+  switch (this.downloadModel) {
+    case 'Kmeans':
+      dataToExport = this.kmeansFiltered.map(row =>
+        this.kmeansColumns!.reduce((acc, col, i) => {
+          acc[col] = row[i];
+          return acc;
+        }, {} as any)
+      );
+      columns = this.kmeansColumns!;
+      break;
+
+    case 'MeanShift':
+      dataToExport = this.meanshiftFiltered.map(row =>
+        this.meanshiftColumns!.reduce((acc, col, i) => {
+          acc[col] = row[i];
+          return acc;
+        }, {} as any)
+      );
+      columns = this.meanshiftColumns!;
+      break;
+
+    case 'HDBSCAN':
+      dataToExport = this.hdbscanFiltered.map(row =>
+        this.hdbscanColumns!.reduce((acc, col, i) => {
+          acc[col] = row[i];
+          return acc;
+        }, {} as any)
+      );
+      columns = this.hdbscanColumns!;
+      break;
+
+    case 'RandomForest':
+      dataToExport = this.randomforestFiltered.map(row =>
+        this.randomforestColumns!.reduce((acc, col, i) => {
+          acc[col] = row[i];
+          return acc;
+        }, {} as any)
+      );
+      columns = this.randomforestColumns!;
+      break;
+
+    case 'XGBoots':
+      dataToExport = this.datafilled_XGBoots;
+      columns = this.columns;
+      break;
+
+    case 'AdaBoots':
+      dataToExport = this.datafilled_AdaBoots;
+      columns = this.columns;
+      break;
+  }
+
+  // สร้าง worksheet และดาวน์โหลด
+  const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(dataToExport);
+  const wb: XLSX.WorkBook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+  XLSX.writeFile(wb, fileName);
+}
 
   async handleXGBoost() {
     this.isSelected = true;
@@ -827,4 +825,42 @@ export class PredictComponent {
     console.log('All results with multiple splits:', allResults);
     return allResults;
   }
+
+  goToModelPage(model: string) {
+  let columns: string[] = [];
+  let filled_data: any[] = [];
+
+  switch (model) {
+    case 'Kmeans':
+      columns = this.kmeansColumns || [];
+      filled_data = this.kmeansFiltered || [];
+      break;
+    case 'MeanShift':
+      columns = this.meanshiftColumns || [];
+      filled_data = this.meanshiftFiltered || [];
+      break;
+    case 'HDBSCAN':
+      columns = this.hdbscanColumns || [];
+      filled_data = this.hdbscanFiltered || [];
+      break;
+    case 'RandomForest':
+      columns = this.randomforestColumns || [];
+      filled_data = this.randomforestFiltered || [];
+      break;
+    case 'XGBoots':
+      columns = this.columns || [];
+      filled_data = this.datafilled_XGBoots || [];
+      break;
+  }
+
+  this.router.navigate(['/predict2'], {
+    state: {
+      model,
+      columns,
+      filled_data,
+      resultColumn: this.resultColumn
+    }
+  });
+}
+
 }
