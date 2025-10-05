@@ -15,6 +15,7 @@ export class Predict2Component {
   headers: string[] = [];
   rows: any[] = [];
   resultColumn: string = '';
+  filled_data: any[] = [];
 
   constructor(private router: Router) {
     const nav = this.router.getCurrentNavigation();
@@ -23,6 +24,10 @@ export class Predict2Component {
     if (this.state) {
       console.log('Model:', this.state['model']);
       console.log('Columns:', this.state['columns']);
+      this.filled_data = this.state['filled_data'];
+
+
+
       console.log('Filled Data:', this.state['filled_data']);
       console.log('resultColumn:', this.state['resultColumn']);
 
@@ -51,11 +56,35 @@ export class Predict2Component {
     this.rows.push(newRow);
   }
 
-  predict() {
-  console.log('Columns:', this.state['columns']);
-    this.rows.forEach((row, index) => {
-      const rowArray = this.headers.map(header => row[header]);
-      console.log(index, rowArray);
+
+
+  async predict() {
+    const data = this.rows.map(row => this.headers.map(header => row[header]));
+    console.log("data ที่จะส่ง:", data);
+
+    // สร้าง body ที่จะส่งไป backend
+    const body = {
+      filled_data: this.filled_data,
+      columns: this.state['columns'] || [],
+      data: data,
+      resultColumn: this.resultColumn,
+    };
+
+    const response = await fetch('http://localhost:8000/ExtraTree_prediction', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
     });
+
+    const result = await response.json();
+
+    // log ผลลัพธ์
+    console.log("ผลลัพธ์จาก backend:", result);
+
+    return result; // ถ้าต้องการเอาไปใช้งานต่อ
+
   }
+
+
+
 }
