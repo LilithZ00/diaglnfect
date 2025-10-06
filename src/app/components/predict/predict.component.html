@@ -110,7 +110,8 @@
           <button class="btn btn-dark" [disabled]="!downloadModel" (click)="downloadCurrentTable()">
             Download Data
           </button>
-          <div>
+        </div>
+        <div>
             Prediction
             <button *ngFor="let btn of buttons" class="btn btn-outline-dark m-2" (click)="goToModelPage(btn)">
               {{ btn }}
@@ -120,7 +121,6 @@
               {{ btn }}
             </button>
           </div>
-        </div>
       </div>
     </div>
   </div>
