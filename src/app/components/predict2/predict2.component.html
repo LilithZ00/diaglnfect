@@ -20,28 +20,23 @@
               <tr *ngFor="let row of rows; let rowIndex = index">
                 <!-- ช่องกรอก input -->
                 <td *ngFor="let header of headers" style="padding-right: 20px;">
-                  <input type="text"
-                         [(ngModel)]="row[header]"
-                         placeholder="{{ header }}"
-                         style="width: 100px; padding: 6px; font-size: 14px;" />
+                  <input type="text" [(ngModel)]="row[header]" placeholder="{{ header }}"
+                    style="width: 100px; padding: 6px; font-size: 14px;" />
                 </td>
                 <!-- ช่องผลลัพธ์ -->
                 <td style="text-align: center; font-size: 14px; padding: 6px;">
-                  {{ getResultText() }}
+                  {{ results[rowIndex] }}
                 </td>
               </tr>
             </tbody>
           </table>
-
           <!-- ปุ่มเพิ่มแถว -->
           <div style="margin-top: 10px;">
             <button (click)="addRow()" class="btn btn-outline-dark btn-sm">
               เพิ่มข้อมูล
             </button>
+            <button (click)="predict()">ส่ง</button>
           </div>
-        </div>
-        <div>
-          <button (click)="predict()">ส่ง</button>
         </div>
       </div>
     </div>
