@@ -848,7 +848,7 @@ export class PredictComponent {
       filled_data = this.randomforestFiltered || [];
       break;
     case 'XGBoots':
-      columns = this.columns || [];
+      columns = this.kmeansColumns || [];
       filled_data = this.datafilled_XGBoots || [];
       break;
   }

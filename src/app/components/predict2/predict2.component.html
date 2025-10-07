@@ -1,41 +1,106 @@
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
 <div style="padding: 50px;">
   <div class="holdcard">
     <div class="card-container">
       <div class="card1">
         <div class="scroll-table-container" style="padding: 10px;">
+          <div style="font-size: 21px; padding-left: 10px;">{{ model }}</div>
+
+          <!-- ตาราง input -->
           <table style="width: 100%; border-collapse: collapse;">
             <thead>
               <tr>
-                <!-- header ของ input -->
-                <th *ngFor="let header of headers" style="padding-right: 20px; width: 100px;">
+                <th *ngFor="let header of headers" style="text-align: center; vertical-align: middle; padding: 8px;">
                   {{ header }}
                 </th>
-                <!-- header ผลลัพธ์ -->
-                <th style="width: 150px; text-align: center; padding: 0px 50px;">
-                  ผลลัพธ์
-                </th>
+                <th style="text-align: center; vertical-align: middle; padding: 8px;">ผลลัพธ์</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let row of rows; let rowIndex = index">
-                <!-- ช่องกรอก input -->
-                <td *ngFor="let header of headers" style="padding-right: 20px;">
-                  <input type="text" [(ngModel)]="row[header]" placeholder="{{ header }}"
-                    style="width: 100px; padding: 6px; font-size: 14px;" />
+                <!-- ช่อง 1: ตัวเลขทศนิยม 1 ตำแหน่ง ไม่เกิน 100 -->
+                <td style="text-align: center; vertical-align: middle; padding: 6px;">
+                  <input type="number" step="0.1" max="99.9" [(ngModel)]="row[headers[0]]"
+                    placeholder="{{ headers[0] }}" (ngModelChange)="validateRow(row, rowIndex)"
+                    [class.is-invalid]="row.invalid?.[headers[0]]"
+                    style="width: 100%; padding: 10px; box-sizing: border-box;" />
+                  <small class="text-muted">0.0 – 99.9</small>
                 </td>
-                <!-- ช่องผลลัพธ์ -->
-                <td style="text-align: center; font-size: 14px; padding: 6px;">
+
+                <!-- ช่อง 2 -->
+                <td style="text-align: center; vertical-align: middle; padding: 6px;">
+                  <input type="number" step="0.1" max="99.9" [(ngModel)]="row[headers[1]]"
+                    placeholder="{{ headers[1] }}" (ngModelChange)="validateRow(row, rowIndex)"
+                    [class.is-invalid]="row.invalid?.[headers[1]]"
+                    style="width: 100%; padding: 10px; box-sizing: border-box;" />
+                  <small class="text-muted">0.0 – 99.9</small>
+                </td>
+
+                <!-- ช่อง 3 -->
+                <td style="text-align: center; vertical-align: middle; padding: 6px;">
+                  <input type="number" step="1" max="999999" [(ngModel)]="row[headers[2]]"
+                    placeholder="{{ headers[2] }}" (ngModelChange)="validateRow(row, rowIndex)"
+                    [class.is-invalid]="row.invalid?.[headers[2]]"
+                    style="width: 100%; padding: 10px; box-sizing: border-box;" />
+                  <small class="text-muted">0 – 999,999</small>
+                </td>
+
+                <!-- ช่อง 4 -->
+                <td style="text-align: center; vertical-align: middle; padding: 6px;">
+                  <input type="number" step="1" max="99" [(ngModel)]="row[headers[3]]" placeholder="{{ headers[3] }}"
+                    (ngModelChange)="validateRow(row, rowIndex)" [class.is-invalid]="row.invalid?.[headers[3]]"
+                    style="width: 100%; padding: 10px; box-sizing: border-box;" />
+                  <small class="text-muted">0 – 99</small>
+                </td>
+
+                <!-- ช่อง 5 -->
+                <td style="text-align: center; vertical-align: middle; padding: 6px;">
+                  <input type="number" step="1" max="99999" [(ngModel)]="row[headers[4]]" placeholder="{{ headers[4] }}"
+                    (ngModelChange)="validateRow(row, rowIndex)" [class.is-invalid]="row.invalid?.[headers[4]]"
+                    style="width: 100%; padding: 10px; box-sizing: border-box;" />
+                  <small class="text-muted">0 – 9,999</small>
+                </td>
+
+                <!-- ช่อง 6 Boolean -->
+                <td style="text-align: center; vertical-align: middle; padding: 6px;">
+                  <select [(ngModel)]="row[headers[5]]" (ngModelChange)="validateRow(row, rowIndex)"
+                    [class.is-invalid]="row.invalid?.[headers[5]]"
+                    style="width: 100%; padding: 10px; box-sizing: border-box;">
+                    <option value="">เลือก</option>
+                    <option value="Positive">Positive</option>
+                    <option value="Negative">Negative</option>
+                  </select>
+                  <small class="text-muted">Positive / Negative</small>
+                </td>
+
+                <!-- ผลลัพธ์ -->
+                <td style="text-align: center; vertical-align: middle; font-size: 20px; padding: 6px; width: 50%;">
                   {{ results[rowIndex] }}
                 </td>
               </tr>
             </tbody>
           </table>
-          <!-- ปุ่มเพิ่มแถว -->
-          <div style="margin-top: 10px;">
-            <button (click)="addRow()" class="btn btn-outline-dark btn-sm">
-              เพิ่มข้อมูล
+
+          <!-- ปุ่มเพิ่ม/ลบ/ทำนายผล -->
+          <div class="d-flex justify-content-start align-items-center mt-3" style="padding: 5px;">
+            <button (click)="addRow()" class="btn btn-outline-dark btn-sm me-2" style="padding: 10px; font-size: 16px;">
+              <i class="bi bi-plus-circle me-1"></i> เพิ่มข้อมูล
             </button>
-            <button (click)="predict()">ส่ง</button>
+            <button (click)="removeRow()" class="btn btn-outline-dark btn-sm me-2"
+              style="padding: 10px; font-size: 16px;">
+              <i class="bi bi-dash-circle me-1"></i> ลบแถว
+            </button>
+            <!-- ปุ่มอัปโหลดไฟล์ -->
+            <div class="mb-3 mt-3" style="gap: 5px; padding-right: 5px;">
+              <label for="fileElem" class="btn btn-outline-dark">
+                <i class="bi bi-upload me-1"></i> เพิ่มไฟล์
+              </label>
+              <input type="file" id="fileElem" (change)="fileSelect($event)" accept=".csv,.xls,.xlsx" hidden />
+            </div>
+            <button (click)="predict()" class="btn btn-dark btn-sm" style="padding: 10px; font-size: 16px;"
+              [disabled]="!canPredict()">
+              <i class="bi bi-activity me-1"></i> ทำนายผล
+            </button>
           </div>
         </div>
       </div>

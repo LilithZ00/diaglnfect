@@ -86,6 +86,7 @@ export class EnsembleTechniqueComponent {
   metrics_XGBoots: any;
   metrics_AdaBoots: any;
   metricsAda: any;
+  location: any;
 
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
@@ -558,20 +559,16 @@ if (this.datafilled_AdaBoots) {
     const modelData = data || this.selectedModelData;
 
     // เรียก XGBoost และ AdaBoost พร้อมกัน
-    const [xgbRes, adaRes] = await Promise.all([
+    const [xgbRes] = await Promise.all([
       this.handleXGBoost(modelData),
-      this.handleAdaBoost(modelData)
     ]);
 
     // แยก predictions ให้เป็น array
     this.xgbPredictions = xgbRes.predictions?.CRP || [];
-    this.adaPredictions = adaRes.predictions?.CRP || [];
 
     // แปลง metrics เป็น array { key, value }
     this.xgbMetrics = Object.entries(xgbRes.metrics || {}).map(([key, value]) => ({ key, value }));
-    this.adaMetrics = Object.entries(adaRes.metrics || {}).map(([key, value]) => ({ key, value }));
 
     this.selectedHeaderXGB = 'XGBoost Predictions';
-    this.selectedHeaderAda = 'AdaBoost Predictions';
   }
 }
