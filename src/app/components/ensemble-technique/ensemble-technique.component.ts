@@ -449,7 +449,7 @@ if (this.datafilled_AdaBoots) {
       }
 
       // ส่งไป backend
-      const response = await fetch('http://localhost:8000/XGBoots', {
+      const response = await fetch('https://back-diaglnfect.onrender.com/XGBoots', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
@@ -511,7 +511,7 @@ if (this.datafilled_AdaBoots) {
       }
 
       // ส่งไป backend
-      const response = await fetch('http://localhost:8000/AdaBoots', {
+      const response = await fetch('https://back-diaglnfect.onrender.com/AdaBoots', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),

@@ -66,7 +66,7 @@ export class Predict2Component {
     resultColumn: this.resultColumn,
   };
 
-  const response = await fetch('http://localhost:8000/ExtraTree_prediction', {
+  const response = await fetch('https://back-diaglnfect.onrender.com/ExtraTree_prediction', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),

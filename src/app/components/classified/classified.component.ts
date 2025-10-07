@@ -136,7 +136,7 @@ export class ClassifiedComponent {
         return JSON.parse(cache);
       }
 
-      const response = await fetch('http://localhost:8000/K-mean1', {
+      const response = await fetch('https://back-diaglnfect.onrender.com/K-mean1', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -199,7 +199,7 @@ export class ClassifiedComponent {
       }
 
       // ถ้าไม่มี cache → เรียก backend
-      const response = await fetch('http://localhost:8000/MeanShift1', {
+      const response = await fetch('https://back-diaglnfect.onrender.com/MeanShift1', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -263,7 +263,7 @@ export class ClassifiedComponent {
       }
 
       // ถ้าไม่มี cache → เรียก backend
-      const response = await fetch('http://localhost:8000/HDBSCANS1', {
+      const response = await fetch('https://back-diaglnfect.onrender.com/HDBSCANS1', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -327,7 +327,7 @@ export class ClassifiedComponent {
       }
 
       // ถ้าไม่มี cache → เรียก backend
-      const response = await fetch('http://localhost:8000/RandomForest1', {
+      const response = await fetch('https://back-diaglnfect.onrender.com/RandomForest1', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -453,7 +453,7 @@ export class ClassifiedComponent {
 
   async goTocos(data: any[][]): Promise<any> {
     try {
-      const response = await fetch('http://localhost:8000/test2', {
+      const response = await fetch('https://back-diaglnfect.onrender.com/test2', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
