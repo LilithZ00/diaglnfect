@@ -86,6 +86,7 @@ export class EnsembleTechniqueComponent {
   metrics_XGBoots: any;
   metrics_AdaBoots: any;
   metricsAda: any;
+  location: any;
 
   constructor(private router: Router) {
     // รับข้อมูลจาก Router State
@@ -479,72 +480,6 @@ if (this.datafilled_AdaBoots) {
     }
   }
 
-  async handleAdaBoost(modelData: any[][]): Promise<any> {
-    try {
-      // เลือกเฉพาะโมเดลที่ถูกติ้ก
-      const selectedData = this.models
-        .filter(m => m.checked)
-        .map(m => ({ name: m.name, data: m.data() }));
-
-      // เตรียม body
-      const body: any = {
-        missingColumns: this.missingColumns,
-        train: this.train,
-        test: this.test,
-        resultColumn: this.resultColumn,
-      };
-
-      if (selectedData.find(m => m.name === 'HDBSCAN')) {
-        body.hdbscan = { columns: this.hdbscan?.columns || [], data: this.hdbscan?.filled_data || [] };
-      }
-      if (selectedData.find(m => m.name === 'KMeans')) {
-        body.kmeans = { columns: this.kmeans?.columns || [], data: this.kmeans?.filled_data || [] };
-      }
-      if (selectedData.find(m => m.name === 'MeanShift')) {
-        body.meanshift = { columns: this.meanshift?.columns || [], data: this.meanshift?.filled_data || [] };
-      }
-      if (selectedData.find(m => m.name === 'RandomForest')) {
-        body.randomforest = {
-          columns: this.randomforest?.columns || [],
-          data: this.randomforest?.filled_data || []
-        };
-      }
-
-      // ส่งไป backend
-      const response = await fetch('http://localhost:8000/AdaBoots', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-
-      const result = await response.json();
-
-      console.log('AdaBoost response:', result);
-
-      // เก็บผลลัพธ์ใน this.result 
-      this.result = result;
-
-      // แยก predictions + status
-      this.predictions = result.predictions?.CRP || [];
-      this.status = result.status;
-      this.datafilled_AdaBoots = result.data_filled;
-
-      // เก็บ metrics แยกตัว
-    this.metrics_AdaBoots = result.metrics
-      ? Object.entries(result.metrics).map(([name, value]) => ({ name, value }))
-      : [];
-
-      this.metrics = result.metrics || {};
-      console.log('metrics AdaBoost:', this.metrics);
-
-      return result;
-
-    } catch (error) {
-      console.error('Error during AdaBoost ensemble:', error);
-      throw error;
-    }
-  }
-
   allowedMetrics = ['silhouette_score', 'davies_bouldin_index', 'calinski_harabasz_index', 'adjusted_rand_index', 'mutual_info_score'];
 
   getFilteredMetrics() {
@@ -558,20 +493,16 @@ if (this.datafilled_AdaBoots) {
     const modelData = data || this.selectedModelData;
 
     // เรียก XGBoost และ AdaBoost พร้อมกัน
-    const [xgbRes, adaRes] = await Promise.all([
+    const [xgbRes] = await Promise.all([
       this.handleXGBoost(modelData),
-      this.handleAdaBoost(modelData)
     ]);
 
     // แยก predictions ให้เป็น array
     this.xgbPredictions = xgbRes.predictions?.CRP || [];
-    this.adaPredictions = adaRes.predictions?.CRP || [];
 
     // แปลง metrics เป็น array { key, value }
     this.xgbMetrics = Object.entries(xgbRes.metrics || {}).map(([key, value]) => ({ key, value }));
-    this.adaMetrics = Object.entries(adaRes.metrics || {}).map(([key, value]) => ({ key, value }));
 
     this.selectedHeaderXGB = 'XGBoost Predictions';
-    this.selectedHeaderAda = 'AdaBoost Predictions';
   }
 }
